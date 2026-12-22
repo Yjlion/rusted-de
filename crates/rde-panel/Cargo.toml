@@ -1,0 +1,16 @@
+[package]
+name = "rde-panel"
+description = "Panel, application menu and notifications"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+i-slint-core.workspace = true
+rde-common.workspace = true
+rde-layer.workspace = true
+slint = { workspace = true, features = ["image-default-formats"] }
+zbus.workspace = true
+
+[build-dependencies]
+rde-ui.workspace = true

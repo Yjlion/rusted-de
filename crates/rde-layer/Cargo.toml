@@ -1,0 +1,14 @@
+[package]
+name = "rde-layer"
+description = "Slint platform for wlr-layer-shell surfaces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+slint.workspace = true
+rustix.workspace = true
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["xkbcommon"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }

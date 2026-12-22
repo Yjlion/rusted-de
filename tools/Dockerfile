@@ -1,0 +1,11 @@
+# Build and UI-test environment: the same Alpine release the packages target.
+FROM alpine:3.25
+RUN apk add --no-cache \
+      abuild alpine-sdk cargo rust rust-clippy rustfmt pkgconf \
+      libxkbcommon-dev wayland-dev fontconfig-dev freetype-dev linux-pam-dev \
+      font-dejavu gettext \
+      labwc cage grim wlr-randr wtype foot dbus libnotify \
+      greetd greetd-fakegreet elogind polkit-elogind \
+      xkeyboard-config mesa-dri-gallium strace \
+      imagemagick wireplumber pipewire \
+      squashfs-tools xorriso mtools grub grub-bios grub-efi mdbook

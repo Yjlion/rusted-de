@@ -1,0 +1,93 @@
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Dropdown } from "@rde/widgets.slint";
+export { Theme }
+
+export enum Status { asking, checking, wrong, failed }
+
+export component Dialog inherits Window {
+    // Written by the program that asks, already translated by polkit.
+    in property <string> message;
+    in property <string> command;
+    in property <[string]> users;
+    in-out property <int> user;
+    // Prompt text for anything other than a plain password, such as a token code.
+    in property <string> prompt;
+    in property <bool> visible-input;
+    in property <Status> status;
+    // Extra text from PAM, for example about a locked account.
+    in property <string> info;
+    callback answer(string);
+    callback pick-user(int);
+    callback cancel();
+    public function reset() {
+        field.text = "";
+        field.focus();
+    }
+
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    forward-focus: field;
+    width: Theme.font-size * 30;
+
+    VerticalLayout {
+        padding: Theme.font-size * 1.4;
+        spacing: Theme.font-size * 0.9;
+        HorizontalLayout {
+            spacing: Theme.font-size;
+            VerticalLayout {
+                layout-order: Theme.rtl ? 2 : 1;
+                alignment: start;
+                Icon { icon: Icons.lock; size: Theme.font-size * 2.6; ink: Theme.accent; }
+            }
+            VerticalLayout {
+                layout-order: Theme.rtl ? 1 : 2;
+                horizontal-stretch: 1;
+                spacing: 6px;
+                Heading { text: @tr("Administrator password needed"); }
+                Paragraph { text: root.message; }
+                if root.command != "": Paragraph {
+                    text: root.command;
+                    font-family: "monospace";
+                    font-size: Theme.small;
+                    color: Theme.dim;
+                    horizontal-alignment: left;
+                    wrap: word-wrap;
+                    max-lines: 4;
+                    overflow: elide;
+                }
+            }
+        }
+        if root.users.length > 1: Dropdown {
+            hint: @tr("User");
+            options: root.users;
+            index <=> root.user;
+            selected(i) => { root.pick-user(i); }
+        }
+        if root.users.length == 1: Label { text: @tr("User: {}", root.users[0]); color: Theme.dim; }
+        field := TextField {
+            password: !root.visible-input;
+            placeholder: root.prompt == "" ? @tr("Password") : root.prompt;
+            enabled: root.status != Status.checking;
+            accepted(text) => { root.answer(text); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) { root.cancel(); return accept; }
+                reject
+            }
+        }
+        if root.status == Status.wrong: Paragraph { text: @tr("That did not work. Please try again."); color: Theme.danger; }
+        if root.status == Status.failed: Paragraph { text: @tr("Authentication is not available."); color: Theme.danger; }
+        if root.info != "": Paragraph { text: root.info; color: Theme.dim; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: Theme.row-end;
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.cancel(); } }
+            Button {
+                layout-order: Theme.rtl ? 1 : 2;
+                primary: true;
+                enabled: root.status != Status.checking;
+                text: root.status == Status.checking ? @tr("Checking…") : @tr("Continue");
+                clicked => { root.answer(field.text); }
+            }
+        }
+    }
+    Rectangle { border-width: 1px; border-color: Theme.border; }
+}

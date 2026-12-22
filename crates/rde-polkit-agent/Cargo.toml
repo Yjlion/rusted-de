@@ -1,0 +1,17 @@
+[package]
+name = "rde-polkit-agent"
+description = "Polkit authentication agent with an on-demand password dialog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+futures-channel = "0.3"
+rde-common.workspace = true
+rde-layer.workspace = true
+slint.workspace = true
+rustix.workspace = true
+zbus.workspace = true
+
+[build-dependencies]
+rde-ui.workspace = true

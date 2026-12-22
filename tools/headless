@@ -1,0 +1,23 @@
+#!/bin/sh
+# Inside the build container: run a script in a headless labwc session.
+#   tools/dev tools/headless 'my-app & sleep 2; grim out/shot.png'
+# RDE_SIZE=1024x600 sets the output size.
+set -eu
+export XDG_RUNTIME_DIR=/tmp/runtime HOME=${RDE_HOME:-/tmp/home}
+export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
+export PATH="/src/target/musl/${RDE_PROFILE:-debug}:$PATH"
+mkdir -p "$XDG_RUNTIME_DIR" "$HOME" out
+chmod 700 "$XDG_RUNTIME_DIR"
+config=${RDE_LABWC:-/tmp/labwc}
+mkdir -p "$config"
+cat >"$config/run" <<EOF
+#!/bin/sh
+wlr-randr --output HEADLESS-1 --custom-mode ${RDE_SIZE:-1024x600} >/dev/null 2>&1
+{ $1
+} >/tmp/run.log 2>&1
+kill \$LABWC_PID
+EOF
+chmod +x "$config/run"
+timeout "${RDE_TIMEOUT:-60}" dbus-run-session -- labwc -C "$config" -s "$config/run" >/tmp/labwc.log 2>&1 || true
+[ -z "${RDE_VERBOSE:-}" ] || cat /tmp/labwc.log
+cat /tmp/run.log

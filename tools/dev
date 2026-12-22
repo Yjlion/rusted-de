@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run a command inside the Alpine build container: tools/dev cargo build
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+image=rusted-de-dev
+[ -n "${RDE_REBUILD:-}" ] || docker image inspect "$image" >/dev/null 2>&1 ||
+	RDE_REBUILD=1
+[ -z "${RDE_REBUILD:-}" ] || docker build -q -t "$image" "$root/tools" >&2
+mkdir -p "$root/target/cargo-home"
+# D-Bus needs the user to exist in the container.
+printf 'root:x:0:0::/root:/bin/sh\nmessagebus:x:100:101::/:/sbin/nologin\ndev:x:%s:%s::/tmp:/bin/sh\n' "$(id -u)" "$(id -g)" >"$root/target/passwd"
+exec docker run --rm -i --init --label rusted-de \
+	-u "$(id -u):$(id -g)" \
+	-e HOME=/tmp -e CARGO_HOME=/src/target/cargo-home \
+	-e CARGO_TARGET_DIR=/src/target/musl \
+	-v "$root:/src" -v "$root/target/passwd:/etc/passwd:ro" -w /src ${RDE_DOCKER_ARGS:-} "$image" "$@"

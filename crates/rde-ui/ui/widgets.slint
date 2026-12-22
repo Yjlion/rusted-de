@@ -1,0 +1,514 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+export { Theme, Icons, Icon }
+
+// Right-to-left: rows are plain HorizontalLayouts whose children set
+// `layout-order: Theme.rtl ? -n : n`, which keeps stretching and spacing intact.
+
+export component Label inherits Text {
+    color: Theme.text;
+    font-size: Theme.font-size;
+    horizontal-alignment: Theme.start;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Paragraph inherits Text {
+    color: Theme.text;
+    font-size: Theme.font-size;
+    horizontal-alignment: Theme.start;
+    wrap: word-wrap;
+}
+
+export component Heading inherits Label {
+    font-size: Theme.font-size * 1.35;
+    font-weight: 600;
+    accessible-role: text;
+}
+
+export component Separator inherits Rectangle {
+    height: 1px;
+    vertical-stretch: 0;
+    background: Theme.border;
+}
+
+component FocusRing inherits Rectangle {
+    in property <bool> shown;
+    border-width: shown ? 2px : 0px;
+    border-color: Theme.accent;
+    border-radius: Theme.radius;
+}
+
+// Text, an icon, or both.
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> icon-directional;
+    in property <bool> primary;
+    in property <bool> flat;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    // Name for screen readers when there is only an icon.
+    in property <string> hint: text;
+    in property <bool> takes-focus: true;
+    out property <bool> has-hover: touch.has-hover;
+    callback clicked();
+    property <color> ink: primary || checked ? Theme.on-accent : Theme.text;
+
+    forward-focus: scope;
+    accessible-role: button;
+    accessible-label: root.hint;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    min-height: Theme.control;
+    vertical-stretch: 0;
+    opacity: enabled ? 1 : 0.45;
+    border-radius: Theme.radius;
+    background: primary || checked ? Theme.accent : flat ? transparent : Theme.raised;
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: !root.enabled ? transparent : touch.pressed ? Theme.pressed : touch.has-hover ? Theme.hover : transparent;
+    }
+    HorizontalLayout {
+        padding-left: root.text == "" ? Theme.font-size * 0.42 : Theme.font-size * 0.85;
+        padding-right: self.padding-left;
+        spacing: Theme.font-size * 0.5;
+        alignment: center;
+        if root.icon != "": VerticalLayout {
+            alignment: center;
+            layout-order: Theme.rtl ? 2 : 1;
+            Icon { icon: root.icon; ink: root.ink; directional: root.icon-directional; }
+        }
+        if root.text != "": Label {
+            layout-order: Theme.rtl ? 1 : 2;
+            text: root.text;
+            color: root.ink;
+            horizontal-alignment: center;
+        }
+    }
+    scope := FocusScope {
+        enabled: root.enabled && root.takes-focus;
+        key-pressed(event) => {
+            if (event.text == "\n" || event.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    FocusRing { shown: scope.has-focus; }
+}
+
+export component TextField inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <bool> password;
+    in property <bool> enabled: true;
+    // Paths and commands read left to right in every language.
+    in property <bool> force-ltr;
+    out property <bool> has-focus: input.has-focus;
+    callback accepted(string);
+    callback edited(string);
+    callback key-pressed(KeyEvent) -> EventResult;
+    key-pressed(_) => { reject }
+    public function select-all() { input.select-all(); }
+    public function select-stem(length: int) { input.set-selection-offsets(0, length); }
+
+    forward-focus: input;
+    accessible-role: text-input;
+    accessible-label: placeholder;
+    accessible-value: password ? "" : text;
+    min-height: Theme.control;
+    min-width: Theme.font-size * 8;
+    vertical-stretch: 0;
+    opacity: enabled ? 1 : 0.5;
+    background: Theme.surface;
+    border-radius: Theme.radius;
+    border-width: input.has-focus ? 2px : 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.border;
+    clip: true;
+
+    property <length> pad: Theme.font-size * 0.6;
+    Text {
+        x: root.pad;
+        width: parent.width - 2 * root.pad;
+        height: 100%;
+        visible: input.text == "" && input.preedit-text == "";
+        text: root.placeholder;
+        color: Theme.dim;
+        font-size: Theme.font-size;
+        horizontal-alignment: Theme.start;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    view := Rectangle {
+        x: root.pad;
+        width: parent.width - 2 * root.pad;
+        clip: true;
+        input := TextInput {
+            accessible-role: none;
+            property <length> offset;
+            x: offset;
+            width: max(parent.width, self.preferred-width);
+            height: 100%;
+            enabled: root.enabled;
+            single-line: true;
+            color: Theme.text;
+            selection-background-color: Theme.accent;
+            selection-foreground-color: Theme.on-accent;
+            font-size: Theme.font-size;
+            vertical-alignment: center;
+            horizontal-alignment: root.force-ltr ? left : Theme.start;
+            input-type: root.password ? InputType.password : InputType.text;
+            accepted => { root.accepted(self.text); }
+            edited => { root.edited(self.text); }
+            key-pressed(event) => { root.key-pressed(event) }
+            // Keep the cursor in view when the text is wider than the field.
+            cursor-position-changed(position) => {
+                if (position.x + self.offset < 0) {
+                    self.offset = -position.x;
+                } else if (position.x + self.offset > view.width - 2px) {
+                    self.offset = view.width - position.x - 2px;
+                }
+            }
+        }
+    }
+}
+
+export component Switch inherits Rectangle {
+    in-out property <bool> checked;
+    in property <string> hint;
+    callback toggled(bool);
+    function toggle() {
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+    forward-focus: scope;
+    accessible-role: switch;
+    accessible-label: hint;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-action-default => { root.toggle(); }
+    width: Theme.font-size * 2.8;
+    height: Theme.font-size * 1.55;
+    border-radius: self.height / 2;
+    background: checked ? Theme.accent : Theme.raised;
+    border-width: 1px;
+    border-color: checked ? Theme.accent : Theme.dim;
+    property <bool> knob-right: checked != Theme.rtl;
+    Rectangle {
+        width: parent.height - 8px;
+        height: self.width;
+        border-radius: self.width / 2;
+        y: 4px;
+        x: root.knob-right ? parent.width - self.width - 4px : 4px;
+        background: root.checked ? Theme.on-accent : Theme.text;
+    }
+    scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") { root.toggle(); return accept; }
+            reject
+        }
+    }
+    TouchArea { clicked => { root.toggle(); } }
+    Rectangle {
+        border-radius: parent.border-radius;
+        border-width: scope.has-focus ? 2px : 0px;
+        border-color: Theme.text;
+    }
+}
+
+// Zero is at the reading start: left, or right in right-to-left languages.
+export component Slider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 1;
+    in property <float> step: 0.05;
+    in-out property <float> value;
+    in property <string> hint;
+    callback changed(float);   // while dragging
+    callback released(float);  // once, at the end
+
+    property <float> fraction: maximum > minimum ? clamp((value - minimum) / (maximum - minimum), 0, 1) : 0;
+    function set(new: float) {
+        root.value = clamp(new, root.minimum, root.maximum);
+        root.changed(root.value);
+    }
+    function pointer-at(x: length) {
+        root.set(root.minimum + (root.maximum - root.minimum) * clamp((Theme.rtl ? root.width - x : x) / root.width, 0, 1));
+    }
+    forward-focus: scope;
+    accessible-role: slider;
+    accessible-label: hint;
+    accessible-value: value;
+    accessible-value-minimum: minimum;
+    accessible-value-maximum: maximum;
+    accessible-value-step: step;
+    min-width: Theme.font-size * 7;
+    height: Theme.control;
+    horizontal-stretch: 1;
+    track := Rectangle {
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.raised;
+        Rectangle {
+            x: Theme.rtl ? parent.width - self.width : 0;
+            width: parent.width * root.fraction;
+            border-radius: 2px;
+            background: Theme.accent;
+        }
+    }
+    Rectangle {
+        width: Theme.font-size * 1.1;
+        height: self.width;
+        border-radius: self.width / 2;
+        x: (parent.width - self.width) * (Theme.rtl ? 1 - root.fraction : root.fraction);
+        background: Theme.text;
+        border-width: scope.has-focus ? 3px : 0px;
+        border-color: Theme.accent;
+    }
+    scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow || event.text == (Theme.rtl ? Key.LeftArrow : Key.RightArrow)) {
+                root.set(root.value + root.step);
+                root.released(root.value);
+                return accept;
+            }
+            if (event.text == Key.DownArrow || event.text == (Theme.rtl ? Key.RightArrow : Key.LeftArrow)) {
+                root.set(root.value - root.step);
+                root.released(root.value);
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        moved => { if (self.pressed) { root.pointer-at(self.mouse-x); } }
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.left) {
+                if (event.kind == PointerEventKind.down) { root.pointer-at(self.mouse-x); }
+                if (event.kind == PointerEventKind.up) { root.released(root.value); }
+            }
+        }
+        scroll-event(event) => {
+            root.set(root.value + (event.delta-y > 0 ? root.step : -root.step));
+            root.released(root.value);
+            accept
+        }
+    }
+}
+
+// A selectable row. Children go on top of the highlight.
+export component Item inherits Rectangle {
+    in property <bool> selected;
+    in property <bool> active;
+    in property <string> hint;
+    out property <bool> has-hover: touch.has-hover;
+    callback clicked();
+    callback double-clicked();
+    callback secondary(length, length);
+    border-radius: Theme.radius;
+    accessible-role: list-item;
+    accessible-label: hint;
+    accessible-item-selected: selected;
+    accessible-action-default => { root.clicked(); }
+    background: selected ? Theme.accent : touch.pressed ? Theme.pressed : touch.has-hover || active ? Theme.hover : transparent;
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.right && event.kind == PointerEventKind.down) {
+                root.secondary(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+    @children
+}
+
+// Icon and text row, used in menus and side bars.
+export component MenuRow inherits Item {
+    in property <string> icon;
+    in property <string> text;
+    in property <string> note;
+    in property <bool> danger;
+    property <color> ink: self.selected ? Theme.on-accent : danger ? Theme.danger : Theme.text;
+    height: Theme.control;
+    hint: text;
+    HorizontalLayout {
+        padding-left: Theme.font-size * 0.6;
+        padding-right: self.padding-left;
+        spacing: Theme.font-size * 0.6;
+        if root.icon != "": VerticalLayout {
+            layout-order: Theme.rtl ? 3 : 1;
+            alignment: center;
+            Icon { icon: root.icon; ink: root.ink; }
+        }
+        Label {
+            layout-order: 2;
+            text: root.text;
+            color: root.ink;
+            horizontal-stretch: 1;
+        }
+        if root.note != "": Label {
+            layout-order: Theme.rtl ? 1 : 3;
+            text: root.note;
+            color: root.selected ? Theme.on-accent : Theme.dim;
+            font-size: Theme.small;
+        }
+    }
+}
+
+// Vertical scrolling with a slim bar on the reading end.
+export component Scroller inherits Rectangle {
+    out property <length> visible-size: self.height;
+    in-out property <length> offset <=> flick.content-y;
+    property <length> hidden-size: max(0px, flick.content-height - self.height);
+    clip: true;
+    // `y` and `size` of something that should be on screen.
+    public function reveal(y: length, size: length) {
+        if (y + root.offset < 0) {
+            root.offset = -y;
+        } else if (y + size + root.offset > root.height) {
+            root.offset = min(0px, root.height - y - size);
+        }
+    }
+    flick := Flickable {
+        content-width: self.width;
+        content-height: content.preferred-height;
+        mouse-drag-pan-enabled: false;
+        content := VerticalLayout {
+            width: flick.width;
+            @children
+        }
+    }
+    if root.hidden-size > 0: Rectangle {
+        width: 6px;
+        x: Theme.rtl ? 1px : parent.width - self.width - 1px;
+        bar := Rectangle {
+            width: 100%;
+            height: max(24px, root.height * root.height / flick.content-height);
+            y: (parent.height - self.height) * clamp(-flick.content-y / root.hidden-size, 0, 1);
+            border-radius: 3px;
+            background: Theme.dim.with-alpha(drag.pressed || drag.has-hover ? 0.9 : 0.45);
+        }
+        drag := TouchArea {
+            moved => {
+                if (self.pressed) {
+                    flick.content-y = -clamp((self.mouse-y - bar.height / 2) / (parent.height - bar.height), 0, 1) * root.hidden-size;
+                }
+            }
+        }
+    }
+}
+
+export component Dropdown inherits Rectangle {
+    in property <[string]> options;
+    in-out property <int> index;
+    in property <string> hint;
+    in property <bool> enabled: true;
+    callback selected(int);
+    function choose(new: int) {
+        if (new >= 0 && new < root.options.length && new != root.index) {
+            root.index = new;
+            root.selected(new);
+        }
+    }
+    forward-focus: scope;
+    accessible-role: combobox;
+    accessible-label: hint;
+    accessible-value: options[index];
+    accessible-action-expand => { popup.show(); }
+    min-height: Theme.control;
+    min-width: Theme.font-size * 12;
+    vertical-stretch: 0;
+    opacity: enabled ? 1 : 0.5;
+    background: Theme.surface;
+    border-radius: Theme.radius;
+    border-width: scope.has-focus ? 2px : 1px;
+    border-color: scope.has-focus ? Theme.accent : Theme.border;
+    HorizontalLayout {
+        padding-left: Theme.font-size * 0.6;
+        padding-right: self.padding-left;
+        spacing: Theme.font-size * 0.4;
+        Label {
+            layout-order: Theme.rtl ? 2 : 1;
+            text: root.index >= 0 && root.index < root.options.length ? root.options[root.index] : "";
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            layout-order: Theme.rtl ? 1 : 2;
+            alignment: center;
+            Icon { icon: Icons.down; size: Theme.font-size; ink: Theme.dim; }
+        }
+    }
+    scope := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.choose(root.index + 1); return accept; }
+            if (event.text == Key.UpArrow) { root.choose(root.index - 1); return accept; }
+            if (event.text == " " || event.text == "\n") { popup.show(); return accept; }
+            reject
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { popup.show(); }
+        scroll-event(event) => { reject }
+    }
+    popup := PopupWindow {
+        y: root.height + 2px;
+        width: root.width;
+        height: min(root.options.length, 8) * Theme.control + 8px;
+        Rectangle {
+            background: Theme.surface;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.border;
+            Scroller {
+                x: 4px;
+                y: 4px;
+                width: parent.width - 8px;
+                height: parent.height - 8px;
+                for option[i] in root.options: MenuRow {
+                    text: option;
+                    selected: i == root.index;
+                    clicked => { root.choose(i); popup.close(); }
+                }
+            }
+        }
+    }
+}
+
+// Dims the window and centres a card. The owner shows it with `if`.
+export component Modal inherits Rectangle {
+    in property <string> title;
+    in property <length> card-width: 26 * Theme.font-size;
+    callback dismissed();
+    background: #00000080;
+    TouchArea { clicked => { root.dismissed(); } scroll-event(_) => { accept } }
+    FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) { root.dismissed(); return accept; }
+            reject
+        }
+        card := Rectangle {
+            width: min(root.card-width, parent.width - 24px);
+            height: min(content.preferred-height, parent.height - 24px);
+            background: Theme.background;
+            border-radius: Theme.radius * 1.6;
+            border-width: 1px;
+            border-color: Theme.border;
+            TouchArea { }
+            content := VerticalLayout {
+                padding: Theme.font-size * 1.2;
+                spacing: Theme.font-size * 0.8;
+                if root.title != "": Heading { text: root.title; }
+                @children
+            }
+        }
+    }
+}

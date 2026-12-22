@@ -1,0 +1,581 @@
+import { ListView, Palette } from "std-widgets.slint";
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Slider, Item, MenuRow, Separator, Scroller, Switch } from "@rde/widgets.slint";
+export { Theme }
+
+export struct Task {
+    id: int,
+    title: string,
+    icon: image,
+    has-icon: bool,
+    active: bool,
+    minimized: bool,
+}
+
+export struct Launcher {
+    name: string,
+    comment: string,
+    icon: image,
+    has-icon: bool,
+}
+
+export struct Day {
+    number: int,
+    today: bool,
+    other-month: bool,
+}
+
+export struct Note {
+    id: int,
+    app: string,
+    summary: string,
+    body: string,
+    time: string,
+    icon: image,
+    has-icon: bool,
+    critical: bool,
+    actions: [string],
+}
+
+component AppIcon inherits Rectangle {
+    in property <image> source;
+    in property <bool> available;
+    in property <length> size: Theme.font-size * 1.5;
+    in property <string> fallback: Icons.program;
+    width: size;
+    height: size;
+    if root.available: Image {
+        width: 100%;
+        height: 100%;
+        source: root.source;
+        image-fit: contain;
+    }
+    if !root.available: Icon { icon: root.fallback; size: root.size; }
+}
+
+export component Bar inherits Window {
+    in property <[Launcher]> favorites;
+    in property <[Task]> tasks;
+    in property <string> clock;
+    in property <int> battery: -1;
+    in property <bool> charging;
+    in property <bool> muted;
+    in property <string> layout;
+    in property <int> unread;
+    in property <bool> do-not-disturb;
+    in property <bool> on-top;
+    in property <bool> show-title: true;
+    callback menu();
+    callback launch(int);
+    callback activate(int);
+    callback close-task(int);
+    callback task-menu(int, length);
+    callback volume(length);
+    callback volume-step(int);
+    callback next-layout();
+    callback calendar();
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+
+    Rectangle {
+        y: root.on-top ? parent.height - 1px : 0;
+        height: 1px;
+        background: Theme.border;
+    }
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 3px;
+        Button {
+            layout-order: Theme.rtl ? 9 : 1;
+            takes-focus: false;
+            flat: true;
+            icon: Icons.menu;
+            text: @tr("Menu");
+            clicked => { root.menu(); }
+        }
+        HorizontalLayout {
+            layout-order: Theme.rtl ? 8 : 2;
+            for app[i] in root.favorites: Item {
+                layout-order: Theme.rtl ? -i : i;
+                width: self.height;
+                hint: app.name;
+                clicked => { root.launch(i); }
+                AppIcon { source: app.icon; available: app.has-icon; }
+            }
+        }
+        // Placed by hand: the width of an entry depends on the space all of them get.
+        tasks := Rectangle {
+            layout-order: 5;
+            horizontal-stretch: 1;
+            min-width: 0;
+            property <length> slot: min(Theme.font-size * 14, self.width / max(1, root.tasks.length));
+            for task[i] in root.tasks: Item {
+                x: Theme.rtl ? parent.width - (i + 1) * tasks.slot + 3px : i * tasks.slot;
+                width: tasks.slot - 3px;
+                height: 100%;
+                hint: task.title;
+                active: task.active;
+                opacity: task.minimized ? 0.6 : 1;
+                clicked => { root.activate(task.id); }
+                secondary(x, y) => { root.task-menu(task.id, x); }
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 6px;
+                    VerticalLayout {
+                        layout-order: Theme.rtl ? 2 : 1;
+                        alignment: center;
+                        AppIcon { source: task.icon; available: task.has-icon; size: Theme.font-size * 1.3; }
+                    }
+                    Label {
+                        layout-order: Theme.rtl ? 1 : 2;
+                        text: task.title;
+                        horizontal-stretch: 1;
+                        min-width: 0;
+                    }
+                }
+                Rectangle {
+                    y: root.on-top ? 0 : parent.height - 2px;
+                    x: parent.width * 0.15;
+                    width: parent.width * 0.7;
+                    height: 2px;
+                    background: task.active ? Theme.accent : transparent;
+                }
+            }
+        }
+        if root.layout != "": Button {
+            layout-order: Theme.rtl ? 4 : 6;
+            takes-focus: false;
+            flat: true;
+            text: root.layout;
+            hint: @tr("Keyboard layout");
+            clicked => { root.next-layout(); }
+        }
+        sound := Item {
+            layout-order: Theme.rtl ? 3 : 7;
+            width: self.height;
+            hint: @tr("Volume");
+            clicked => { root.volume(self.absolute-position.x + self.width / 2); }
+            Icon { icon: root.muted ? Icons.muted : Icons.volume; }
+        }
+        if root.battery >= 0: Item {
+            layout-order: Theme.rtl ? 2 : 8;
+            width: Theme.font-size * 4.6;
+            hint: @tr("Battery {}%", root.battery);
+            HorizontalLayout {
+                alignment: center;
+                spacing: 3px;
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        icon: root.charging ? Icons.charging : Icons.battery;
+                        ink: root.battery <= 10 && !root.charging ? Theme.danger : Theme.text;
+                    }
+                }
+                Label { text: root.battery + "%"; font-size: Theme.small; }
+            }
+        }
+        Item {
+            layout-order: Theme.rtl ? 1 : 9;
+            width: row.preferred-width;
+            hint: root.clock;
+            clicked => { root.calendar(); }
+            row := HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 6px;
+                if root.unread > 0 || root.do-not-disturb: VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        icon: root.do-not-disturb ? Icons.bell-off : Icons.bell;
+                        ink: root.do-not-disturb ? Theme.dim : Theme.accent;
+                    }
+                }
+                Label { text: root.clock; font-weight: 600; horizontal-alignment: center; }
+            }
+        }
+    }
+}
+
+component Popup inherits Window {
+    callback escape();
+    default-font-size: Theme.font-size;
+    background: Theme.background;
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) { root.escape(); return accept; }
+            reject
+        }
+    }
+    @children
+    Rectangle { border-width: 1px; border-color: Theme.border; }
+}
+
+export component MenuPopup inherits Window {
+    in property <[Launcher]> apps;
+    in-out property <int> category: 0;
+    in-out property <int> current: 0;
+    in property <string> user;
+    callback search(string);
+    callback pick-category(int);
+    callback launch(int);
+    callback settings();
+    callback power(string);
+    callback dismissed();
+    property <bool> power-open;
+
+    default-font-size: Theme.font-size;
+    background: Theme.background;
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    forward-focus: field;
+
+    property <length> row-height: Theme.font-size * 2.9;
+    function move(delta: int) {
+        root.current = clamp(root.current + delta, 0, max(0, root.apps.length - 1));
+        if (root.current * root.row-height + list.content-y < 0) {
+            list.content-y = -root.current * root.row-height;
+        } else if ((root.current + 1) * root.row-height + list.content-y > list.visible-height) {
+            list.content-y = list.visible-height - (root.current + 1) * root.row-height;
+        }
+    }
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        field := TextField {
+            placeholder: @tr("Search applications");
+            edited(text) => { root.search(text); list.content-y = 0; }
+            accepted => { if (root.apps.length > 0) { root.launch(root.current); } }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) { root.dismissed(); return accept; }
+                if (event.text == Key.DownArrow) { root.move(1); return accept; }
+                if (event.text == Key.UpArrow) { root.move(-1); return accept; }
+                reject
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            vertical-stretch: 1;
+            VerticalLayout {
+                layout-order: Theme.rtl ? 2 : 1;
+                width: Theme.font-size * 11;
+                alignment: start;
+                for name[i] in [
+                    @tr("All"), @tr("Accessories"), @tr("Internet"), @tr("Office"), @tr("Graphics"),
+                    @tr("Sound & Video"), @tr("Games"), @tr("Development"), @tr("System"), @tr("Settings"),
+                ]: MenuRow {
+                    text: name;
+                    selected: i == root.category;
+                    clicked => { root.pick-category(i); list.content-y = 0; field.focus(); }
+                }
+            }
+            Rectangle {
+                layout-order: Theme.rtl ? 1 : 2;
+                horizontal-stretch: 1;
+                list := ListView {
+                    for app[i] in root.apps: Item {
+                        height: root.row-height;
+                        hint: app.name;
+                        selected: i == root.current;
+                        clicked => { root.launch(i); }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                layout-order: Theme.rtl ? 2 : 1;
+                                alignment: center;
+                                AppIcon { source: app.icon; available: app.has-icon; size: Theme.font-size * 1.9; }
+                            }
+                            VerticalLayout {
+                                layout-order: Theme.rtl ? 1 : 2;
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Label { text: app.name; color: i == root.current ? Theme.on-accent : Theme.text; }
+                                if app.comment != "": Label {
+                                    text: app.comment;
+                                    font-size: Theme.small;
+                                    color: i == root.current ? Theme.on-accent : Theme.dim;
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.apps.length == 0: Label {
+                    text: @tr("Nothing found");
+                    color: Theme.dim;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+        Separator { }
+        if !root.power-open: HorizontalLayout {
+            spacing: 6px;
+            VerticalLayout {
+                layout-order: Theme.rtl ? 5 : 1;
+                alignment: center;
+                Icon { icon: Icons.user; }
+            }
+            Label { layout-order: Theme.rtl ? 4 : 2; text: root.user; horizontal-stretch: 1; }
+            Button {
+                layout-order: Theme.rtl ? 2 : 4;
+                flat: true;
+                icon: Icons.settings;
+                text: @tr("Settings");
+                clicked => { root.settings(); }
+            }
+            Button {
+                layout-order: Theme.rtl ? 1 : 5;
+                flat: true;
+                icon: Icons.power;
+                hint: @tr("Power");
+                clicked => { root.power-open = true; }
+            }
+        }
+        if root.power-open: HorizontalLayout {
+            spacing: 6px;
+            Button { layout-order: Theme.rtl ? 5 : 1; icon: Icons.left; icon-directional: true; flat: true; hint: @tr("Back"); clicked => { root.power-open = false; } }
+            Button { layout-order: Theme.rtl ? 4 : 2; horizontal-stretch: 1; icon: Icons.logout; text: @tr("Log out"); clicked => { root.power("logout"); } }
+            Button { layout-order: 3; horizontal-stretch: 1; icon: Icons.sleep; text: @tr("Sleep"); clicked => { root.power("suspend"); } }
+            Button { layout-order: Theme.rtl ? 2 : 4; horizontal-stretch: 1; icon: Icons.restart; text: @tr("Restart"); clicked => { root.power("reboot"); } }
+            Button { layout-order: Theme.rtl ? 1 : 5; horizontal-stretch: 1; icon: Icons.power; text: @tr("Shut down"); clicked => { root.power("poweroff"); } }
+        }
+    }
+    Rectangle { border-width: 1px; border-color: Theme.border; }
+}
+
+component NoteCard inherits Rectangle {
+    in property <Note> note;
+    in property <bool> show-time;
+    callback remove-note();
+    callback open();
+    callback act(int);
+    background: Theme.surface;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: note.critical ? Theme.danger : Theme.border;
+    TouchArea { clicked => { root.open(); } }
+    HorizontalLayout {
+        padding: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            layout-order: Theme.rtl ? 3 : 1;
+            alignment: start;
+            AppIcon { source: root.note.icon; available: root.note.has-icon; size: Theme.font-size * 2; fallback: Icons.bell; }
+        }
+        VerticalLayout {
+            layout-order: 2;
+            horizontal-stretch: 1;
+            spacing: 3px;
+            Paragraph { text: root.note.summary; font-weight: 600; max-lines: 2; overflow: elide; }
+            if root.note.body != "": Paragraph { text: root.note.body; color: Theme.dim; max-lines: 5; overflow: elide; }
+            if root.show-time: Label { text: root.note.app == "" ? root.note.time : root.note.app + " · " + root.note.time; font-size: Theme.small; color: Theme.dim; }
+            if root.note.actions.length > 0: HorizontalLayout {
+                padding-top: 5px;
+                spacing: 6px;
+                alignment: Theme.row-start;
+                for action[i] in root.note.actions: Button {
+                    layout-order: Theme.rtl ? -i : i;
+                    text: action;
+                    clicked => { root.act(i); }
+                }
+            }
+        }
+        VerticalLayout {
+            layout-order: Theme.rtl ? 1 : 3;
+            alignment: start;
+            Button { flat: true; icon: Icons.close; hint: @tr("Close"); clicked => { root.remove-note(); } }
+        }
+    }
+}
+
+export component Toasts inherits Window {
+    in property <[Note]> notes;
+    callback close-note(int);
+    callback open(int);
+    callback act(int, int);
+    background: transparent;
+    default-font-size: Theme.font-size;
+    width: Theme.font-size * 25;
+    VerticalLayout {
+        spacing: 8px;
+        alignment: start;
+        for note in root.notes: NoteCard {
+            note: note;
+            remove-note => { root.close-note(note.id); }
+            open => { root.open(note.id); }
+            act(i) => { root.act(note.id, i); }
+        }
+    }
+}
+
+export component CalendarPopup inherits Popup {
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in property <string> clock;
+    in property <int> year;
+    in property <int> month: 1;
+    in property <int> day: 1;
+    in property <int> weekday;
+    in property <int> shown-year;
+    in property <int> shown-month: 1;
+    in property <int> first-weekday: 1;
+    in property <[Day]> days;
+    in property <[Note]> history;
+    in-out property <bool> do-not-disturb;
+    callback step(int);
+    callback clear();
+    callback remove(int);
+    callback set-do-not-disturb(bool);
+    property <[string]> months: [
+        @tr("January"), @tr("February"), @tr("March"), @tr("April"), @tr("May"), @tr("June"),
+        @tr("July"), @tr("August"), @tr("September"), @tr("October"), @tr("November"), @tr("December"),
+    ];
+    property <[string]> weekdays: [
+        @tr("Sunday"), @tr("Monday"), @tr("Tuesday"), @tr("Wednesday"), @tr("Thursday"), @tr("Friday"), @tr("Saturday"),
+    ];
+    property <[string]> short-days: [
+        @tr("Su"), @tr("Mo"), @tr("Tu"), @tr("We"), @tr("Th"), @tr("Fr"), @tr("Sa"),
+    ];
+    property <length> cell: Theme.font-size * 2.6;
+    width: 7 * cell + 28px;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        Heading { text: root.clock; font-size: Theme.font-size * 2; }
+        Label {
+            // Weekday, day, month and year. Translations may reorder the parts.
+            text: @tr("{0}, {1} {2} {3}", root.weekdays[root.weekday], root.day, root.months[root.month - 1], root.year);
+            color: Theme.dim;
+        }
+        HorizontalLayout {
+            Button { layout-order: Theme.rtl ? 3 : 1; flat: true; icon: Icons.left; icon-directional: true; hint: @tr("Previous month"); clicked => { root.step(-1); } }
+            Label { layout-order: 2; horizontal-stretch: 1; horizontal-alignment: center; font-weight: 600; text: root.months[root.shown-month - 1] + " " + root.shown-year; }
+            Button { layout-order: Theme.rtl ? 1 : 3; flat: true; icon: Icons.right; icon-directional: true; hint: @tr("Next month"); clicked => { root.step(1); } }
+        }
+        Rectangle {
+            width: 7 * root.cell;
+            height: Theme.font-size * 1.6 + 6 * Theme.font-size * 2;
+            for i in 7: Label {
+                x: (Theme.rtl ? 6 - i : i) * root.cell;
+                width: root.cell;
+                height: Theme.font-size * 1.6;
+                y: 0;
+                text: root.short-days[mod(i + root.first-weekday, 7)];
+                horizontal-alignment: center;
+                color: Theme.dim;
+                font-size: Theme.small;
+            }
+            for day[i] in root.days: Rectangle {
+                property <int> column: mod(i, 7);
+                x: (Theme.rtl ? 6 - self.column : self.column) * root.cell;
+                y: Theme.font-size * 1.6 + floor(i / 7) * Theme.font-size * 2;
+                width: root.cell;
+                height: Theme.font-size * 2;
+                Rectangle {
+                    width: parent.height;
+                    height: parent.height;
+                    border-radius: self.height / 2;
+                    background: day.today ? Theme.accent : transparent;
+                }
+                Label {
+                    text: day.number;
+                    horizontal-alignment: center;
+                    color: day.today ? Theme.on-accent : Theme.text;
+                    opacity: day.other-month ? 0.4 : 1;
+                }
+            }
+        }
+        Separator { }
+        HorizontalLayout {
+            spacing: 8px;
+            Label { layout-order: Theme.rtl ? 3 : 1; text: @tr("Notifications"); font-weight: 600; horizontal-stretch: 1; }
+            if root.history.length > 0: Button { layout-order: 2; flat: true; text: @tr("Clear"); clicked => { root.clear(); } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Label { layout-order: Theme.rtl ? 2 : 1; text: @tr("Do not disturb"); horizontal-stretch: 1; }
+            Switch {
+                layout-order: Theme.rtl ? 1 : 2;
+                hint: @tr("Do not disturb");
+                checked <=> root.do-not-disturb;
+                toggled(on) => { root.set-do-not-disturb(on); }
+            }
+        }
+        if root.history.length == 0: Label { text: @tr("No notifications"); color: Theme.dim; }
+        if root.history.length > 0: Scroller {
+            // Shrinks first when the screen is too low for the whole popup.
+            min-height: 0;
+            preferred-height: min(Theme.font-size * 16, root.history.length * Theme.font-size * 7);
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 6px;
+                for note in root.history: NoteCard {
+                    note: note;
+                    show-time: true;
+                    remove-note => { root.remove(note.id); }
+                }
+            }
+        }
+    }
+}
+
+export component VolumePopup inherits Popup {
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in-out property <float> volume;
+    in-out property <bool> muted;
+    in property <bool> available: true;
+    callback set-volume(float);
+    callback toggle-mute();
+    callback settings();
+    HorizontalLayout {
+        padding: 10px;
+        spacing: 8px;
+        if root.available: Button {
+            layout-order: Theme.rtl ? 4 : 1;
+            flat: true;
+            icon: root.muted ? Icons.muted : Icons.volume;
+            hint: @tr("Mute");
+            clicked => { root.toggle-mute(); }
+        }
+        if root.available: Slider {
+            layout-order: Theme.rtl ? 3 : 2;
+            width: Theme.font-size * 13;
+            hint: @tr("Volume");
+            value <=> root.volume;
+            changed(v) => { root.set-volume(v); }
+        }
+        if root.available: Label {
+            layout-order: Theme.rtl ? 2 : 3;
+            width: Theme.font-size * 3;
+            text: round(root.volume * 100) + "%";
+            horizontal-alignment: Theme.end;
+        }
+        if !root.available: Label { layout-order: 2; text: @tr("No sound device"); color: Theme.dim; }
+        Button {
+            layout-order: Theme.rtl ? 1 : 4;
+            flat: true;
+            icon: Icons.settings;
+            hint: @tr("Sound settings");
+            clicked => { root.settings(); }
+        }
+    }
+}
+
+export component TaskMenu inherits Popup {
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in property <bool> is-minimized;
+    in property <bool> is-maximized;
+    callback pick(string);
+    VerticalLayout {
+        padding: 5px;
+        width: Theme.font-size * 13;
+        MenuRow { icon: Icons.minus; text: root.is-minimized ? @tr("Show") : @tr("Minimize"); clicked => { root.pick(root.is-minimized ? "activate" : "minimize"); } }
+        MenuRow { icon: Icons.display; text: root.is-maximized ? @tr("Restore size") : @tr("Maximize"); clicked => { root.pick("maximize"); } }
+        MenuRow { icon: Icons.close; text: @tr("Close"); clicked => { root.pick("close"); } }
+    }
+}

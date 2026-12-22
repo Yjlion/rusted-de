@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+rde-common = { path = "crates/rde-common" }
+rde-layer = { path = "crates/rde-layer" }
+rde-ui = { path = "crates/rde-ui" }
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software"] }
+# Only here to switch on image decoding, for which `slint` has no feature of its own.
+i-slint-core = { version = "=1.19.1", default-features = false, features = ["image-decoders", "svg"] }
+slint-build = "1.19.1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+rustix = { version = "1.1", features = ["event", "fs", "process", "pipe", "system", "time"] }
+zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] }
+
+# Small binaries: old machines have slow disks and little page cache.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Fast rebuilds while developing, without unusably slow software rendering.
+[profile.dev.package."*"]
+opt-level = 1
+debug = false

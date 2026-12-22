@@ -1,0 +1,3 @@
+#!/bin/sh
+# Show only what matters of a cargo build log on stdin.
+grep -vE "^ +(Compiling|Downloaded|Downloading|Adding|Locking|Updating)" | grep -A"${1:-12}" -E "^ *error|^warning: unused|panicked|Finished|test result|FAILED"

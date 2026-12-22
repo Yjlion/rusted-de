@@ -1,0 +1,4 @@
+#!/bin/sh
+# Join screenshots into one image: tools/dev tools/sheet out/sheet.png out/a-*.png
+out=$1; shift
+magick montage "$@" -tile "${RDE_COLUMNS:-2}x" -geometry +6+6 -background '#888' "$out"

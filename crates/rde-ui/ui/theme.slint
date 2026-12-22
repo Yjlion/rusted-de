@@ -1,0 +1,27 @@
+// Colours, sizes and text direction. Programs fill in the `in` properties from
+// the configuration with `rde_common::apply_theme!`.
+export global Theme {
+    in property <bool> dark: true;
+    in property <color> accent: #c8553d;
+    in property <length> font-size: 14px;
+    in property <bool> rtl: false;
+
+    out property <color> background: dark ? #1b1d1f : #f6f7f8;
+    out property <color> surface: dark ? #25282b : #ffffff;
+    out property <color> raised: dark ? #31353a : #e6e9ec;
+    out property <color> hover: dark ? #ffffff14 : #00000010;
+    out property <color> pressed: dark ? #ffffff24 : #0000001f;
+    out property <color> border: dark ? #3d4247 : #cdd3d8;
+    out property <color> text: dark ? #eceff1 : #1d2124;
+    out property <color> dim: dark ? #a3abb1 : #5a6268;
+    out property <color> danger: dark ? #ff8a80 : #b3261e;
+    // Near-black on light accents, white on dark ones.
+    out property <color> on-accent: (accent.to-hsv().value > 0.85 && accent.to-hsv().saturation < 0.6) ? #1d2124 : #ffffff;
+    out property <length> radius: 5px;
+    out property <length> small: font-size * 0.86;
+    out property <length> control: font-size * 2.15;
+    out property <TextHorizontalAlignment> start: rtl ? right : left;
+    out property <TextHorizontalAlignment> end: rtl ? left : right;
+    out property <LayoutAlignment> row-start: rtl ? LayoutAlignment.end : LayoutAlignment.start;
+    out property <LayoutAlignment> row-end: rtl ? LayoutAlignment.start : LayoutAlignment.end;
+}
