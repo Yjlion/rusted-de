@@ -1,0 +1,515 @@
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Separator, Button, TextField, Switch, Item, MenuRow, Scroller, Modal } from "@rde/widgets.slint";
+import { ConflictDialog, DeleteDialog, NameDialog, OpenDialog, PropertiesDialog, ProblemsDialog, Properties, Problem, Reason, Choice, Suggestion } from "dialogs.slint";
+export { Theme, Properties, Problem, Reason, Choice, Suggestion }
+
+export enum Kind { folder, file, image, audio, video, archive, text, program }
+export enum Place { folder, home, trash, computer, drive }
+export enum SortBy { name, size, modified }
+export enum View { ready, loading, denied, missing, failed }
+export enum Shown { none, rename, new-folder, delete, conflict, properties, open-with, problems }
+export enum Work { copying, moving, deleting }
+export enum Action { open, open-with, cut, copy, paste, rename, trash, delete, restore, empty-trash, new-folder, properties, select-all, terminal, hidden, refresh }
+
+export struct Row {
+    name: string,
+    kind: Kind,
+    link: bool,
+    size: string,
+    modified: string,
+    selected: bool,
+    cut: bool,
+    thumbnail: image,
+}
+
+export struct Side {
+    place: Place,
+    name: string,
+    current: bool,
+    mounted: bool,
+}
+
+component Column inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <bool> descending;
+    callback clicked();
+    height: Theme.control * 0.85;
+    border-radius: Theme.radius;
+    background: touch.has-hover ? Theme.hover : transparent;
+    touch := TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        alignment: Theme.row-start;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 4px;
+        Label { layout-order: Theme.rtl ? 2 : 1; text: root.text; color: Theme.dim; font-size: Theme.small; }
+        if root.active: VerticalLayout {
+            layout-order: Theme.rtl ? 1 : 2;
+            alignment: center;
+            Icon { icon: root.descending ? Icons.down : Icons.up; size: Theme.font-size * 0.8; ink: Theme.dim; }
+        }
+    }
+}
+
+export component FilesWindow inherits Window {
+    in property <string> heading;
+    in property <[Row]> rows;
+    in property <[Side]> places;
+    in property <[string]> crumbs;
+    in property <string> path;
+    in property <View> view;
+    in property <bool> can-back;
+    in property <bool> can-forward;
+    in property <bool> can-up;
+    in-out property <bool> grid;
+    in property <bool> hidden-shown;
+    in property <SortBy> sort;
+    in property <bool> descending;
+    in property <int> cursor: -1;
+    in property <int> selected-count;
+    in property <string> selected-size;
+    in property <string> free-space;
+    in property <bool> in-trash;
+    in property <bool> can-paste;
+    // Running operation
+    in property <bool> busy;
+    in property <Work> work;
+    in property <float> progress;
+    in property <string> progress-name;
+    // Dialogs
+    in-out property <Shown> dialog;
+    in property <string> dialog-name;
+    in property <int> dialog-stem;
+    in property <bool> name-taken;
+    in property <int> delete-count;
+    in property <bool> conflict-folders;
+    in property <Properties> properties;
+    in property <[Suggestion]> programs;
+    in property <[Problem]> problems;
+
+    callback back();
+    callback forward();
+    callback up();
+    callback crumb(int);
+    callback go-to(string);
+    callback place(int);
+    callback unmount(int);
+    callback filter(string);
+    callback sort-by(SortBy);
+    callback toggle-grid();
+    callback pressed(int, bool, bool);        // index, control, shift
+    callback context(int);
+    callback opened(int);
+    callback key(string, bool, bool, bool) -> bool;
+    callback act(Action);
+    callback visible-range(int, int);
+    callback cancel-work();
+    callback name-chosen(string);
+    callback delete-confirmed();
+    callback conflict-answer(Choice, bool);
+    callback program-chosen(int, bool);
+    callback dialog-closed();
+
+    out property <int> columns: grid ? max(1, floor(list-width / (Theme.font-size * 8.5))) : 1;
+    out property <int> page: max(1, floor(area.height / row-height)) * columns;
+    property <length> row-height: grid ? Theme.font-size * 8 : Theme.control;
+    property <length> cell-width: list-width / columns;
+    property <int> line-count: ceil(rows.length / columns);
+    property <int> first-line: clamp(floor(-scroller.offset / row-height), 0, max(0, line-count - 1));
+    property <int> first: first-line * columns;
+    // One spare line for the partly visible one at each end.
+    property <int> slots: min((ceil(area.height / row-height) + 1) * columns, max(0, rows.length - first));
+    property <bool> wide: root.width > Theme.font-size * 42;
+    property <length> list-width: root.width - (wide ? Theme.font-size * 13 : 0px);
+    property <bool> wide-list: list-width > Theme.font-size * 32;
+    property <bool> editing-path;
+    property <bool> filtering;
+    property <length> size-width: Theme.font-size * 6;
+    property <length> date-width: Theme.font-size * 10;
+
+    changed first => { root.visible-range(root.first, root.slots); }
+    changed slots => { root.visible-range(root.first, root.slots); }
+    changed dialog => { if (root.dialog == Shown.none) { keys.focus(); } }
+
+    public function reveal(index: int) {
+        scroller.reveal(floor(index / root.columns) * root.row-height, root.row-height);
+    }
+    public function to-top() { scroller.offset = 0px; root.stop-filter(); root.editing-path = false; }
+    public function edit-path() { root.editing-path = true; }
+    public function start-filter() { root.filtering = true; }
+    public function text-new-folder() -> string { return @tr("New folder"); }
+    public function focus-list() { keys.focus(); }
+    function stop-filter() {
+        if (root.filtering) {
+            root.filtering = false;
+            root.filter("");
+            keys.focus();
+        }
+    }
+    pure function icon-of(kind: Kind) -> string {
+        kind == Kind.folder ? Icons.folder : kind == Kind.image ? Icons.image : kind == Kind.audio ? Icons.audio
+            : kind == Kind.video ? Icons.video : kind == Kind.archive ? Icons.archive : kind == Kind.text ? Icons.text
+            : kind == Kind.program ? Icons.program : Icons.file
+    }
+
+    title: in-trash ? @tr("Trash") : heading == "" ? @tr("Files") : heading;
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 820px;
+    preferred-height: 520px;
+    min-width: 320px;
+    min-height: 240px;
+    forward-focus: keys;
+
+    VerticalLayout {
+        // Placed by hand: what is shown depends on the window's size, not the reverse.
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        HorizontalLayout {
+            padding: 5px;
+            spacing: 4px;
+            vertical-stretch: 0;
+            Button { layout-order: Theme.rtl ? -1 : 1; takes-focus: false; flat: true; icon: Icons.left; icon-directional: true; hint: @tr("Back"); enabled: root.can-back; clicked => { root.back(); } }
+            Button { layout-order: Theme.rtl ? -2 : 2; takes-focus: false; flat: true; icon: Icons.right; icon-directional: true; hint: @tr("Forward"); enabled: root.can-forward; clicked => { root.forward(); } }
+            Button { layout-order: Theme.rtl ? -3 : 3; takes-focus: false; flat: true; icon: Icons.up; hint: @tr("Parent folder"); enabled: root.can-up; clicked => { root.up(); } }
+            bar := Rectangle {
+                layout-order: Theme.rtl ? -4 : 4;
+                horizontal-stretch: 1;
+                min-width: Theme.font-size * 6;
+                height: Theme.control;
+                if !root.editing-path: Rectangle {
+                    background: Theme.surface;
+                    border-radius: Theme.radius;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    clip: true;
+                    TouchArea { mouse-cursor: text; clicked => { root.editing-path = true; } }
+                    // The path itself reads left to right in every language.
+                    HorizontalLayout {
+                        padding: 1px;
+                        alignment: start;
+                        if root.in-trash: HorizontalLayout { padding-left: 6px; Label { text: @tr("Trash"); font-weight: 600; } }
+                    for name[i] in root.crumbs: HorizontalLayout {
+                            if i > 1: Label { text: "/"; color: Theme.dim; }
+                            crumb-item := Item {
+                                hint: name;
+                                max-width: Theme.font-size * 12;
+                                clicked => { root.crumb(i); }
+                                HorizontalLayout {
+                                    padding-left: 6px;
+                                    padding-right: 6px;
+                                    Label { text: name; min-width: 0; font-weight: i == root.crumbs.length - 1 ? 600 : 400; }
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.editing-path: path-field := TextField {
+                    force-ltr: true;
+                    text: root.path;
+                    init => { self.focus(); self.select-all(); }
+                    accepted(text) => { root.editing-path = false; keys.focus(); root.go-to(text); }
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) { root.editing-path = false; keys.focus(); return accept; }
+                        reject
+                    }
+                }
+            }
+            if root.filtering: TextField {
+                layout-order: Theme.rtl ? -5 : 5;
+                width: Theme.font-size * 11;
+                placeholder: @tr("Filter");
+                init => { self.focus(); }
+                edited(text) => { root.filter(text); }
+                accepted(_) => { keys.focus(); }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape) { root.stop-filter(); return accept; }
+                    if (event.text == Key.DownArrow) { keys.focus(); return accept; }
+                    reject
+                }
+            }
+            Button { layout-order: Theme.rtl ? -6 : 6; takes-focus: false; flat: true; icon: Icons.search; hint: @tr("Filter"); checked: root.filtering; clicked => { if (root.filtering) { root.stop-filter(); } else { root.filtering = true; } } }
+            Button { layout-order: Theme.rtl ? -7 : 7; takes-focus: false; flat: true; icon: root.grid ? Icons.list : Icons.grid; hint: root.grid ? @tr("Show as list") : @tr("Show as icons"); clicked => { root.toggle-grid(); } }
+        }
+        Separator { }
+        Rectangle {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                if root.wide: Rectangle {
+                    layout-order: Theme.rtl ? 3 : 1;
+                    width: Theme.font-size * 13;
+                    background: Theme.surface;
+                    Scroller {
+                        x: 5px;
+                        y: 5px;
+                        width: parent.width - 10px;
+                        height: parent.height - 10px;
+                        for side[i] in root.places: MenuRow {
+                            selected: side.current;
+                            icon: side.place == Place.home ? Icons.home : side.place == Place.trash ? Icons.trash
+                                : side.place == Place.folder ? Icons.folder : Icons.drive;
+                            text: side.place == Place.home ? @tr("Home") : side.place == Place.trash ? @tr("Trash")
+                                : side.place == Place.computer ? @tr("Computer") : side.name;
+                            clicked => { root.place(i); keys.focus(); }
+                            if side.mounted: Button {
+                                x: Theme.rtl ? 0px : parent.width - self.width;
+                                width: Theme.control;
+                                takes-focus: false;
+                                flat: true;
+                                icon: Icons.eject;
+                                hint: @tr("Remove safely");
+                                clicked => { root.unmount(i); }
+                            }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    layout-order: 2;
+                    horizontal-stretch: 1;
+                    if !root.grid && root.view == View.ready: HorizontalLayout {
+                        padding-left: 5px;
+                        padding-right: 5px;
+                        Column { layout-order: Theme.rtl ? 3 : 1; horizontal-stretch: 1; text: @tr("Name"); active: root.sort == SortBy.name; descending: root.descending; clicked => { root.sort-by(SortBy.name); } }
+                        Column { layout-order: 2; width: root.size-width; text: @tr("Size"); active: root.sort == SortBy.size; descending: root.descending; clicked => { root.sort-by(SortBy.size); } }
+                        if root.wide-list: Column { layout-order: Theme.rtl ? 1 : 3; width: root.date-width; text: @tr("Modified"); active: root.sort == SortBy.modified; descending: root.descending; clicked => { root.sort-by(SortBy.modified); } }
+                    }
+                    area := Rectangle {
+                        vertical-stretch: 1;
+                        clip: true;
+                        keys := FocusScope {
+                            key-pressed(event) => {
+                                root.key(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift) ? accept : reject
+                            }
+                        }
+                        empty-touch := TouchArea {
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down) {
+                                    keys.focus();
+                                    root.pressed(-1, event.modifiers.control, event.modifiers.shift);
+                                    if (event.button == PointerEventButton.right) {
+                                        root.show-menu(-1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                                    }
+                                }
+                            }
+                        }
+                        scroller := Scroller {
+                        // Explicit, or the content would limit the size of the list.
+                        y: 0px;
+                            Rectangle {
+                                height: root.line-count * root.row-height;
+                                for slot in root.slots: Rectangle {
+                                    property <int> index: root.first + slot;
+                                    property <Row> data: root.rows[self.index];
+                                    property <color> ink: data.selected ? Theme.on-accent : Theme.text;
+                                    property <color> quiet: data.selected ? Theme.on-accent : Theme.dim;
+                                    property <int> column: Math.mod(self.index, root.columns);
+                                    x: (Theme.rtl ? root.columns - 1 - column : column) * root.cell-width;
+                                    y: floor(self.index / root.columns) * root.row-height;
+                                    width: root.cell-width;
+                                    height: root.row-height;
+                                    highlight := Rectangle {
+                                        x: 3px;
+                                        y: 1px;
+                                        width: parent.width - 6px;
+                                        height: parent.height - 2px;
+                                        border-radius: Theme.radius;
+                                        background: data.selected ? Theme.accent : touch.has-hover ? Theme.hover : transparent;
+                                        border-width: index == root.cursor && keys.has-focus ? 1px : 0px;
+                                        border-color: Theme.dim;
+                                        accessible-role: list-item;
+                                        accessible-label: data.name;
+                                        accessible-item-selected: data.selected;
+                                        accessible-action-default => { root.opened(index); }
+                                    }
+                                    touch := TouchArea {
+                                        pointer-event(event) => {
+                                            if (event.kind == PointerEventKind.down) {
+                                                keys.focus();
+                                                if (event.button == PointerEventButton.right) {
+                                                    root.show-menu(index, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                                                } else {
+                                                    root.pressed(index, event.modifiers.control, event.modifiers.shift);
+                                                }
+                                            }
+                                        }
+                                        double-clicked => { root.opened(index); }
+                                    }
+                                    if !root.grid: HorizontalLayout {
+                                        opacity: data.cut ? 0.5 : 1;
+                                        padding-left: 11px;
+                                        padding-right: 11px;
+                                        spacing: Theme.font-size * 0.6;
+                                        VerticalLayout {
+                                            layout-order: Theme.rtl ? 5 : 1;
+                                            alignment: center;
+                                            Icon { icon: root.icon-of(data.kind); ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; }
+                                        }
+                                        Label { layout-order: Theme.rtl ? 4 : 2; text: data.name; color: ink; horizontal-stretch: 1; min-width: 0; }
+                                        if data.link: VerticalLayout {
+                                            layout-order: 3;
+                                            alignment: center;
+                                            Icon { icon: Icons.link; size: Theme.font-size; ink: quiet; }
+                                        }
+                                        Label { layout-order: Theme.rtl ? 2 : 4; width: root.size-width - Theme.font-size * 0.6; text: data.size; color: quiet; }
+                                        if root.wide-list: Label { layout-order: Theme.rtl ? 1 : 5; width: root.date-width - Theme.font-size * 0.6; text: data.modified; color: quiet; }
+                                    }
+                                    if root.grid: VerticalLayout {
+                                        opacity: data.cut ? 0.5 : 1;
+                                        padding: 8px;
+                                        spacing: 4px;
+                                        Rectangle {
+                                            vertical-stretch: 1;
+                                            if data.thumbnail.width > 0: Image { width: 100%; height: 100%; source: data.thumbnail; image-fit: contain; }
+                                            if data.thumbnail.width == 0: Icon { icon: root.icon-of(data.kind); size: Theme.font-size * 3.6; ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; }
+                                        }
+                                        Text {
+                                            height: Theme.font-size * 2.6;
+                                            text: data.name;
+                                            color: ink;
+                                            font-size: Theme.small;
+                                            horizontal-alignment: center;
+                                            wrap: word-wrap;
+                                            overflow: elide;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if root.view != View.ready || root.rows.length == 0: Label {
+                            width: parent.width - 20px;
+                            horizontal-alignment: center;
+                            color: Theme.dim;
+                            text: root.view == View.loading ? @tr("Loading…")
+                                : root.view == View.denied ? @tr("You do not have permission to open this folder")
+                                : root.view == View.missing ? @tr("This folder does not exist")
+                                : root.view == View.failed ? @tr("This folder cannot be read")
+                                : root.filtering ? @tr("Nothing found") : root.in-trash ? @tr("The trash is empty") : @tr("This folder is empty");
+                        }
+                    }
+                }
+            }
+        }
+        Separator { }
+        HorizontalLayout {
+            vertical-stretch: 0;
+            height: Theme.control;
+            padding-left: 10px;
+            padding-right: 6px;
+            spacing: 10px;
+            if root.busy: Label {
+                layout-order: Theme.rtl ? -1 : 1;
+                horizontal-stretch: 1;
+                min-width: 0;
+                font-size: Theme.small;
+                text: (root.work == Work.copying ? @tr("Copying") : root.work == Work.moving ? @tr("Moving") : @tr("Deleting")) + "  " + root.progress-name;
+            }
+            if root.busy: VerticalLayout {
+                layout-order: Theme.rtl ? -2 : 2;
+                alignment: center;
+                Rectangle {
+                    width: Theme.font-size * 9;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: Theme.raised;
+                    clip: true;
+                    Rectangle {
+                        x: Theme.rtl ? parent.width - self.width : 0;
+                        width: parent.width * clamp(root.progress, 0, 1);
+                        background: Theme.accent;
+                    }
+                }
+            }
+            if root.busy: Button { layout-order: Theme.rtl ? -3 : 3; flat: true; takes-focus: false; icon: Icons.close; hint: @tr("Cancel"); clicked => { root.cancel-work(); } }
+            if !root.busy: Label {
+                layout-order: Theme.rtl ? -1 : 1;
+                horizontal-stretch: 1;
+                min-width: 0;
+                font-size: Theme.small;
+                color: Theme.dim;
+                text: root.view != View.ready ? "" : root.selected-count > 0
+                    ? @tr("{n} selected" | "{n} selected" % root.selected-count) + (root.selected-size == "" ? "" : "  ·  " + root.selected-size)
+                    : @tr("{n} item" | "{n} items" % root.rows.length);
+            }
+            if !root.busy && root.free-space != "": Label { layout-order: Theme.rtl ? -2 : 2; font-size: Theme.small; color: Theme.dim; text: @tr("{} free", root.free-space); }
+        }
+    }
+
+    property <bool> menu-item;
+    property <length> menu-x;
+    property <length> menu-y;
+    property <int> menu-rows: in-trash ? (menu-item ? 4 : 3) : menu-item ? 8 : 6;
+    function show-menu(index: int, x: length, y: length) {
+        root.context(index);
+        root.menu-item = index >= 0;
+        root.menu-x = x;
+        root.menu-y = y;
+        menu.show();
+    }
+    menu := PopupWindow {
+        x: clamp(root.menu-x, 0px, max(0px, root.width - self.width));
+        y: clamp(root.menu-y, 0px, max(0px, root.height - self.height));
+        width: Theme.font-size * 18;
+        height: root.menu-rows * Theme.control + 10px;
+        Rectangle {
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            border-radius: Theme.radius;
+            VerticalLayout {
+                padding: 5px;
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Put back"); clicked => { menu.close(); root.act(Action.restore); } }
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.close; text: @tr("Delete forever"); note: "Del"; danger: true; clicked => { menu.close(); root.act(Action.delete); } }
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { menu.close(); root.act(Action.properties); } }
+                if root.in-trash: MenuRow { icon: Icons.trash; text: @tr("Empty trash"); danger: true; clicked => { menu.close(); root.act(Action.empty-trash); } }
+                if root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { menu.close(); root.act(Action.select-all); } }
+                if root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { menu.close(); root.act(Action.refresh); } }
+
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.file; text: @tr("Open"); note: "Enter"; clicked => { menu.close(); root.act(Action.open); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Open with…"); clicked => { menu.close(); root.act(Action.open-with); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Cut"); note: "Ctrl+X"; clicked => { menu.close(); root.act(Action.cut); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Copy"); note: "Ctrl+C"; clicked => { menu.close(); root.act(Action.copy); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Rename"); note: "F2"; opacity: root.selected-count == 1 ? 1 : 0.5; clicked => { menu.close(); root.act(Action.rename); } }
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.trash; text: @tr("Move to trash"); note: "Del"; clicked => { menu.close(); root.act(Action.trash); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Delete forever"); note: "Shift+Del"; danger: true; clicked => { menu.close(); root.act(Action.delete); } }
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { menu.close(); root.act(Action.properties); } }
+
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.plus; text: @tr("New folder"); note: "Ctrl+Shift+N"; clicked => { menu.close(); root.act(Action.new-folder); } }
+                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Paste"); note: "Ctrl+V"; opacity: root.can-paste ? 1 : 0.5; clicked => { menu.close(); root.act(Action.paste); } }
+                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { menu.close(); root.act(Action.select-all); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: root.hidden-shown ? Icons.check : ""; text: @tr("Show hidden files"); note: "Ctrl+H"; clicked => { menu.close(); root.act(Action.hidden); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.program; text: @tr("Open terminal here"); clicked => { menu.close(); root.act(Action.terminal); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { menu.close(); root.act(Action.refresh); } }
+            }
+        }
+    }
+
+    if root.dialog == Shown.rename || root.dialog == Shown.new-folder: NameDialog {
+        title: root.dialog == Shown.rename ? @tr("Rename") : @tr("New folder");
+        initial: root.dialog-name;
+        stem: root.dialog-stem;
+        taken: root.name-taken;
+        chosen(name) => { root.name-chosen(name); }
+        dismissed => { root.dialog-closed(); }
+    }
+    if root.dialog == Shown.delete: DeleteDialog {
+        name: root.dialog-name;
+        count: root.delete-count;
+        confirmed => { root.delete-confirmed(); }
+        dismissed => { root.dialog-closed(); }
+    }
+    if root.dialog == Shown.conflict: ConflictDialog {
+        name: root.dialog-name;
+        folders: root.conflict-folders;
+        answered(choice, all) => { root.conflict-answer(choice, all); }
+    }
+    if root.dialog == Shown.properties: PropertiesDialog { data: root.properties; dismissed => { root.dialog-closed(); } }
+    if root.dialog == Shown.open-with: OpenDialog {
+        name: root.dialog-name;
+        programs: root.programs;
+        chosen(index, always) => { root.program-chosen(index, always); }
+        dismissed => { root.dialog-closed(); }
+    }
+    if root.dialog == Shown.problems: ProblemsDialog { problems: root.problems; dismissed => { root.dialog-closed(); } }
+}

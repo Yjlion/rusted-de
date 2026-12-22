@@ -3688,6 +3688,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-files"
+version = "0.1.0"
+dependencies = [
+ "i-slint-core",
+ "image",
+ "rde-common",
+ "rde-ui",
+ "rustix 1.1.7",
+ "slint",
+ "zbus",
+]
+
+[[package]]
 name = "rde-layer"
 version = "0.1.0"
 dependencies = [

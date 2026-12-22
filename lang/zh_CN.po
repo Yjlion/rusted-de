@@ -6,6 +6,325 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Name"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "This name is already used"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
+msgid "Cancel"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "OK"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Delete forever?"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "“{}” will be deleted. This cannot be undone."
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "{n} item will be deleted. This cannot be undone."
+msgid_plural "{n} items will be deleted. This cannot be undone."
+msgstr[0] ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Delete"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Already exists"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "A folder named “{}” is already here. Merge the two folders?"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "“{}” is already here. Replace it?"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Do the same for all"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Merge"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Replace"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Keep both"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Skip"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Type"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Folder"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Link to"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Location"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Size"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Counting…"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Modified"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Owner"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Permissions"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
+msgid "Close"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Open “{}” with"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Always for this file type"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Open"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "That did not work"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "You do not have permission"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Something with this name already exists"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "It no longer exists"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "The disk is full"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "The disk is write-protected"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "A folder cannot be put into itself"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "Devices and pipes cannot be copied"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "This disk has no trash. Use “Delete forever” instead"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "No program for this kind of file"
+msgstr ""
+
+#: crates/rde-files/ui/dialogs.slint
+msgid "This name is not possible"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "New folder"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Trash"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Files"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+msgid "Back"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Forward"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Parent folder"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Filter"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Show as list"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Show as icons"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Home"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Computer"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Remove safely"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Loading…"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "You do not have permission to open this folder"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "This folder does not exist"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "This folder cannot be read"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+msgid "Nothing found"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "The trash is empty"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "This folder is empty"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Copying"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Moving"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Deleting"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "{n} selected"
+msgid_plural "{n} selected"
+msgstr[0] ""
+
+#: crates/rde-files/ui/files.slint
+msgid "{} free"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Put back"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Delete forever"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Properties"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Empty trash"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Select all"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Refresh"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Open with…"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Cut"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Copy"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Rename"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Move to trash"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Paste"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Show hidden files"
+msgstr ""
+
+#: crates/rde-files/ui/files.slint
+msgid "Open terminal here"
+msgstr ""
+
 #: crates/rde-panel/ui/panel.slint
 msgid "Menu"
 msgstr ""
@@ -67,15 +386,7 @@ msgid "Settings"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
-msgid "Nothing found"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint
 msgid "Power"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Back"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
@@ -92,10 +403,6 @@ msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Shut down"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Close"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
@@ -283,13 +590,29 @@ msgid "Authentication is not available."
 msgstr ""
 
 #: crates/rde-polkit-agent/ui/dialog.slint
-msgid "Cancel"
-msgstr ""
-
-#: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Checking…"
 msgstr ""
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
+msgstr ""
+
+#: crates/rde-terminal/ui/terminal.slint
+msgid "Terminal"
+msgstr ""
+
+#: crates/rde-terminal/ui/terminal.slint
+msgid "Close tab"
+msgstr ""
+
+#: crates/rde-terminal/ui/terminal.slint
+msgid "New tab"
+msgstr ""
+
+#: crates/rde-terminal/ui/terminal.slint
+msgid "Larger text"
+msgstr ""
+
+#: crates/rde-terminal/ui/terminal.slint
+msgid "Smaller text"
 msgstr ""

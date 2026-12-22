@@ -10,7 +10,7 @@ use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::term::{TermDamage, TermMode, viewport_to_point};
 use alacritty_terminal::vte::ansi::CursorShape;
 use rde_common::config::{self, Config, Theme as ThemeChoice};
-use rde_common::{apply_theme, log};
+use rde_common::{apply_theme, keys, log};
 use slint::{ComponentHandle, Image, Model, ModelRc, SharedPixelBuffer, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
@@ -362,7 +362,7 @@ impl App {
         use slint::platform::Key;
         let is = |key: Key| text.starts_with(char::from(key));
         if mods.ctrl && mods.shift && !mods.alt {
-            match text.to_lowercase().as_str() {
+            match keys::latin(text).as_str() {
                 "c" => return self.done(Self::copy),
                 "v" => return self.done(Self::paste),
                 "t" => return self.done(Self::new_tab),
@@ -396,6 +396,9 @@ impl App {
                 return self.done(|app| app.scroll(Scroll::PageDown));
             }
         }
+        // Ctrl+C has to interrupt a program in every keyboard layout.
+        let latin = if mods.ctrl { keys::latin(text) } else { String::new() };
+        let text = if latin.is_empty() { text } else { &latin };
         let Some(bytes) = input::key(text, mods, self.mode()) else { return false };
         self.with_tab(|tab| {
             let mut term = tab.term.lock();

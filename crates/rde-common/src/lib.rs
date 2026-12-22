@@ -1,7 +1,9 @@
 pub mod config;
 pub mod desktop;
+pub mod keys;
 pub mod labwc;
 pub mod locale;
+pub mod mime;
 pub mod time;
 pub mod xdg;
 

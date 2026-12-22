@@ -1,0 +1,205 @@
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Switch, MenuRow, Scroller, Modal } from "@rde/widgets.slint";
+
+export enum Choice { replace, keep-both, skip, cancel }
+export enum Reason { denied, exists, missing, full, read-only, into-itself, special, no-trash, no-program, bad-name, other }
+
+export struct Problem {
+    name: string,
+    reason: Reason,
+    // The system's own words, for `other`.
+    detail: string,
+}
+
+export struct Properties {
+    name: string,
+    count: int,
+    type-name: string,
+    folder: bool,
+    location: string,
+    size: string,
+    counting: bool,
+    modified: string,
+    permissions: string,
+    owner: string,
+    target: string,
+}
+
+export struct Suggestion {
+    name: string,
+    suggested: bool,
+}
+
+component Buttons inherits HorizontalLayout {
+    alignment: Theme.row-end;
+    spacing: 8px;
+}
+
+export component NameDialog inherits Modal {
+    in property <string> initial;
+    in property <int> stem;
+    in property <bool> taken;
+    callback chosen(string);
+    field := TextField {
+        placeholder: @tr("Name");
+        accepted(text) => { root.chosen(text); }
+    }
+    if root.taken: Label { text: @tr("This name is already used"); color: Theme.danger; }
+    Buttons {
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("OK"); enabled: field.text != ""; clicked => { root.chosen(field.text); } }
+    }
+    init => {
+        field.text = root.initial;
+        field.focus();
+        field.select-stem(root.stem);
+    }
+}
+
+export component DeleteDialog inherits Modal {
+    in property <string> name;
+    in property <int> count;
+    callback confirmed();
+    title: @tr("Delete forever?");
+    Paragraph {
+        text: root.count == 1 ? @tr("“{}” will be deleted. This cannot be undone.", root.name)
+            : @tr("{n} item will be deleted. This cannot be undone." | "{n} items will be deleted. This cannot be undone." % root.count);
+    }
+    Buttons {
+        cancel := Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("Delete"); clicked => { root.confirmed(); } }
+    }
+    init => { cancel.focus(); }
+}
+
+export component ConflictDialog inherits Modal {
+    in property <string> name;
+    in property <bool> folders;
+    callback answered(Choice, bool);
+    title: @tr("Already exists");
+    Paragraph {
+        text: root.folders ? @tr("A folder named “{}” is already here. Merge the two folders?", root.name)
+            : @tr("“{}” is already here. Replace it?", root.name);
+    }
+    HorizontalLayout {
+        alignment: Theme.row-start;
+        spacing: 8px;
+        VerticalLayout {
+            layout-order: Theme.rtl ? 2 : 1;
+            alignment: center;
+            all := Switch { hint: @tr("Do the same for all"); }
+        }
+        Label { layout-order: Theme.rtl ? 1 : 2; text: @tr("Do the same for all"); }
+    }
+    // Stacked, because the texts are long in some languages.
+    VerticalLayout {
+        spacing: 6px;
+        Button { text: root.folders ? @tr("Merge") : @tr("Replace"); clicked => { root.answered(Choice.replace, all.checked); } }
+        keep := Button { text: @tr("Keep both"); primary: true; clicked => { root.answered(Choice.keep-both, all.checked); } }
+        Button { text: @tr("Skip"); clicked => { root.answered(Choice.skip, all.checked); } }
+        Button { text: @tr("Cancel"); clicked => { root.answered(Choice.cancel, true); } }
+    }
+    dismissed => { root.answered(Choice.cancel, true); }
+    init => { keep.focus(); }
+}
+
+component Fact inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    in property <bool> ltr;
+    spacing: 10px;
+    Label { layout-order: Theme.rtl ? 2 : 1; width: Theme.font-size * 8; text: root.name; color: Theme.dim; vertical-alignment: top; }
+    Paragraph { layout-order: Theme.rtl ? 1 : 2; horizontal-stretch: 1; min-width: 0; text: root.value; wrap: word-wrap; horizontal-alignment: Theme.start; }
+}
+
+export component PropertiesDialog inherits Modal {
+    in property <Properties> data;
+    title: data.count == 1 ? data.name : @tr("{n} item" | "{n} items" % data.count);
+    if data.count == 1: Fact { name: @tr("Type"); value: data.folder ? @tr("Folder") : data.type-name; }
+    if data.target != "": Fact { name: @tr("Link to"); value: data.target; }
+    Fact { name: @tr("Location"); value: data.location; }
+    Fact { name: @tr("Size"); value: data.counting ? @tr("Counting…") : data.size; }
+    if data.count == 1: Fact { name: @tr("Modified"); value: data.modified; }
+    if data.count == 1: Fact { name: @tr("Owner"); value: data.owner; }
+    if data.count == 1: Fact { name: @tr("Permissions"); value: data.permissions; }
+    Buttons {
+        close-button := Button { text: @tr("Close"); clicked => { root.dismissed(); } }
+    }
+    init => { close-button.focus(); }
+}
+
+export component OpenDialog inherits Modal {
+    in property <string> name;
+    in property <[Suggestion]> programs;
+    property <int> index: 0;
+    callback chosen(int, bool);
+    title: @tr("Open “{}” with", name);
+    keys := FocusScope {
+        height: Theme.font-size * 17;
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.index = min(root.index + 1, root.programs.length - 1); list.reveal(root.index * Theme.control, Theme.control); return accept; }
+            if (event.text == Key.UpArrow) { root.index = max(root.index - 1, 0); list.reveal(root.index * Theme.control, Theme.control); return accept; }
+            if (event.text == "\n" && root.programs.length > 0) { root.chosen(root.index, always.checked); return accept; }
+            reject
+        }
+        Rectangle {
+            background: Theme.surface;
+            border-radius: Theme.radius;
+            list := Scroller {
+                for program[i] in root.programs: MenuRow {
+                    text: program.name;
+                    icon: program.suggested ? Icons.star : Icons.program;
+                    selected: i == root.index;
+                    clicked => { root.index = i; keys.focus(); }
+                    double-clicked => { root.chosen(i, always.checked); }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        alignment: Theme.row-start;
+        spacing: 8px;
+        VerticalLayout {
+            layout-order: Theme.rtl ? 2 : 1;
+            alignment: center;
+            always := Switch { hint: @tr("Always for this file type"); }
+        }
+        Label { layout-order: Theme.rtl ? 1 : 2; text: @tr("Always for this file type"); }
+    }
+    Buttons {
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("Open"); enabled: root.programs.length > 0; clicked => { root.chosen(root.index, always.checked); } }
+    }
+    init => { keys.focus(); }
+}
+
+export component ProblemsDialog inherits Modal {
+    in property <[Problem]> problems;
+    title: @tr("That did not work");
+    Scroller {
+        height: min(root.problems.length, 6) * Theme.font-size * 3.4;
+        for problem in root.problems: VerticalLayout {
+            height: Theme.font-size * 3.4;
+            alignment: center;
+            Label { text: problem.name; }
+            Label {
+                color: Theme.dim;
+                font-size: Theme.small;
+                text: problem.reason == Reason.denied ? @tr("You do not have permission")
+                    : problem.reason == Reason.exists ? @tr("Something with this name already exists")
+                    : problem.reason == Reason.missing ? @tr("It no longer exists")
+                    : problem.reason == Reason.full ? @tr("The disk is full")
+                    : problem.reason == Reason.read-only ? @tr("The disk is write-protected")
+                    : problem.reason == Reason.into-itself ? @tr("A folder cannot be put into itself")
+                    : problem.reason == Reason.special ? @tr("Devices and pipes cannot be copied")
+                    : problem.reason == Reason.no-trash ? @tr("This disk has no trash. Use “Delete forever” instead")
+                    : problem.reason == Reason.no-program ? @tr("No program for this kind of file")
+                    : problem.reason == Reason.bad-name ? @tr("This name is not possible")
+                    : problem.detail;
+            }
+        }
+    }
+    Buttons {
+        close-button := Button { text: @tr("Close"); clicked => { root.dismissed(); } }
+    }
+    init => { close-button.focus(); }
+}
