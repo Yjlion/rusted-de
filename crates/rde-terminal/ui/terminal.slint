@@ -30,6 +30,8 @@ export component TerminalWindow inherits Window {
     out property <length> area-width: area.width - 2 * pad;
     out property <length> area-height: area.height - 2 * pad;
     property <length> pad: 4px;
+    property <length> menu-x;
+    property <length> menu-y;
 
     // Slint reaches the clipboard only through a text element.
     public function to-clipboard(text: string) { clip.text = text; clip.select-all(); clip.copy(); clip.text = ""; }
@@ -76,7 +78,7 @@ export component TerminalWindow inherits Window {
                     }
                     Rectangle { y: parent.height - 2px; height: 2px; background: i == root.current ? Theme.accent : transparent; }
                 }
-                Button { layout-order: Theme.rtl ? -1000 : 1000; takes-focus: false; flat: true; icon: Icons.plus; hint: @tr("New tab"); clicked => { root.new-tab(); } }
+                Button { layout-order: Theme.rtl ? -1000 : 1000; max-width: Theme.control; takes-focus: false; flat: true; icon: Icons.plus; hint: @tr("New tab"); clicked => { root.new-tab(); } }
             }
         }
         area := Rectangle {
@@ -108,6 +110,8 @@ export component TerminalWindow inherits Window {
                         keys.focus();
                         self.held = event.button == PointerEventButton.left ? 0 : event.button == PointerEventButton.middle ? 1 : 2;
                         if (self.held == 2 && !event.modifiers.shift && !root.mouse-captured) {
+                            root.menu-x = self.mouse-x;
+                            root.menu-y = self.mouse-y;
                             menu.show();
                         } else {
                             self.send(0, self.held, event.modifiers.shift, event.modifiers.control);
@@ -139,8 +143,9 @@ export component TerminalWindow inherits Window {
                 }
             }
             menu := PopupWindow {
-                x: min(touch.pressed-x, max(0px, area.width - self.width));
-                y: min(touch.pressed-y, max(0px, area.height - self.height));
+                close-policy: close-on-click-outside;
+                x: min(root.menu-x, max(0px, area.width - self.width));
+                y: min(root.menu-y, max(0px, area.height - self.height));
                 width: Theme.font-size * 15;
                 height: 5 * Theme.control + 10px;
                 Rectangle {

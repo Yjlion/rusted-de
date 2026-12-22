@@ -448,6 +448,7 @@ export component FilesWindow inherits Window {
         menu.show();
     }
     menu := PopupWindow {
+        close-policy: close-on-click-outside;
         x: clamp(root.menu-x, 0px, max(0px, root.width - self.width));
         y: clamp(root.menu-y, 0px, max(0px, root.height - self.height));
         width: Theme.font-size * 18;
@@ -459,28 +460,28 @@ export component FilesWindow inherits Window {
             border-radius: Theme.radius;
             VerticalLayout {
                 padding: 5px;
-                if root.in-trash && root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Put back"); clicked => { menu.close(); root.act(Action.restore); } }
-                if root.in-trash && root.menu-item: MenuRow { icon: Icons.close; text: @tr("Delete forever"); note: "Del"; danger: true; clicked => { menu.close(); root.act(Action.delete); } }
-                if root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { menu.close(); root.act(Action.properties); } }
-                if root.in-trash: MenuRow { icon: Icons.trash; text: @tr("Empty trash"); danger: true; clicked => { menu.close(); root.act(Action.empty-trash); } }
-                if root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { menu.close(); root.act(Action.select-all); } }
-                if root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { menu.close(); root.act(Action.refresh); } }
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Put back"); clicked => { root.act(Action.restore); menu.close(); } }
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.close; text: @tr("Delete forever"); note: "Del"; danger: true; clicked => { root.act(Action.delete); menu.close(); } }
+                if root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { root.act(Action.properties); menu.close(); } }
+                if root.in-trash: MenuRow { icon: Icons.trash; text: @tr("Empty trash"); danger: true; clicked => { root.act(Action.empty-trash); menu.close(); } }
+                if root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { root.act(Action.select-all); menu.close(); } }
+                if root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { root.act(Action.refresh); menu.close(); } }
 
-                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.file; text: @tr("Open"); note: "Enter"; clicked => { menu.close(); root.act(Action.open); } }
-                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Open with…"); clicked => { menu.close(); root.act(Action.open-with); } }
-                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Cut"); note: "Ctrl+X"; clicked => { menu.close(); root.act(Action.cut); } }
-                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Copy"); note: "Ctrl+C"; clicked => { menu.close(); root.act(Action.copy); } }
-                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Rename"); note: "F2"; opacity: root.selected-count == 1 ? 1 : 0.5; clicked => { menu.close(); root.act(Action.rename); } }
-                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.trash; text: @tr("Move to trash"); note: "Del"; clicked => { menu.close(); root.act(Action.trash); } }
-                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Delete forever"); note: "Shift+Del"; danger: true; clicked => { menu.close(); root.act(Action.delete); } }
-                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { menu.close(); root.act(Action.properties); } }
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.file; text: @tr("Open"); note: "Enter"; clicked => { root.act(Action.open); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Open with…"); clicked => { root.act(Action.open-with); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Cut"); note: "Ctrl+X"; clicked => { root.act(Action.cut); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Copy"); note: "Ctrl+C"; clicked => { root.act(Action.copy); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Rename"); note: "F2"; opacity: root.selected-count == 1 ? 1 : 0.5; clicked => { root.act(Action.rename); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.trash; text: @tr("Move to trash"); note: "Del"; clicked => { root.act(Action.trash); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { text: @tr("Delete forever"); note: "Shift+Del"; danger: true; clicked => { root.act(Action.delete); menu.close(); } }
+                if !root.in-trash && root.menu-item: MenuRow { icon: Icons.info; text: @tr("Properties"); note: "Alt+Enter"; clicked => { root.act(Action.properties); menu.close(); } }
 
-                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.plus; text: @tr("New folder"); note: "Ctrl+Shift+N"; clicked => { menu.close(); root.act(Action.new-folder); } }
-                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Paste"); note: "Ctrl+V"; opacity: root.can-paste ? 1 : 0.5; clicked => { menu.close(); root.act(Action.paste); } }
-                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { menu.close(); root.act(Action.select-all); } }
-                if !root.in-trash && !root.menu-item: MenuRow { icon: root.hidden-shown ? Icons.check : ""; text: @tr("Show hidden files"); note: "Ctrl+H"; clicked => { menu.close(); root.act(Action.hidden); } }
-                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.program; text: @tr("Open terminal here"); clicked => { menu.close(); root.act(Action.terminal); } }
-                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { menu.close(); root.act(Action.refresh); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.plus; text: @tr("New folder"); note: "Ctrl+Shift+N"; clicked => { root.act(Action.new-folder); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Paste"); note: "Ctrl+V"; opacity: root.can-paste ? 1 : 0.5; clicked => { root.act(Action.paste); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { root.act(Action.select-all); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: root.hidden-shown ? Icons.check : ""; text: @tr("Show hidden files"); note: "Ctrl+H"; clicked => { root.act(Action.hidden); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.program; text: @tr("Open terminal here"); clicked => { root.act(Action.terminal); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { root.act(Action.refresh); menu.close(); } }
             }
         }
     }
