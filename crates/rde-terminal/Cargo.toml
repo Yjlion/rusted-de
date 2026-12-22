@@ -1,0 +1,16 @@
+[package]
+name = "rde-terminal"
+description = "Terminal emulator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+alacritty_terminal = "0.26"
+memmap2 = "0.9"
+rde-common.workspace = true
+slint = { workspace = true, features = ["backend-winit-wayland"] }
+swash = { version = "0.2", default-features = false, features = ["scale", "render", "std"] }
+
+[build-dependencies]
+rde-ui.workspace = true

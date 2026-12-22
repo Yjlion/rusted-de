@@ -1,0 +1,163 @@
+import { Theme, Icons, Icon, Label, Button, Item, MenuRow } from "@rde/widgets.slint";
+export { Theme }
+
+export component TerminalWindow inherits Window {
+    in property <string> heading;
+    in property <[string]> tabs;
+    in property <int> current;
+    in property <[image]> rows;
+    // Size of one text row, in logical pixels, matching whole physical pixels.
+    in property <length> row-height: 16px;
+    in property <color> paper: #1b1d1f;
+    in property <float> scroll-position: 1;
+    in property <float> scroll-size: 1;
+    in property <bool> has-selection;
+    // The running program handles the mouse itself.
+    in property <bool> mouse-captured;
+
+    callback key(string, bool, bool, bool) -> bool;
+    callback pointer(int, int, length, length, bool, bool);  // kind, button, x, y, shift, control
+    callback wheel(length, length, length, bool);
+    callback scroll-to(float);
+    callback area-changed();
+    callback new-tab();
+    callback select-tab(int);
+    callback close-tab(int);
+    callback copy();
+    callback paste();
+    callback zoom(int);
+    callback active-changed(bool);
+    out property <length> area-width: area.width - 2 * pad;
+    out property <length> area-height: area.height - 2 * pad;
+    property <length> pad: 4px;
+
+    // Slint reaches the clipboard only through a text element.
+    public function to-clipboard(text: string) { clip.text = text; clip.select-all(); clip.copy(); clip.text = ""; }
+    public function from-clipboard() -> string { clip.text = ""; clip.paste(); return clip.text; }
+    public function focus-terminal() { keys.focus(); }
+
+    title: heading == "" ? @tr("Terminal") : heading;
+    background: paper;
+    default-font-size: Theme.font-size;
+    preferred-width: 800px;
+    preferred-height: 500px;
+    min-width: 240px;
+    min-height: 120px;
+    forward-focus: keys;
+
+    clip := TextInput { x: -100px; y: -100px; width: 1px; height: 1px; visible: false; single-line: false; accessible-role: none; }
+
+    VerticalLayout {
+        if root.tabs.length > 1: Rectangle {
+            height: Theme.control + 4px;
+            background: Theme.background;
+            HorizontalLayout {
+                padding: 2px;
+                spacing: 2px;
+                for tab[i] in root.tabs: Item {
+                    layout-order: Theme.rtl ? -i : i;
+                    horizontal-stretch: 1;
+                    min-width: 0;
+                    max-width: Theme.font-size * 18;
+                    active: i == root.current;
+                    hint: tab;
+                    clicked => { root.select-tab(i); root.focus-terminal(); }
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        Label {
+                            layout-order: Theme.rtl ? 2 : 1;
+                            text: tab == "" ? @tr("Terminal") : tab;
+                            horizontal-stretch: 1;
+                            min-width: 0;
+                            color: i == root.current ? Theme.text : Theme.dim;
+                        }
+                        Button { layout-order: Theme.rtl ? 1 : 2; takes-focus: false; flat: true; icon: Icons.close; hint: @tr("Close tab"); clicked => { root.close-tab(i); } }
+                    }
+                    Rectangle { y: parent.height - 2px; height: 2px; background: i == root.current ? Theme.accent : transparent; }
+                }
+                Button { layout-order: Theme.rtl ? -1000 : 1000; takes-focus: false; flat: true; icon: Icons.plus; hint: @tr("New tab"); clicked => { root.new-tab(); } }
+            }
+        }
+        area := Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            changed width => { root.area-changed(); }
+            changed height => { root.area-changed(); }
+            for row[i] in root.rows: Image {
+                x: root.pad;
+                y: root.pad + i * root.row-height;
+                height: root.row-height;
+                source: row;
+                image-rendering: pixelated;
+            }
+            keys := FocusScope {
+                key-pressed(event) => {
+                    root.key(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift) ? accept : reject
+                }
+                changed has-focus => { root.active-changed(self.has-focus); }
+            }
+            touch := TouchArea {
+                mouse-cursor: text;
+                property <int> held: -1;
+                function send(kind: int, button: int, shift: bool, control: bool) {
+                    root.pointer(kind, button, self.mouse-x - root.pad, self.mouse-y - root.pad, shift, control);
+                }
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        keys.focus();
+                        self.held = event.button == PointerEventButton.left ? 0 : event.button == PointerEventButton.middle ? 1 : 2;
+                        if (self.held == 2 && !event.modifiers.shift && !root.mouse-captured) {
+                            menu.show();
+                        } else {
+                            self.send(0, self.held, event.modifiers.shift, event.modifiers.control);
+                        }
+                    } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                        self.send(1, self.held, event.modifiers.shift, event.modifiers.control);
+                        self.held = -1;
+                    } else if (event.kind == PointerEventKind.move) {
+                        self.send(2, self.held, event.modifiers.shift, event.modifiers.control);
+                    }
+                }
+                double-clicked => { self.send(3, 0, false, false); }
+                scroll-event(event) => {
+                    root.wheel(event.delta-y, self.mouse-x - root.pad, self.mouse-y - root.pad, event.modifiers.shift);
+                    accept
+                }
+            }
+            if root.scroll-size < 1: Rectangle {
+                x: parent.width - 7px;
+                width: 6px;
+                thumb := Rectangle {
+                    y: (parent.height - self.height) * root.scroll-position;
+                    height: max(24px, parent.height * root.scroll-size);
+                    border-radius: 3px;
+                    background: Theme.dim.with-alpha(drag.has-hover || drag.pressed ? 0.9 : 0.4);
+                }
+                drag := TouchArea {
+                    moved => { if (self.pressed) { root.scroll-to(clamp((self.mouse-y - thumb.height / 2) / (parent.height - thumb.height), 0, 1)); } }
+                }
+            }
+            menu := PopupWindow {
+                x: min(touch.pressed-x, max(0px, area.width - self.width));
+                y: min(touch.pressed-y, max(0px, area.height - self.height));
+                width: Theme.font-size * 15;
+                height: 5 * Theme.control + 10px;
+                Rectangle {
+                    background: Theme.surface;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    border-radius: Theme.radius;
+                    VerticalLayout {
+                        padding: 5px;
+                        MenuRow { text: @tr("Copy"); note: "Ctrl+Shift+C"; opacity: root.has-selection ? 1 : 0.5; clicked => { root.copy(); menu.close(); } }
+                        MenuRow { text: @tr("Paste"); note: "Ctrl+Shift+V"; clicked => { root.paste(); menu.close(); } }
+                        MenuRow { text: @tr("New tab"); note: "Ctrl+Shift+T"; clicked => { root.new-tab(); menu.close(); } }
+                        MenuRow { text: @tr("Larger text"); note: "Ctrl++"; clicked => { root.zoom(1); menu.close(); } }
+                        MenuRow { text: @tr("Smaller text"); note: "Ctrl+-"; clicked => { root.zoom(-1); menu.close(); } }
+                    }
+                }
+            }
+        }
+    }
+}
