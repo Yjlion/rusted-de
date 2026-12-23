@@ -28,7 +28,7 @@ Which programs sit on the panel is set in Settings, Panel.
 | Super+L | Lock the screen |
 | Print | Picture of the whole screen |
 | Shift+Print | Picture of an area |
-| Alt+Print | Picture of the window in use |
+| Alt+Print, Super+Print | Picture of the window in use |
 | Super+Space | Next keyboard layout |
 | Alt+Tab | Next window |
 | Alt+F4 | Close the window |

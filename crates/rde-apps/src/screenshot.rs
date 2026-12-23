@@ -227,7 +227,17 @@ impl App {
         self.show_pixels(&self.part);
         self.window.set_note(Note::None);
         self.window.set_page(Page::Preview);
-        self.window.window().set_fullscreen(false);
+        let window = self.window.window();
+        if window.is_fullscreen() {
+            // The compositor would leave it as large as the screen. A new one is not.
+            let _ = self.window.hide();
+            window.set_fullscreen(false);
+            window.set_size(slint::LogicalSize::new(640.0, 460.0));
+            if let Err(error) = self.window.show() {
+                log!("cannot show the window: {error}");
+                quit();
+            }
+        }
         self.window.invoke_focus_keys();
     }
 

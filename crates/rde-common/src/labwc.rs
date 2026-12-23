@@ -32,6 +32,8 @@ pub fn rc_xml(config: &Config) -> String {
         ("Print", "rde-screenshot screen"),
         ("S-Print", "rde-screenshot area"),
         ("A-Print", "rde-screenshot window"),
+        // With some keyboards the kernel keeps Alt+Print for itself, as "SysRq".
+        ("W-Print", "rde-screenshot window"),
         ("W-space", "rde-panel next-layout"),
         ("XF86AudioRaiseVolume", "rde-panel volume-up"),
         ("XF86AudioLowerVolume", "rde-panel volume-down"),
