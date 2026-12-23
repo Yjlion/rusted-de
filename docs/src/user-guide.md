@@ -123,7 +123,8 @@ Finds, installs, updates and removes programs from two places:
 
 Alpine's own rule for Flatpak lets members of the group `wheel` install and remove
 Flatpak programs for all users **without a password**. Others are asked for the password
-of an administrator. A polkit rule for the actions `org.freedesktop.Flatpak.*` changes that.
+of an administrator; the libraries of a program they remove stay until an administrator
+removes one. A polkit rule for the actions `org.freedesktop.Flatpak.*` changes that.
 
 On the live CD, everything installed is gone after a restart, and it needs memory.
 

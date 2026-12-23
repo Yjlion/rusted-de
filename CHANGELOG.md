@@ -14,6 +14,8 @@
 - A picture while starting and stopping, with `rde-setup --splash`; the live CD has it on.
 - The panel can be used by touch. This has not been tried on a real touch screen yet.
 - Folders such as Pictures and Downloads are created in your language at the first login.
+- Fixed: after a password dialog or a similar moment, the panel could stop changing, its
+  clock included, until the next login.
 
 ## 0.1.0
 

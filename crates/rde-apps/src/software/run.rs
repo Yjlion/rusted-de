@@ -6,9 +6,10 @@ use rde_packages::Plan;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::fs;
-use std::io::{BufRead, BufReader, Read};
+use std::io::{Read, Write};
+use std::os::fd::OwnedFd;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 
 const PACKAGES: &str = "/usr/libexec/rde-packages";
 pub const FLATHUB: &str = "https://dl.flathub.org/repo/flathub.flatpakrepo";
@@ -34,16 +35,61 @@ impl Scope {
     }
 }
 
-fn run(command: &mut Command, mut progress: impl FnMut(f32)) -> Result<(), Fail> {
-    let failed = |error: std::io::Error| Fail::Said(error.to_string());
-    let mut child = command
-        .env("LC_ALL", "C.UTF-8")
-        .envs(desktop::session_bus())
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(failed)?;
+fn failed(error: std::io::Error) -> Fail {
+    Fail::Said(error.to_string())
+}
+
+fn run(command: &mut Command, progress: impl FnMut(f32)) -> Result<(), Fail> {
+    let mut child =
+        command.stdin(Stdio::null()).stdout(Stdio::piped()).spawn_with_errors().map_err(failed)?;
+    let ours = command.get_program() == "pkexec";
+    let output = child.stdout.take().map(|stdout| (OwnedFd::from(stdout).into(), false));
+    finish(child, &format!("{command:?}"), ours, output, progress)
+}
+
+/// Runs a program that wants a terminal to ask its questions, and says yes to them.
+fn run_agreeing(mut command: Command, progress: impl FnMut(f32)) -> Result<(), Fail> {
+    use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
+    use std::os::unix::{ffi::OsStrExt, fs::OpenOptionsExt};
+    let flags = OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC;
+    let open = || {
+        let ours = openpt(flags)?;
+        grantpt(&ours)?;
+        unlockpt(&ours)?;
+        let name = ptsname(&ours, Vec::new())?;
+        let theirs = fs::File::options()
+            .read(true)
+            .write(true)
+            .custom_flags(rustix::fs::OFlags::NOCTTY.bits() as i32)
+            .open(std::ffi::OsStr::from_bytes(name.as_bytes()))?;
+        Ok((fs::File::from(ours), theirs))
+    };
+    let (ours, theirs) = open().map_err(failed)?;
+    command.stdin(theirs.try_clone().map_err(failed)?).stdout(theirs);
+    let child = command.spawn_with_errors().map_err(failed)?;
+    let shown = format!("{command:?}");
+    // It holds the other end, without which reading would never end.
+    drop(command);
+    finish(child, &shown, false, Some((ours, true)), progress)
+}
+
+trait SpawnWithErrors {
+    fn spawn_with_errors(&mut self) -> std::io::Result<Child>;
+}
+
+impl SpawnWithErrors for Command {
+    fn spawn_with_errors(&mut self) -> std::io::Result<Child> {
+        self.env("LC_ALL", "C.UTF-8").envs(desktop::session_bus()).stderr(Stdio::piped()).spawn()
+    }
+}
+
+fn finish(
+    mut child: Child,
+    shown: &str,
+    pkexec: bool,
+    output: Option<(fs::File, bool)>,
+    progress: impl FnMut(f32),
+) -> Result<(), Fail> {
     let stderr = child.stderr.take();
     let errors = std::thread::spawn(move || {
         let mut text = Vec::new();
@@ -52,25 +98,51 @@ fn run(command: &mut Command, mut progress: impl FnMut(f32)) -> Result<(), Fail>
         }
         String::from_utf8_lossy(&text).into_owned()
     });
-    if let Some(stdout) = child.stdout.take() {
-        for line in BufReader::new(stdout).split(b'\n').map_while(Result::ok) {
-            if let Some(part) = fraction(&String::from_utf8_lossy(&line)) {
-                progress(part);
-            }
-        }
+    if let Some((file, agree)) = output {
+        follow(file, agree, progress);
     }
     let status = child.wait().map_err(failed)?;
     let errors = errors.join().unwrap_or_default();
     if status.success() {
         return Ok(());
     }
-    log!("{command:?}: {status}\n{}", errors.trim());
+    log!("{shown}: {status}\n{}", errors.trim());
     let last = errors.lines().rev().map(str::trim).find(|line| !line.is_empty()).unwrap_or("");
-    let ours = command.get_program() == "pkexec";
-    let refused = ours && matches!(status.code(), Some(126 | 127))
-        // How Flatpak reports the same thing.
-        || errors.contains("Not authorized") || errors.contains("not allowed for user");
+    let refused = pkexec && matches!(status.code(), Some(126 | 127))
+        // How pkcheck and Flatpak report the same thing.
+        || errors.contains("Not authorized")
+        || errors.contains("Authentication request was dismissed")
+        || errors.contains("not allowed for user");
     Err(if refused { Fail::Refused } else { Fail::Said(last.into()) })
+}
+
+/// Reads until the other side closes: progress from whole lines, questions from the rest.
+fn follow(mut file: fs::File, agree: bool, mut progress: impl FnMut(f32)) {
+    let mut line = Vec::new();
+    let mut chunk = [0; 4096];
+    // A terminal reports an error at the end instead of nothing.
+    while let Ok(length @ 1..) = file.read(&mut chunk) {
+        for &byte in &chunk[..length] {
+            if byte != b'\n' {
+                line.push(byte);
+                continue;
+            }
+            if let Some(part) = fraction(&String::from_utf8_lossy(&line)) {
+                progress(part);
+            }
+            line.clear();
+        }
+        if agree && let Some(answer) = answer(&line) {
+            let _ = file.write_all(answer);
+            line.clear();
+        }
+    }
+}
+
+/// `Proceed? [Y/n]: `, or `Which do you want to use (0 to abort)? [0-3]: `.
+fn answer(line: &[u8]) -> Option<&'static [u8]> {
+    let question = line.strip_suffix(b"]: ")?;
+    Some(if question.last().is_some_and(u8::is_ascii_digit) { b"1\n" } else { b"y\n" })
 }
 
 /// `97500/686601 install` from apk, or `Installing 2/5… 40%` from Flatpak.
@@ -240,22 +312,31 @@ pub fn refresh_flathub(scope: Scope) -> Result<(), Fail> {
     run(Command::new("flatpak").args(["update", "--appstream", scope.option(), "flathub"]), |_| {})
 }
 
-/// `-y` and not `--noninteractive`, which would also keep polkit from asking.
 pub fn change_flatpak(
     command: &str,
     scope: Scope,
     id: Option<&str>,
     progress: impl FnMut(f32),
 ) -> Result<(), Fail> {
-    let mut arguments = vec![command, "-y", scope.option()];
-    if command == "install" {
-        arguments.push("flathub");
+    let remote = (command == "install").then_some("flathub");
+    if scope == Scope::User {
+        let mut flatpak = Command::new("flatpak");
+        return run(flatpak.args([command, "-y", "--user"]).args(remote).args(id), progress);
     }
-    arguments.extend(id);
-    run(Command::new("flatpak").args(arguments), progress)
+    // With -y Flatpak would also keep polkit from asking, so it gets a terminal and answers.
+    // For a download it would ask once for every part, and only afterwards. The permission
+    // that pkcheck gets first, for the process that becomes Flatpak, covers all of them.
+    const ASK: &str = r#"test "$0" = org.freedesktop.Flatpak.app-uninstall ||
+        pkcheck --action-id "$0" --process $$ -u >/dev/null && exec "$@""#;
+    let action = format!("org.freedesktop.Flatpak.app-{command}");
+    let mut shell = Command::new("sh");
+    shell.args(["-c", ASK, &action, "flatpak", command, "--system"]).args(remote).args(id);
+    shell.env("FLATPAK_FANCY_OUTPUT", "0");
+    run_agreeing(shell, progress)
 }
 
-/// Runtimes that nothing uses any more take a lot of space.
+/// Runtimes that nothing uses any more take a lot of space. With `-y`, so without another
+/// question: for all users this works only where polkit asks for no password.
 pub fn remove_unused(scope: Scope) {
     let _ =
         run(Command::new("flatpak").args(["uninstall", "-y", "--unused", scope.option()]), |_| {});
@@ -331,6 +412,23 @@ pub fn free_space() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn answers_questions() {
+        let script = r#"test -t 0 && test -t 1 || exit 1
+            printf 'Which one? [0-2]: '; read a; test "$a" = 1 || exit 2
+            printf 'Proceed? [Y/n]: '; read b; test "$b" = y || exit 3
+            echo 'Installing 1/2… 50%'; echo problem >&2; exit "$0""#;
+        let run = |code| {
+            let mut parts = Vec::new();
+            let mut shell = Command::new("sh");
+            shell.args(["-c", script, code]);
+            (run_agreeing(shell, |part| parts.push(part)), parts)
+        };
+        assert_eq!(run("0"), (Ok(()), vec![0.25]));
+        assert_eq!(run("4"), (Err(Fail::Said("problem".into())), vec![0.25]));
+        assert_eq!(answer(b"Installing [1]"), None);
+    }
 
     #[test]
     fn progress() {
