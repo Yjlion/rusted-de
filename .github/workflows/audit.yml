@@ -1,0 +1,20 @@
+# Looks for known security holes in the crates of Cargo.lock.
+name: Known security holes
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    paths: [Cargo.lock, .github/workflows/audit.yml]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tools/audit

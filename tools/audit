@@ -1,0 +1,7 @@
+#!/bin/sh
+# Compares Cargo.lock with the list of known security holes at rustsec.org.
+set -eu
+cd "$(dirname "$0")/.."
+exec docker run --rm --label rusted-de -v "$PWD/Cargo.lock:/Cargo.lock:ro" alpine:3.25 sh -euc '
+	apk add --no-cache --no-progress -q cargo-audit
+	cargo-audit audit --file /Cargo.lock'

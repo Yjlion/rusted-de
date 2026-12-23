@@ -1,0 +1,50 @@
+#!/bin/sh
+# Opens every program once and checks that it draws and reports no error:
+#   tools/dev cargo build --workspace && tools/dev tools/smoke
+# The pictures are in out/smoke. Runs inside the build container.
+set -eu
+cd "$(dirname "$0")/.."
+programs=${*:-"rde-files rde-terminal rde-settings rde-panel rde-greeter rde-calculator rde-characters
+	rde-editor rde-keyboard rde-screenshot rde-software rde-viewer rde-lock"}
+debug=target/musl/${RDE_PROFILE:-debug}
+for name in calculator characters editor keyboard screenshot software viewer; do
+	ln -sf rde-apps "$debug/rde-$name"
+done
+rm -rf out/smoke
+mkdir -p out/smoke
+# rde-lock comes last: only the right password would end it.
+# shellcheck disable=SC2016 # the inner shell shall see the variables
+RDE_TIMEOUT=240 tools/headless '
+	sleep 1
+	grim -t ppm out/smoke/empty.ppm
+	for name in '"$(echo "$programs" | xargs)"'; do
+		log=out/smoke/$name.log
+		# The login screen wants to talk to greetd; this one only pretends.
+		if [ $name = rde-greeter ]; then fakegreet $name; else $name; fi >$log 2>&1 &
+		sleep ${RDE_WAIT:-4}
+		grim -t ppm out/smoke/$name.ppm
+		pgrep $name >/dev/null || echo "ended by itself" >>$log
+		cp $log $log.shown
+		[ $name = rde-lock ] || { pkill $name; sleep 0.5; }
+	done' >out/smoke/session.log 2>&1
+# What the container lacks (a system bus, settings of GTK, our wallpapers), the session
+# bus that rde-common hides from Slint on purpose, and what is no error.
+expected='xdg desktop settings|No schemas installed|system_bus_socket|/usr/share/backgrounds/|^(req|resp): |^locked$'
+failed=0
+for name in $programs; do
+	problem=$(grep -Ev "$expected" "out/smoke/$name.log.shown" || true)
+	if [ ! -s "out/smoke/$name.ppm" ]; then
+		problem="no picture $problem"
+	elif cmp -s out/smoke/empty.ppm "out/smoke/$name.ppm"; then
+		problem="shows nothing $problem"
+	fi
+	if [ -n "$problem" ]; then
+		echo "FAILED  $name: $problem"
+		failed=1
+	else
+		echo "ok      $name"
+	fi
+	[ ! -s "out/smoke/$name.ppm" ] || magick "out/smoke/$name.ppm" "out/smoke/$name.png"
+done
+rm -f out/smoke/*.ppm out/smoke/*.shown
+exit $failed

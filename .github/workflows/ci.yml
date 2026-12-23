@@ -25,10 +25,23 @@ jobs:
       - name: Translations are complete
         run: tools/translations.py --check
       - name: Shell scripts
-        run: shellcheck tools/dev tools/headless packaging/build data/rde-setup data/openrc/rde-splash iso/build iso/inside iso/run iso/configure iso/initramfs iso/init
+        run: >-
+          shellcheck tools/audit tools/dev tools/headless tools/platform tools/smoke
+          packaging/build data/rde-setup data/openrc/rde-splash
+          iso/build iso/inside iso/run iso/configure iso/initramfs iso/init
+          site/build site/check
       - name: Format
         run: tools/dev cargo fmt --check
       - name: Lints
         run: tools/dev cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Tests
         run: tools/dev cargo test --workspace --locked
+      - name: Every program opens
+        run: tools/dev cargo build --workspace --locked && tools/dev tools/smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: programs
+          path: out/smoke
+          retention-days: 7
+          if-no-files-found: ignore
