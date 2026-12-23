@@ -14,6 +14,8 @@
 - Fixed: a mistake in `config.toml` made the desktop forget all settings at the next change.
   Now the file with the mistake is kept as `config.toml.broken`.
 - Fixed: the clock was wrong for up to a minute after waking up.
+- Fixed: the clock in the panel ignored the first change of the time zone until the next
+  login.
 - Copying many small files is much faster, and the volume slider no longer sticks.
 - The build scripts are prepared for 32-bit PCs and the Raspberry Pi. There are no
   packages for them yet.

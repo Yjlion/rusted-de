@@ -88,19 +88,23 @@ pub fn follow_zone() {
     let now = std::fs::symlink_metadata("/etc/localtime").ok().map(|m| (m.ino(), m.mtime()));
     let mut last = LAST.lock().unwrap();
     if last.is_some_and(|last| last != now) {
-        // musl reads the zone again when the text of `TZ` changes; both spellings
-        // mean the same file.
-        let next = match std::env::var("TZ").as_deref() {
-            Ok("/etc/localtime") => ":/etc/localtime",
-            Ok(own) if own != ":/etc/localtime" => return,
-            _ => "/etc/localtime",
-        };
+        let Some(next) = other_spelling(std::env::var("TZ").ok().as_deref()) else { return };
         // SAFETY: Rust code reads the environment under the lock `set_var` takes;
         // C code of ours only looks at it inside the time functions, which run on
         // this same thread.
         unsafe { std::env::set_var("TZ", next) };
     }
     *last = Some(now);
+}
+
+/// musl reads the zone again only when the text of `TZ` changes. These two mean the same
+/// file, and without `TZ` it takes the first one. `None` for a zone somebody has set.
+fn other_spelling(now: Option<&str>) -> Option<&'static str> {
+    match now {
+        None | Some("/etc/localtime") => Some(":/etc/localtime"),
+        Some(":/etc/localtime") => Some("/etc/localtime"),
+        Some(_) => None,
+    }
 }
 
 /// Calls back at every full minute, and at once when the computer wakes up or somebody
@@ -162,6 +166,15 @@ pub fn weekday(year: i32, month: u32, day: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_zone() {
+        // What musl uses without `TZ` would change nothing.
+        assert_eq!(other_spelling(None), Some(":/etc/localtime"));
+        assert_eq!(other_spelling(Some(":/etc/localtime")), Some("/etc/localtime"));
+        assert_eq!(other_spelling(Some("/etc/localtime")), Some(":/etc/localtime"));
+        assert_eq!(other_spelling(Some("Asia/Tokyo")), None);
+    }
 
     #[test]
     fn full_minutes() {
