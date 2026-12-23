@@ -201,7 +201,9 @@ fn with(action: impl FnOnce(&App)) {
 pub fn run(arguments: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     let window = EditorWindow::new()?;
     slint::set_xdg_app_id("rde-editor")?;
-    themed!(&window, &Config::load());
+    let config = Config::load();
+    themed!(&window, &config);
+    window.set_menu_bar(config.menu_bar.editor);
     let app = Rc::new(App {
         window,
         document: RefCell::default(),
@@ -216,7 +218,12 @@ pub fn run(arguments: Vec<OsString>) -> Result<(), Box<dyn Error>> {
         app.load(&common::path_argument(argument));
     }
     app.show_document();
-    common::on_settings(|config| with(|app| themed!(&app.window, &config)));
+    common::on_settings(|config| {
+        with(|app| {
+            themed!(&app.window, &config);
+            app.window.set_menu_bar(config.menu_bar.editor);
+        })
+    });
     Ok(app.window.run()?)
 }
 
@@ -224,6 +231,8 @@ impl App {
     fn connect(&self) {
         let window = &self.window;
         window.on_act(|action| with(|app| app.act(action)));
+        window.on_menu_bar_switched(|shown| common::save_settings(|c| c.menu_bar.editor = shown));
+        window.on_quit(|| with(|app| common::close(&app.window)));
         window.on_edited(|| with(App::edited));
         window.on_moved(|offset| {
             with(|app| {

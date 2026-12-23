@@ -343,6 +343,13 @@ impl App {
         let look = &config.appearance;
         model.set_dark(look.theme == Shade::Dark);
         model.set_accent(look.accent.as_str().into());
+        model.set_menu_files(config.menu_bar.files);
+        model.set_menu_editor(config.menu_bar.editor);
+        model.set_menu_video(config.menu_bar.video);
+        model.set_menu_logs(config.menu_bar.logs);
+        model.set_menu_viewer(config.menu_bar.viewer);
+        model.set_menu_services(config.menu_bar.services);
+        model.set_menu_terminal(config.menu_bar.terminal);
         model.set_background(look.background.as_str().into());
         model.set_font_size(look.font_size as i32);
         let names = self.pictures.iter().map(|path| {
@@ -405,6 +412,13 @@ impl App {
             let look = &mut config.appearance;
             look.theme = if model.get_dark() { Shade::Dark } else { Shade::Light };
             look.accent = model.get_accent().into();
+            config.menu_bar.files = model.get_menu_files();
+            config.menu_bar.editor = model.get_menu_editor();
+            config.menu_bar.video = model.get_menu_video();
+            config.menu_bar.logs = model.get_menu_logs();
+            config.menu_bar.viewer = model.get_menu_viewer();
+            config.menu_bar.services = model.get_menu_services();
+            config.menu_bar.terminal = model.get_menu_terminal();
             look.background = model.get_background().into();
             look.font_size = model.get_font_size().clamp(8, 40) as u32;
             look.wallpaper = picture;

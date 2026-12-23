@@ -9,6 +9,17 @@ global ColorChoice {
     in-out property <bool> for-accent;
 }
 
+component MenuBars inherits Group {
+    title: @tr("Menu bars");
+    SwitchLine { text: @tr("Files"); checked <=> Model.menu-files; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Text editor"); checked <=> Model.menu-editor; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Video player"); checked <=> Model.menu-video; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Logs"); checked <=> Model.menu-logs; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Image viewer"); checked <=> Model.menu-viewer; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Services"); checked <=> Model.menu-services; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Terminal"); note: @tr("For terminals opened from now on"); checked <=> Model.menu-terminal; toggled => { Model.save(); } }
+}
+
 component AppearancePage inherits PageFrame {
     title: @tr("Appearance");
     Group {
@@ -56,6 +67,7 @@ component AppearancePage inherits PageFrame {
             Dropdown { hint: @tr("Picture"); options: Model.pictures; index <=> Model.picture; selected => { Model.save(); } }
         }
     }
+    MenuBars { }
 }
 
 component PanelPage inherits PageFrame {

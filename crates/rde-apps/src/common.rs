@@ -26,6 +26,23 @@ pub fn on_settings(changed: fn(Config)) {
     });
 }
 
+/// Keeps a change that the person made in the program itself.
+pub fn save_settings(change: impl FnOnce(&mut Config)) {
+    if let Err(error) = Config::update(change) {
+        rde_common::log!("cannot save the configuration: {error}");
+    }
+}
+
+/// Closes a window as its frame would, once the menu that asks for it is gone.
+pub fn close(window: &(impl slint::ComponentHandle + 'static)) {
+    let window = window.as_weak();
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        if let Some(window) = window.upgrade() {
+            window.window().dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        }
+    });
+}
+
 /// A file argument, which may also be a `file://` address.
 pub fn path_argument(argument: &std::ffi::OsStr) -> PathBuf {
     let path = match argument.to_str().and_then(|text| text.strip_prefix("file://")) {

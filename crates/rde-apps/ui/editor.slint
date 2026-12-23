@@ -1,4 +1,4 @@
-import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, MenuRow, Modal } from "@rde/widgets.slint";
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, MenuRow, MenuBar, Modal } from "@rde/widgets.slint";
 import { Chooser, ChooserDialog } from "chooser.slint";
 
 export enum EditorNote { none, too-large, not-text, denied, missing, failed, read-only, changed }
@@ -50,6 +50,8 @@ export component EditorWindow inherits Window {
     // Asks what to do with changes.
     in property <bool> asking;
     in-out property <bool> wrap: true;
+    in-out property <bool> menu-bar <=> menus.shown;
+    callback menu-bar-switched <=> menus.switched;
     in-out property <bool> finding;
     in property <float> zoom: 1;
     in property <int> line: 1;
@@ -57,6 +59,7 @@ export component EditorWindow inherits Window {
     in property <int> matches: -1;
     in property <string> ending;
     callback act(EditorAction);
+    callback quit();
     callback edited();
     callback moved(int);
     in-out property <string> query;
@@ -113,7 +116,7 @@ export component EditorWindow inherits Window {
 
     menu := PopupWindow {
         x: Theme.rtl ? 6px : root.width - self.width - 6px;
-        y: bar.height;
+        y: menus.height + bar.height;
         width: Theme.font-size * 19;
         height: menu-rows.preferred-height + 10px;
         Rectangle {
@@ -133,6 +136,7 @@ export component EditorWindow inherits Window {
                 MenuRow { text: @tr("Wrap long lines"); icon: root.wrap ? Icons.check : ""; clicked => { root.act(EditorAction.wrap); } }
                 MenuRow { text: @tr("Larger text"); note: "Ctrl++"; clicked => { root.act(EditorAction.larger); } }
                 MenuRow { text: @tr("Smaller text"); note: "Ctrl+-"; clicked => { root.act(EditorAction.smaller); } }
+                MenuRow { text: @tr("Menu bar"); note: menus.toggle-keys; clicked => { menus.switch(); } }
             }
         }
     }
@@ -140,12 +144,52 @@ export component EditorWindow inherits Window {
     keys := FocusScope {
         capture-key-pressed(event) => {
             if (root.asking || Chooser.shown) { return reject; }
+            if (menus.handle(event)) { return accept; }
             if (event.text == Key.Escape && root.finding) { root.finding = false; input.focus(); return accept; }
             if (event.modifiers.control && !event.modifiers.alt && root.key(event.text, event.modifiers.shift)) { return accept; }
             if (event.text == Key.F3) { root.find(root.query, event.modifiers.shift); return accept; }
             reject
         }
         VerticalLayout {
+            menus := MenuBar {
+                closed => { input.focus(); }
+                menus: [
+                    { title: @tr("File"), entries: [
+                        { id: "new", text: @tr("New"), note: "Ctrl+N" },
+                        { id: "open", text: @tr("Open…"), note: "Ctrl+O" },
+                        { id: "save", text: @tr("Save"), note: "Ctrl+S", off: !root.modified && root.name != "", line: true },
+                        { id: "save-as", text: @tr("Save as…"), note: "Ctrl+Shift+S" },
+                        { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                    ] },
+                    { title: @tr("Edit"), entries: [
+                        { id: "undo", text: @tr("Undo"), note: "Ctrl+Z" },
+                        { id: "redo", text: @tr("Redo"), note: "Ctrl+Y" },
+                        { id: "cut", text: @tr("Cut"), note: "Ctrl+X", line: true },
+                        { id: "copy", text: @tr("Copy"), note: "Ctrl+C" },
+                        { id: "paste", text: @tr("Paste"), note: "Ctrl+V" },
+                        { id: "select-all", text: @tr("Select all"), note: "Ctrl+A" },
+                        { id: "find", text: @tr("Find and replace"), note: "Ctrl+F", line: true },
+                    ] },
+                    { title: @tr("View"), checks: true, entries: [
+                        { id: "wrap", text: @tr("Wrap long lines"), checked: root.wrap },
+                        { id: "larger", text: @tr("Larger text"), note: "Ctrl++", line: true },
+                        { id: "smaller", text: @tr("Smaller text"), note: "Ctrl+-" },
+                        { id: "normal", text: @tr("Normal text size"), note: "Ctrl+0" },
+                        { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true, line: true },
+                    ] },
+                ];
+                chosen(id) => {
+                    if (id == "menu-bar") { menus.switch(); }
+                    else if (id == "quit") { root.quit(); }
+                    else {
+                        root.act(id == "new" ? EditorAction.new : id == "open" ? EditorAction.open : id == "save" ? EditorAction.save
+                            : id == "save-as" ? EditorAction.save-as : id == "undo" ? EditorAction.undo : id == "redo" ? EditorAction.redo
+                            : id == "cut" ? EditorAction.cut : id == "copy" ? EditorAction.copy : id == "paste" ? EditorAction.paste
+                            : id == "select-all" ? EditorAction.select-all : id == "find" ? EditorAction.find : id == "wrap" ? EditorAction.wrap
+                            : id == "larger" ? EditorAction.larger : id == "smaller" ? EditorAction.smaller : EditorAction.normal-size);
+                    }
+                }
+            }
             bar := HorizontalLayout {
                 padding: 6px;
                 spacing: 4px;
@@ -154,7 +198,7 @@ export component EditorWindow inherits Window {
                 Button { layout-order: Theme.rtl ? 4 : 3; flat: true; icon: Icons.save; hint: @tr("Save"); enabled: root.modified || root.name == ""; clicked => { root.act(EditorAction.save); } }
                 Label { layout-order: Theme.rtl ? 3 : 4; horizontal-stretch: 1; min-width: 0; horizontal-alignment: center; color: Theme.dim; text: (root.modified ? "• " : "") + (root.name == "" ? @tr("Untitled") : root.name); }
                 Button { layout-order: Theme.rtl ? 2 : 5; flat: true; icon: Icons.search; hint: @tr("Find and replace"); checked: root.finding; clicked => { root.act(EditorAction.find); } }
-                Button { layout-order: Theme.rtl ? 1 : 6; flat: true; icon: Icons.menu; hint: @tr("Menu"); clicked => { menu.show(); } }
+                if !menus.shown: Button { layout-order: Theme.rtl ? 1 : 6; flat: true; icon: Icons.menu; hint: @tr("Menu"); clicked => { menu.show(); } }
             }
             if root.note != EditorNote.none: Rectangle {
                 background: Theme.raised;

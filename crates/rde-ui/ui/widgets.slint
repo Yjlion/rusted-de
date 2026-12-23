@@ -347,6 +347,8 @@ export component MenuRow inherits Item {
     in property <string> text;
     in property <string> note;
     in property <bool> danger;
+    // Keeps the place of the icon free, to line up with rows that have one.
+    in property <bool> indent;
     property <color> ink: self.selected ? Theme.on-accent : danger ? Theme.danger : Theme.text;
     height: Theme.control;
     hint: text;
@@ -354,7 +356,7 @@ export component MenuRow inherits Item {
         padding-left: Theme.font-size * 0.6;
         padding-right: self.padding-left;
         spacing: Theme.font-size * 0.6;
-        if root.icon != "": VerticalLayout {
+        if root.icon != "" || root.indent: VerticalLayout {
             layout-order: Theme.rtl ? 3 : 1;
             alignment: center;
             Icon { icon: root.icon; ink: root.ink; }
@@ -522,6 +524,163 @@ export component Modal inherits Rectangle {
                 spacing: Theme.font-size * 0.8;
                 if root.title != "": Heading { text: root.title; }
                 @children
+            }
+        }
+    }
+}
+
+export struct MenuEntry {
+    // What the program gets when it is chosen.
+    id: string,
+    text: string,
+    // The keys for it.
+    note: string,
+    off: bool,
+    checked: bool,
+    danger: bool,
+    // Draws a line above.
+    line: bool,
+}
+
+// `checks`: some entries can have a check mark.
+export struct Menu { title: string, checks: bool, entries: [MenuEntry] }
+
+component MenuTitle inherits Rectangle {
+    in property <Menu> menu;
+    in property <int> index;
+    // Opens when `asked` changes while `wanted` is this one.
+    in property <int> wanted;
+    in property <int> asked;
+    callback chosen(string);
+    callback opening();
+    callback turn(int);
+    callback closed();
+    property <int> current: -1;
+    function open(first: int) {
+        root.opening();
+        root.current = first;
+        popup.show();
+    }
+    function choose(i: int) {
+        if (i >= 0 && i < root.menu.entries.length && !root.menu.entries[i].off) {
+            popup.close();
+            root.closed();
+            root.chosen(root.menu.entries[i].id);
+        }
+    }
+    changed asked => { if (root.wanted == root.index) { root.open(0); } }
+    title := Item {
+        hint: root.menu.title;
+        clicked => { root.open(-1); }
+        HorizontalLayout {
+            padding-left: Theme.font-size * 0.6;
+            padding-right: self.padding-left;
+            Label { text: root.menu.title; }
+        }
+    }
+    popup := PopupWindow {
+        close-policy: close-on-click-outside;
+        x: Theme.rtl ? root.width - self.width : 0px;
+        y: root.height;
+        width: max(Theme.font-size * 15, rows.preferred-width);
+        height: rows.preferred-height;
+        Rectangle {
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            border-radius: Theme.radius;
+            keys := FocusScope {
+                init => { self.focus(); }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape || event.text == Key.F10) { popup.close(); root.closed(); return accept; }
+                    if (event.text == Key.DownArrow) { root.current = mod(root.current + 1, root.menu.entries.length); return accept; }
+                    if (event.text == Key.UpArrow) { root.current = mod(max(root.current, 0) - 1 + root.menu.entries.length, root.menu.entries.length); return accept; }
+                    if (event.text == Key.RightArrow || event.text == Key.LeftArrow) {
+                        popup.close();
+                        root.turn((event.text == Key.RightArrow) != Theme.rtl ? 1 : -1);
+                        return accept;
+                    }
+                    if (event.text == "\n" || event.text == " ") { root.choose(root.current); return accept; }
+                    // Nothing typed here may reach the text behind the menu.
+                    accept
+                }
+                rows := VerticalLayout {
+                    padding: 5px;
+                    for entry[i] in root.menu.entries: VerticalLayout {
+                        if entry.line: Rectangle { height: 7px; Separator { y: 3px; } }
+                        MenuRow {
+                            text: entry.text;
+                            icon: entry.checked ? Icons.check : "";
+                            indent: root.menu.checks;
+                            note: entry.note;
+                            danger: entry.danger;
+                            selected: i == root.current;
+                            opacity: entry.off ? 0.45 : 1;
+                            clicked => { root.choose(i); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The row of menus of a program. It stays when hidden, because it also knows the keys:
+// F10 opens the first menu, Ctrl+M shows and hides the bar.
+export component MenuBar inherits Rectangle {
+    in property <[Menu]> menus;
+    in-out property <bool> shown: true;
+    // For terminals, where Ctrl+M is Enter.
+    in property <bool> with-shift;
+    // The keys that show and hide the bar.
+    out property <string> toggle-keys: root.with-shift ? "Ctrl+Shift+M" : "Ctrl+M";
+    callback chosen(string);
+    // A menu is about to show: time to find out what is possible now.
+    callback opening();
+    callback switched(bool);
+    // The menu is gone; the focus belongs to the program again.
+    callback closed();
+    property <int> wanted: -1;
+    property <int> asked;
+    public function switch() {
+        root.shown = !root.shown;
+        root.switched(root.shown);
+    }
+    // True if the key was meant for the bar.
+    public function handle(event: KeyEvent) -> bool {
+        if (event.text == Key.F10 && root.shown) {
+            root.wanted = 0;
+            root.asked += 1;
+            return true;
+        }
+        if (event.modifiers.control && !event.modifiers.alt && event.modifiers.shift == root.with-shift
+            && (event.text == "m" || event.text == "M" || event.text == "ь" || event.text == "Ь" || event.text == "צ")) {
+            root.switch();
+            return true;
+        }
+        return false;
+    }
+    visible: root.shown;
+    height: root.shown ? Theme.control : 0px;
+    vertical-stretch: 0;
+    clip: true;
+    accessible-role: none;
+    HorizontalLayout {
+        padding-left: 3px;
+        padding-right: 3px;
+        alignment: Theme.row-start;
+        for menu[i] in root.menus: MenuTitle {
+            layout-order: Theme.rtl ? -i : i;
+            menu: menu;
+            index: i;
+            wanted: root.wanted;
+            asked: root.asked;
+            chosen(id) => { root.chosen(id); }
+            opening => { root.opening(); }
+            closed => { root.closed(); }
+            turn(by) => {
+                root.wanted = mod(i + by + root.menus.length, root.menus.length);
+                root.asked += 1;
             }
         }
     }
