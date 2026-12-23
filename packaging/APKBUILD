@@ -65,7 +65,7 @@ _entry() {
 	install -Dm644 -t "$subpkgdir"/usr/share/applications \
 		"$builddir"/data/applications/"$1".desktop
 	install -Dm644 -t "$subpkgdir"/usr/share/icons/hicolor/scalable/apps \
-		"$builddir"/data/icons/"$1".svg
+		"$builddir"/data/icons/RDE/scalable/apps/"$1".svg
 }
 
 _session() {
