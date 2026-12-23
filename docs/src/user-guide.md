@@ -82,7 +82,8 @@ part of what stands before it: `80+25%` is 100. A click on an older result uses 
 | Ctrl++, Ctrl+-, Ctrl+0 | Text size |
 
 It is made for notes and settings: text in UTF-8, up to 200 KB. Old
-computers already get slow with files of 100 KB; for those, use an editor in the terminal. If another program changes the file meanwhile, the editor says so.
+computers already get slow with files of 100 KB; for those, use an editor in the terminal. If another program changes the file meanwhile, the editor says so. Hebrew and Arabic lines read correctly, but start at the
+left edge.
 
 ## Image viewer
 
