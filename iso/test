@@ -78,7 +78,7 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
     def _():
         known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd udevd
             getty login ash sh rde-session dbus-run-session labwc rde-panel rde-polkit-agent pipewire wireplumber
-            pipewire-pulse ps awk sort logger Xwayland""".split()
+            pipewire-pulse ps awk sort logger Xwayland dconf-service""".split()
         names = vm.check("ps -o ppid,comm | awk '$1 != 2 && $2 != \"kthreadd\" { print $2 }' | sort -u").split()
         extra = [n for n in names if not any(k[:15] == n[:15] for k in known) and n != "COMMAND"]
         assert not extra, f"also running: {extra}"
@@ -285,7 +285,8 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         width, height = vm.size
         # Rows and keys as KeyboardView lays them out for a US keyboard.
         top, unit = height - 44 - 14 * 17, (14 * 17 - 6) / 5
-        rows = {0: ("`1234567890-=", 0, 1.9), 1: ("qwertyuiop[]\\", 1.4, 0), 2: ("asdfghjkl;'", 1.7, 2)}
+        rows = {0: ("`1234567890-=", 0, 1.9), 1: ("qwertyuiop[]\\", 1.4, 0), 2: ("asdfghjkl;'", 1.7, 2),
+                3: ("<zxcvbnm,./", 1.3, 2)}
         for key in "secret99\n":
             row = next(i for i, (keys, *_) in rows.items() if key in keys + "\n" * (i == 2))
             keys, before, after = rows[row]

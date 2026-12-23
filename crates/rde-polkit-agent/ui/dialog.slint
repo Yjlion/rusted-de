@@ -42,7 +42,7 @@ export component Dialog inherits Window {
                 layout-order: Theme.rtl ? 1 : 2;
                 horizontal-stretch: 1;
                 spacing: 6px;
-                Paragraph { text: @tr("Administrator password needed"); font-size: Theme.font-size * 1.35; font-weight: 600; }
+                Paragraph { text: @tr("Password needed"); font-size: Theme.font-size * 1.35; font-weight: 600; }
                 Paragraph { text: root.message; }
                 if root.command != "": Paragraph {
                     text: root.command;

@@ -13,6 +13,7 @@ mod window;
 const USAGE: &str = "Usage: rde-files [FOLDER or FILE]";
 
 fn main() {
+    rde_common::desktop::hide_session_bus();
     let argument = std::env::args_os().nth(1);
     match argument.as_ref().and_then(|a| a.to_str()) {
         Some("--version") => println!("rde-files {}", env!("CARGO_PKG_VERSION")),

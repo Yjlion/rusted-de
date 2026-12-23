@@ -1080,8 +1080,8 @@ msgid "Maximize"
 msgstr "Agrandir"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
-msgid "Administrator password needed"
-msgstr "Mot de passe administrateur requis"
+msgid "Password needed"
+msgstr "Mot de passe requis"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"

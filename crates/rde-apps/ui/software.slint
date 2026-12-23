@@ -255,11 +255,13 @@ export component SoftwareWindow inherits Window {
                             Label { layout-order: Theme.rtl ? 1 : 2; text: @tr("Also show tools and libraries without a window"); color: Theme.dim; }
                         }
                         if root.page == Page.discover && root.flatpak && !root.flathub: HorizontalLayout {
+                            height: Theme.control;
                             spacing: 8px;
                             Label { layout-order: Theme.rtl ? 2 : 1; horizontal-stretch: 1; min-width: 0; color: Theme.dim; text: @tr("Many more programs are on Flathub."); }
                             Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Add Flathub"); enabled: !root.busy; clicked => { root.add-flathub(); } }
                         }
                         if root.page == Page.updates: HorizontalLayout {
+                            height: Theme.control;
                             alignment: Theme.row-start;
                             spacing: 8px;
                             Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Check for updates"); enabled: !root.busy; clicked => { root.refresh(); } }

@@ -29,6 +29,7 @@ const PROGRAMS: [(&str, Run); 6] = [
 ];
 
 fn main() {
+    rde_common::desktop::hide_session_bus();
     let mut arguments = std::env::args_os();
     let own = arguments.next().unwrap_or_default();
     let mut name = Path::new(&own).file_name().unwrap_or_default().to_owned();

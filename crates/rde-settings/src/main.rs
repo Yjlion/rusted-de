@@ -12,6 +12,7 @@ const USAGE: &str = "Usage: rde-settings [PAGE]
 Pages: appearance panel language keyboard display sound network time power programs users about";
 
 fn main() {
+    rde_common::desktop::hide_session_bus();
     let argument = std::env::args().nth(1).unwrap_or_default();
     if argument == "--version" {
         println!("rde-settings {}", env!("CARGO_PKG_VERSION"));

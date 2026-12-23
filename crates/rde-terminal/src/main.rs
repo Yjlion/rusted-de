@@ -38,6 +38,7 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
 }
 
 fn main() {
+    rde_common::desktop::hide_session_bus();
     if std::env::args().nth(1).as_deref() == Some("--version") {
         println!("rde-terminal {}", env!("CARGO_PKG_VERSION"));
         return;

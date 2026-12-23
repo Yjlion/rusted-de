@@ -1080,8 +1080,8 @@ msgid "Maximize"
 msgstr "פֿאַרגרעסערן"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
-msgid "Administrator password needed"
-msgstr "מען דאַרף דעם פּאַראָל פֿון אַן אַדמיניסטראַטאָר"
+msgid "Password needed"
+msgstr "מען דאַרף דעם פּאַראָל"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"

@@ -1,7 +1,7 @@
 //! Runs `apk`, `flatpak` and our own root tool. All of it blocks, so none of it belongs on
 //! the thread of the window.
 
-use rde_common::{log, xdg};
+use rde_common::{desktop, log, xdg};
 use rde_packages::Plan;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -38,6 +38,7 @@ fn run(command: &mut Command, mut progress: impl FnMut(f32)) -> Result<(), Fail>
     let failed = |error: std::io::Error| Fail::Said(error.to_string());
     let mut child = command
         .env("LC_ALL", "C.UTF-8")
+        .envs(desktop::session_bus())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
