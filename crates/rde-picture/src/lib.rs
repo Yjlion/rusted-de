@@ -1,8 +1,10 @@
 //! Decodes pictures from files that may be broken or huge.
 
 pub use image::RgbaImage;
+use image::codecs::png::{CompressionType, FilterType as PngFilter, PngEncoder};
 use image::imageops::{self, FilterType};
-use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
+use image::{DynamicImage, ExtendedColorType, ImageDecoder, ImageEncoder, ImageReader, Limits};
+use std::io;
 use std::path::Path;
 
 /// What a program is willing to spend on one picture.
@@ -89,6 +91,19 @@ pub fn fill(path: &Path, width: u32, height: u32) -> Result<Vec<u8>, Problem> {
     Ok(scaled.pixels().flat_map(|p| [p.0[2], p.0[1], p.0[0], 0xff]).collect())
 }
 
+/// A PNG file of these pixels, three bytes for each.
+pub fn png(rgb: &[u8], width: u32, height: u32) -> io::Result<Vec<u8>> {
+    if rgb.len() as u64 != u64::from(width) * u64::from(height) * 3 {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let mut file = Vec::new();
+    // The slowest setting would only save a few per cent.
+    PngEncoder::new_with_quality(&mut file, CompressionType::Fast, PngFilter::Adaptive)
+        .write_image(rgb, width, height, ExtendedColorType::Rgb8)
+        .map_err(io::Error::other)?;
+    Ok(file)
+}
+
 /// The largest part from the middle of a picture with the proportions of the screen.
 fn middle((w, h): (u32, u32), (width, height): (u32, u32)) -> (u32, u32, u32, u32) {
     let (wide, high) = (u64::from(width), u64::from(height));
@@ -108,6 +123,16 @@ mod tests {
         assert_eq!(middle((1920, 1200), (1024, 768)), (160, 0, 1600, 1200));
         assert_eq!(middle((10, 10), (10, 10)), (0, 0, 10, 10));
         assert_eq!(middle((1, 1000), (1000, 1)), (0, 499, 1, 1));
+    }
+
+    #[test]
+    fn there_and_back() {
+        let path = std::env::temp_dir().join(format!("rde-png-{}.png", std::process::id()));
+        std::fs::write(&path, png(&[1, 2, 3, 4, 5, 6], 2, 1).unwrap()).unwrap();
+        let image = load(&path, Budget::VIEW).unwrap().into_rgb8();
+        assert_eq!((image.dimensions(), image.into_raw()), ((2, 1), vec![1, 2, 3, 4, 5, 6]));
+        std::fs::remove_file(&path).unwrap();
+        assert!(png(&[1, 2, 3], 2, 2).is_err());
     }
 
     #[test]

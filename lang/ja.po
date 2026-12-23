@@ -127,7 +127,7 @@ msgstr "使った文字がここに表示されます"
 msgid "A click types the character, a right click copies it"
 msgstr "クリックで入力、右クリックでコピー"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "名前を付けて保存"
 
@@ -163,7 +163,7 @@ msgstr "キャンセル"
 msgid "Replace"
 msgstr "置き換え"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "保存"
 
@@ -211,7 +211,7 @@ msgstr "やり直す"
 msgid "Cut"
 msgstr "切り取り"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "コピー"
 
@@ -294,6 +294,75 @@ msgstr "保存しない"
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "画面キーボード"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "画面全体"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "使用中のウィンドウ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "範囲を選ぶ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "撮るまでの時間"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "待たない"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n}秒"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "マウスポインターを写す"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "画像を撮れませんでした"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "撮る"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "新しい画像"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "範囲を切り抜く"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "保存しない"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "{} に保存しました"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "コピーしました"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "保存できませんでした: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "範囲を囲むようにドラッグしてください"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"

@@ -127,7 +127,7 @@ msgstr "Los caracteres que use aparecerán aquí"
 msgid "A click types the character, a right click copies it"
 msgstr "Un clic escribe el carácter, un clic derecho lo copia"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "Guardar como"
 
@@ -163,7 +163,7 @@ msgstr "Cancelar"
 msgid "Replace"
 msgstr "Reemplazar"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "Guardar"
 
@@ -211,7 +211,7 @@ msgstr "Rehacer"
 msgid "Cut"
 msgstr "Cortar"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "Copiar"
 
@@ -294,6 +294,76 @@ msgstr "No guardar"
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "Teclado en pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "Toda la pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "La ventana en uso"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "Un área"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "Esperar antes"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "No esperar"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} segundo"
+msgstr[1] "{n} segundos"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "Mostrar el puntero del ratón"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "No se pudo tomar la imagen"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "Capturar"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "Nueva imagen"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "Recortar un área"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "No conservarla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "Guardada en {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "Copiada"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "No se guardó: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "Dibuje un recuadro alrededor del área"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"

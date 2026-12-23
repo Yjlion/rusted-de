@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Name[es]=Captura de pantalla
+Name[fr]=Capture d’écran
+Name[de]=Bildschirmfoto
+Name[pt_BR]=Captura de tela
+Name[ru]=Снимок экрана
+Name[zh_CN]=屏幕截图
+Name[ja]=スクリーンショット
+Name[he]=צילום מסך
+Name[yi]=עקראַן־בילד
+Comment=Take a picture of the screen
+Comment[es]=Capturar una imagen de la pantalla
+Comment[fr]=Prendre une photo de l’écran
+Comment[de]=Den Bildschirm fotografieren
+Comment[pt_BR]=Capturar uma imagem da tela
+Comment[ru]=Сделать снимок экрана
+Comment[zh_CN]=拍摄屏幕图片
+Comment[ja]=画面の写真を撮る
+Comment[he]=צילום תמונה של המסך
+Comment[yi]=מאַכן אַ בילד פֿון דעם עקראַן
+Exec=rde-screenshot
+Icon=rde-screenshot
+Categories=Utility;Graphics;
+StartupNotify=false

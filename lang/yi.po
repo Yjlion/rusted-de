@@ -127,7 +127,7 @@ msgstr "גענוצטע צייכנס באַווײַזן זיך דאָ"
 msgid "A click types the character, a right click copies it"
 msgstr "אַ קליק שרײַבט דעם צייכן, אַ רעכטער קליק קאָפּירט אים"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "אויפֿהיטן ווי"
 
@@ -163,7 +163,7 @@ msgstr "אַנולירן"
 msgid "Replace"
 msgstr "פֿאַרבײַטן"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "אויפֿהיטן"
 
@@ -211,7 +211,7 @@ msgstr "איבערטאָן"
 msgid "Cut"
 msgstr "אויסשנײַדן"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "קאָפּירן"
 
@@ -294,6 +294,76 @@ msgstr "נישט אויפֿהיטן"
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "קלאַוויאַטור אויפֿן עקראַן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "עקראַן־בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "דער גאַנצער עקראַן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "דאָס פֿענצטער אין באַנוץ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "אַ געביט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "וואַרטן פֿאַרן בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "נישט וואַרטן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} סעקונדע"
+msgstr[1] "{n} סעקונדעס"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "ווײַזן דעם מויז־ווײַזער"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "מען האָט נישט געקענט מאַכן דאָס בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "מאַכן דאָס בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "נײַ בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "אויסשנײַדן אַ געביט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "נישט האַלטן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "אָפּגעהיט אין {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "קאָפּירט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "נישט אָפּגעהיט: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "צייכנט אַ ראַם אַרום דעם געביט"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"

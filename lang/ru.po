@@ -127,7 +127,7 @@ msgstr "Здесь появятся использованные символы"
 msgid "A click types the character, a right click copies it"
 msgstr "Щелчок вводит символ, правый щелчок копирует"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "Сохранить как"
 
@@ -163,7 +163,7 @@ msgstr "Отмена"
 msgid "Replace"
 msgstr "Заменить"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "Сохранить"
 
@@ -211,7 +211,7 @@ msgstr "Повторить"
 msgid "Cut"
 msgstr "Вырезать"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "Копировать"
 
@@ -294,6 +294,77 @@ msgstr "Не сохранять"
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "Экранная клавиатура"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "Снимок экрана"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "Весь экран"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "Активное окно"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "Область"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "Подождать перед снимком"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "Не ждать"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} секунду"
+msgstr[1] "{n} секунды"
+msgstr[2] "{n} секунд"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "Показывать указатель мыши"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "Не удалось сделать снимок"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "Сделать снимок"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "Новый снимок"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "Вырезать область"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "Не сохранять"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "Сохранено в {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "Скопировано"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "Не сохранено: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "Обведите область рамкой"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"

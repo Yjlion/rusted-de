@@ -53,7 +53,6 @@ GLYPHS |= {
     "gear": "M12 8.5A3.5 3.5 0 1 0 12 15.5A3.5 3.5 0 1 0 12 8.5 M12 3V6 M12 18V21 M3 12H6 M18 12H21 M5.6 5.6L7.8 7.8 M16.2 16.2L18.4 18.4 M5.6 18.4L7.8 16.2 M16.2 7.8L18.4 5.6",
     "printer": "M7 9V4H17V9 M4 9H20V17H4Z M7 14H17V20H7Z",
     "phone": "M7 3H17V21H7Z M11 18H13",
-    "camera": "M3 8H7L9 5H15L17 8H21V19H3Z M12 10A3.5 3.5 0 1 0 12 17A3.5 3.5 0 1 0 12 10",
     "mouse": "M12 3A5 5 0 0 1 17 8V16A5 5 0 0 1 7 16V8A5 5 0 0 1 12 3 M12 7V10",
     "headphones": "M4 15V12A8 8 0 0 1 20 12V15 M4 14H7V20H4Z M17 14H20V20H17Z",
     "disc": "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3 M12 10A2 2 0 1 0 12 14A2 2 0 1 0 12 10",
@@ -141,6 +140,7 @@ def icon_theme():
         "rde-files": (OCHRE, "folder"), "rde-terminal": (SLATE, "program"), "rde-settings": (BLUE, "settings"),
         "rde-calculator": (TEAL, "calculator"), "rde-editor": (RUST, "pen"), "rde-viewer": (GREEN, "image"),
         "rde-characters": (PURPLE, "omega"), "rde-keyboard": (SLATE, "keyboard"), "rde-software": (PINK, "bag"),
+        "rde-screenshot": (PURPLE, "camera"),
     }
     # Names other programs use for the same things.
     apps |= {

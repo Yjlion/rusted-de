@@ -127,7 +127,7 @@ msgstr "您用过的字符显示在这里"
 msgid "A click types the character, a right click copies it"
 msgstr "单击输入字符，右击复制"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "另存为"
 
@@ -163,7 +163,7 @@ msgstr "取消"
 msgid "Replace"
 msgstr "替换"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "保存"
 
@@ -211,7 +211,7 @@ msgstr "重做"
 msgid "Cut"
 msgstr "剪切"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "复制"
 
@@ -294,6 +294,75 @@ msgstr "不保存"
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "屏幕截图"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "整个屏幕"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "正在使用的窗口"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "一个区域"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "拍摄前等待"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "不等待"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} 秒"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "显示鼠标指针"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "无法拍摄图片"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "拍摄"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "新图片"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "裁剪区域"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "不保留"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "已保存到 {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "已复制"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "未保存：{}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "在区域周围画一个框"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"

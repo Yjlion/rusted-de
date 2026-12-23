@@ -3,6 +3,7 @@
 //! The loop sleeps in `poll` until the compositor, another thread or a Slint
 //! timer needs it, so an idle panel uses no CPU time.
 
+mod active;
 mod background;
 mod idle;
 mod keys;
@@ -12,6 +13,7 @@ mod toplevel;
 mod typing;
 mod window;
 
+pub use active::active_window;
 pub use background::{Background, Pixels, background};
 pub use idle::{on_idle, power_screens};
 pub use lock::{Lock, LockEvent, lock};

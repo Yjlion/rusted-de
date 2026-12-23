@@ -1,6 +1,6 @@
 [package]
 name = "rde-apps"
-description = "Calculator, text editor, image viewer, characters, keyboard and software"
+description = "Calculator, text editor, image viewer, screenshots, characters, keyboard and software"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

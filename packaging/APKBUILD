@@ -163,11 +163,11 @@ _terminal() {
 }
 
 _apps() {
-	pkgdesc="Rusted DE: calculator, text editor, image viewer, characters and on-screen keyboard"
-	depends="wl-clipboard xkeyboard-config"
+	pkgdesc="Rusted DE: calculator, text editor, image viewer, screenshots, characters and on-screen keyboard"
+	depends="grim wl-clipboard xkeyboard-config"
 	_program rde-apps
 	# One program with several names.
-	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-viewer; do
+	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-screenshot rde-viewer; do
 		ln -s rde-apps "$subpkgdir"/usr/bin/$name
 		_entry $name
 	done
