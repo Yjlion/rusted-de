@@ -263,6 +263,12 @@ pub fn run(_: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     Ok(app.window.run()?)
 }
 
+/// A program can bring dozens of libraries along; their names would only frighten.
+fn some<S: AsRef<str>>(names: &[S]) -> String {
+    let shown: Vec<&str> = names.iter().take(6).map(AsRef::as_ref).collect();
+    shown.join(", ") + if names.len() > shown.len() { " …" } else { "" }
+}
+
 impl App {
     fn connect(&self) {
         let window = &self.window;
@@ -803,7 +809,7 @@ impl App {
                 let title = app.window.get_details().name;
                 let others: Vec<&str> =
                     plan.removed.iter().map(String::as_str).filter(|n| *n != name).collect();
-                let others = others.join(", ");
+                let others = some(&others);
                 if install {
                     let count = plan.installed.iter().filter(|n| **n != name).count();
                     let pending = Pending::AddPackage(name.clone());
@@ -958,7 +964,7 @@ impl App {
                     return;
                 }
                 let count = plan.changed.len() + plan.installed.len();
-                let others = plan.removed.join(", ");
+                let others = some(&plan.removed);
                 app.ask_with(Question::UpdateSystem, "", Pending::Upgrade, count, &others);
             },
         );

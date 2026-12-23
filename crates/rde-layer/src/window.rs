@@ -212,7 +212,6 @@ impl LayerWindow {
         let (prefix, pixels, _) = unsafe { canvas.align_to_mut::<Argb>() };
         assert!(prefix.is_empty(), "shm buffers are page aligned");
         let region = self.renderer.render(pixels, size.width as usize);
-        buffers.frames += 1;
 
         let surface = mapped.layer.wl_surface();
         let mut damaged = false;
@@ -220,7 +219,10 @@ impl LayerWindow {
             damaged = true;
             surface.damage_buffer(origin.x, origin.y, extent.width as i32, extent.height as i32);
         }
+        // Without a change the compositor keeps the other buffer, maybe for ever, so the next
+        // frame must not wait for it. Both have the same content then.
         if damaged && buffer.attach_to(surface).is_ok() {
+            buffers.frames += 1;
             surface.frame(&shared.qh, FrameCallbackData(surface.clone()));
             mapped.waiting_for_frame = true;
             mapped.layer.commit();

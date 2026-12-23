@@ -6,7 +6,9 @@
 //! desktop needs is removed, whatever the program that asked says.
 
 use rde_packages::{Plan, needed, valid_name};
+use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
+use std::time::Duration;
 
 const USAGE: &str = "\
 Usage: rde-packages COMMAND
@@ -15,6 +17,9 @@ Usage: rde-packages COMMAND
   change remove NAME
   change upgrade";
 const APK: &str = "/sbin/apk";
+/// Where apk keeps the lists; the second one exists only if somebody set it up.
+const LISTS: [&str; 2] = ["/var/cache/apk", "/etc/apk/cache"];
+const HOUR: Duration = Duration::from_secs(3600);
 
 #[derive(Debug, PartialEq)]
 enum Task {
@@ -80,7 +85,23 @@ fn check(task: &Task) -> Result<(), String> {
     }
 }
 
+/// Whether a folder has lists from the last hour. A changed clock makes them old.
+fn fresh(folder: &Path) -> bool {
+    std::fs::read_dir(folder).into_iter().flatten().flatten().any(|entry| {
+        entry.file_name().to_string_lossy().starts_with("APKINDEX.")
+            && entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .is_ok_and(|time| time.elapsed().is_ok_and(|age| age < HOUR))
+    })
+}
+
 fn run(task: &Task) -> Result<(), String> {
+    // A new system has no lists at all, and old ones name files the servers no longer have.
+    // Without a network the attempt fails, but a package may still come from a disc.
+    if matches!(task, Task::Add(_) | Task::Upgrade) && !LISTS.iter().any(|l| fresh(Path::new(l))) {
+        let _ = apk(&Task::Refresh).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    }
     if *task != Task::Refresh {
         check(task)?;
     }
@@ -152,6 +173,20 @@ mod tests {
         ] {
             assert_eq!(check(args), None, "{args:?}");
         }
+    }
+
+    #[test]
+    fn knows_old_lists() {
+        let folder = std::env::temp_dir().join(format!("rde-packages-{}", std::process::id()));
+        assert!(!fresh(&folder));
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join("musl.apk"), "").unwrap();
+        assert!(!fresh(&folder));
+        let list = std::fs::File::create(folder.join("APKINDEX.1a2b.tar.gz")).unwrap();
+        assert!(fresh(&folder));
+        list.set_modified(std::time::SystemTime::now() - HOUR * 2).unwrap();
+        assert!(!fresh(&folder));
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]
