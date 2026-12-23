@@ -4,7 +4,7 @@ RUN apk add --no-cache \
       abuild alpine-sdk cargo rust rust-clippy rustfmt pkgconf \
       libxkbcommon-dev wayland-dev fontconfig-dev freetype-dev linux-pam-dev \
       font-dejavu gettext \
-      labwc cage grim wlr-randr wtype wlrctl foot dbus libnotify swaybg tzdata iwd shared-mime-info \
+      labwc cage grim wlr-randr wtype wlrctl foot dbus libnotify wl-clipboard tzdata iwd shared-mime-info \
       greetd greetd-fakegreet elogind polkit-elogind \
       xkeyboard-config mesa-dri-gallium strace \
       imagemagick wireplumber pipewire pipewire-tools \

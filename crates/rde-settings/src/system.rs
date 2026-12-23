@@ -37,6 +37,8 @@ pub fn users(arguments: &[String], password: &str) -> Result<Outcome, rde_users:
     let run = || {
         let mut child = Command::new("pkexec")
             .arg("/usr/libexec/rde-users")
+            // The word decides which question polkit asks.
+            .args((arguments != ["own-password"]).then_some("manage"))
             .args(arguments)
             .stdin(Stdio::piped())
             .spawn()?;

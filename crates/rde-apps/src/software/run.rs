@@ -170,7 +170,9 @@ pub fn simulate(arguments: &[&str]) -> Result<Plan, Fail> {
 
 /// Through polkit: `refresh`, `add NAME`, `remove NAME` or `upgrade`.
 pub fn change_packages(arguments: &[&str], progress: impl FnMut(f32)) -> Result<(), Fail> {
-    run(Command::new("pkexec").arg(PACKAGES).args(arguments), progress)
+    // The word decides which question polkit asks.
+    let word = if arguments == ["refresh"] { None } else { Some("change") };
+    run(Command::new("pkexec").arg(PACKAGES).args(word).args(arguments), progress)
 }
 
 // --- Flatpak ---

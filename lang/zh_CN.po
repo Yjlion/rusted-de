@@ -7,19 +7,586 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+#: crates/rde-apps/ui/calculator.slint
+msgid "Calculation"
+msgstr "算式"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Calculator"
+msgstr "计算器"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "This has no result"
+msgstr "此算式没有结果"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "This is not a calculation"
+msgstr "这不是算式"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Clear the memory"
+msgstr "清除存储"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Insert the memory"
+msgstr "插入存储的数"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Add to the memory"
+msgstr "加到存储"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Square root"
+msgstr "平方根"
+
+#: crates/rde-apps/ui/calculator.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Power"
+msgstr "电源"
+
+#: crates/rde-apps/ui/calculator.slint crates/rde-panel/ui/panel.slint
+msgid "Clear"
+msgstr "清除"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Percent"
+msgstr "百分比"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Results appear here"
+msgstr "结果显示在这里"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Recent"
+msgstr "最近使用"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Punctuation"
+msgstr "标点"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Currency"
+msgstr "货币"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Mathematics"
+msgstr "数学"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Arrows"
+msgstr "箭头"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Shapes"
+msgstr "形状"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Symbols"
+msgstr "符号"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Smileys"
+msgstr "表情"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Latin"
+msgstr "拉丁字母"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Greek"
+msgstr "希腊字母"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Cyrillic"
+msgstr "西里尔字母"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Hebrew"
+msgstr "希伯来字母"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Characters"
+msgstr "字符"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Search in English, such as “arrow” or “euro”"
+msgstr "用英语搜索，例如“arrow”或“euro”"
+
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
+msgid "Close"
+msgstr "关闭"
+
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Characters you use appear here"
+msgstr "您用过的字符显示在这里"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "A click types the character, a right click copies it"
+msgstr "单击输入字符，右击复制"
+
+#: crates/rde-apps/ui/chooser.slint
+msgid "Save as"
+msgstr "另存为"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Open"
+msgstr "打开"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/files.slint
+msgid "Parent folder"
+msgstr "上级文件夹"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "You do not have permission"
+msgstr "您没有权限"
+
+#: crates/rde-apps/ui/chooser.slint
+msgid "Nothing here"
+msgstr "这里没有内容"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Name"
 msgstr "名称"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint
+msgid "“{}” is already here. Replace it?"
+msgstr "这里已有“{}”。要替换吗？"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint
+msgid "Cancel"
+msgstr "取消"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "Replace"
+msgstr "替换"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+msgid "Save"
+msgstr "保存"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Find"
+msgstr "查找"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint
+msgid "Previous"
+msgstr "上一个"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint
+msgid "Next"
+msgstr "下一步"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Replace with"
+msgstr "替换为"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Replace all"
+msgstr "全部替换"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Untitled"
+msgstr "未命名"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Text editor"
+msgstr "文本编辑器"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Save as…"
+msgstr "另存为…"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Undo"
+msgstr "撤销"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Redo"
+msgstr "重做"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+msgid "Cut"
+msgstr "剪切"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Copy"
+msgstr "复制"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Paste"
+msgstr "粘贴"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+msgid "Select all"
+msgstr "全选"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Wrap long lines"
+msgstr "长行自动换行"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Larger text"
+msgstr "放大文字"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Smaller text"
+msgstr "缩小文字"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "New"
+msgstr "新建"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Find and replace"
+msgstr "查找和替换"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+msgid "Menu"
+msgstr "菜单"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "This file is too large to edit. The limit is {}."
+msgstr "此文件太大，无法编辑。上限为 {}。"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "“{}” is not a text file in UTF-8."
+msgstr "“{}”不是 UTF-8 文本文件。"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "It no longer exists"
+msgstr "它已不存在"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "You may read this file, but not change it. Use “Save as”."
+msgstr "您可以读取此文件，但不能更改。请使用“另存为”。"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Another program has changed this file."
+msgstr "另一个程序更改了此文件。"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Load again"
+msgstr "重新载入"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-settings/ui/settings.slint
+msgid "Text"
+msgstr "文本"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Line {}, column {}"
+msgstr "第 {} 行，第 {} 列"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Save the changes?"
+msgstr "保存更改吗？"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "“{}” has changes that are not saved."
+msgstr "“{}”有未保存的更改。"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Do not save"
+msgstr "不保存"
+
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+msgid "On-screen keyboard"
+msgstr "屏幕键盘"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flatpak, only for me"
+msgstr "Flatpak，仅供我使用"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flatpak, for all users"
+msgstr "Flatpak，供所有用户使用"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Install “{}”?"
+msgstr "安装“{}”吗？"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Remove “{}”?"
+msgstr "删除“{}”吗？"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update the system?"
+msgstr "更新系统吗？"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Add Flathub?"
+msgstr "添加 Flathub 吗？"
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} more package is needed for it."
+msgid_plural "{n} more packages are needed for it."
+msgstr[0] "还需要 {n} 个软件包。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} package will be updated."
+msgid_plural "{n} packages will be updated."
+msgstr[0] "将更新 {n} 个软件包。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "This will also be removed: {}"
+msgstr "还会删除：{}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Your own files stay."
+msgstr "您自己的文件会保留。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flathub is a collection of programs on the internet, made by many people. They are larger than packages of Alpine and bring their own libraries."
+msgstr "Flathub 是互联网上的程序集合，由许多人制作。它们比 Alpine 的软件包更大，并自带程序库。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Install"
+msgstr "安装"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Remove"
+msgstr "移除"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update"
+msgstr "更新"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Add"
+msgstr "添加"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "All"
+msgstr "全部"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Internet"
+msgstr "互联网"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Office"
+msgstr "办公"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Graphics"
+msgstr "图形"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Sound and video"
+msgstr "影音"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Games"
+msgstr "游戏"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Education"
+msgstr "教育"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Development"
+msgstr "开发"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Tools"
+msgstr "工具"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Software"
+msgstr "软件"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Discover"
+msgstr "发现"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Installed"
+msgstr "已安装"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Updates"
+msgstr "更新"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Search"
+msgstr "搜索"
+
+#: crates/rde-apps/ui/software.slint
+msgid "This is the live system: what you install is gone after a restart."
+msgstr "这是现场系统：安装的软件在重启后会消失。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Nothing was changed, because the password was not given."
+msgstr "没有输入密码，因此未做任何更改。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "The list of programs could not be fetched. Is this computer online?"
+msgstr "无法获取程序列表。此计算机联网了吗？"
+
+#: crates/rde-apps/ui/software.slint
+msgid "“{}” cannot be removed here, because the system needs it."
+msgstr "系统需要“{}”，因此不能在这里删除。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "“{}” stays, because other programs need it."
+msgstr "其他程序需要“{}”，因此保留。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Everything is up to date."
+msgstr "一切都是最新的。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "That did not work: {}"
+msgstr "未能完成：{}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Category"
+msgstr "类别"
+
+#: crates/rde-apps/ui/software.slint
+msgid "All packages"
+msgstr "所有软件包"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Also show tools and libraries without a window"
+msgstr "也显示没有窗口的工具和程序库"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Many more programs are on Flathub."
+msgstr "Flathub 上还有更多程序。"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Add Flathub"
+msgstr "添加 Flathub"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Check for updates"
+msgstr "检查更新"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update everything"
+msgstr "全部更新"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Alpine system and packages"
+msgstr "Alpine 系统和软件包"
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} package"
+msgid_plural "{n} packages"
+msgstr[0] "{n} 个软件包"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Show more"
+msgstr "显示更多"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Not checked yet"
+msgstr "尚未检查"
+
+#: crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+msgid "Back"
+msgstr "后退"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Where from"
+msgstr "来源"
+
+#: crates/rde-apps/ui/software.slint
+msgid "installed"
+msgstr "已安装"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Website"
+msgstr "网站"
+
+#: crates/rde-apps/ui/software.slint
+msgid "License: {}"
+msgstr "许可证：{}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Fetching the list of programs…"
+msgstr "正在获取程序列表…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Looking…"
+msgstr "正在查找…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Installing {}…"
+msgstr "正在安装 {}…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Removing {}…"
+msgstr "正在删除 {}…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint
+msgid "{} free"
+msgstr "可用 {}"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Image viewer"
+msgstr "图片查看器"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "No picture is open"
+msgstr "没有打开图片"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This file cannot be opened"
+msgstr "无法打开此文件"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This picture is too large"
+msgstr "此图片太大"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This file is broken or no picture"
+msgstr "此文件已损坏或不是图片"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This is your wallpaper now"
+msgstr "已设为您的壁纸"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Smaller"
+msgstr "缩小"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Fit into the window"
+msgstr "适应窗口"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Larger"
+msgstr "放大"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Rotate the view"
+msgstr "旋转视图"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Use as wallpaper"
+msgstr "用作壁纸"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Full screen"
+msgstr "全屏"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
 msgstr "此名称已被使用"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
-msgid "Cancel"
-msgstr "取消"
-
-#: crates/rde-files/ui/dialogs.slint
+#: crates/rde-files/ui/dialogs.slint crates/rde-settings/ui/parts.slint
 msgid "OK"
 msgstr "确定"
 
@@ -49,20 +616,12 @@ msgid "A folder named “{}” is already here. Merge the two folders?"
 msgstr "这里已有名为“{}”的文件夹。要合并这两个文件夹吗？"
 
 #: crates/rde-files/ui/dialogs.slint
-msgid "“{}” is already here. Replace it?"
-msgstr "这里已有“{}”。要替换吗？"
-
-#: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
 msgstr "全部执行此操作"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Merge"
 msgstr "合并"
-
-#: crates/rde-files/ui/dialogs.slint
-msgid "Replace"
-msgstr "替换"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Keep both"
@@ -113,10 +672,6 @@ msgstr "所有者"
 msgid "Permissions"
 msgstr "权限"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
-msgid "Close"
-msgstr "关闭"
-
 #: crates/rde-files/ui/dialogs.slint
 msgid "Open “{}” with"
 msgstr "打开“{}”的方式"
@@ -125,25 +680,13 @@ msgstr "打开“{}”的方式"
 msgid "Always for this file type"
 msgstr "始终用于此类文件"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Open"
-msgstr "打开"
-
 #: crates/rde-files/ui/dialogs.slint
 msgid "That did not work"
 msgstr "操作未成功"
 
 #: crates/rde-files/ui/dialogs.slint
-msgid "You do not have permission"
-msgstr "您没有权限"
-
-#: crates/rde-files/ui/dialogs.slint
 msgid "Something with this name already exists"
 msgstr "已有同名的项目"
-
-#: crates/rde-files/ui/dialogs.slint
-msgid "It no longer exists"
-msgstr "它已不存在"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is full"
@@ -185,17 +728,9 @@ msgstr "回收站"
 msgid "Files"
 msgstr "文件"
 
-#: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
-msgid "Back"
-msgstr "后退"
-
 #: crates/rde-files/ui/files.slint
 msgid "Forward"
 msgstr "前进"
-
-#: crates/rde-files/ui/files.slint
-msgid "Parent folder"
-msgstr "上级文件夹"
 
 #: crates/rde-files/ui/files.slint
 msgid "Filter"
@@ -222,10 +757,6 @@ msgid "Remove safely"
 msgstr "安全移除"
 
 #: crates/rde-files/ui/files.slint
-msgid "Loading…"
-msgstr "正在加载…"
-
-#: crates/rde-files/ui/files.slint
 msgid "You do not have permission to open this folder"
 msgstr "您没有权限打开此文件夹"
 
@@ -236,10 +767,6 @@ msgstr "此文件夹不存在"
 #: crates/rde-files/ui/files.slint
 msgid "This folder cannot be read"
 msgstr "无法读取此文件夹"
-
-#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
-msgid "Nothing found"
-msgstr "未找到任何内容"
 
 #: crates/rde-files/ui/files.slint
 msgid "The trash is empty"
@@ -267,10 +794,6 @@ msgid_plural "{n} selected"
 msgstr[0] "已选择 {n} 个"
 
 #: crates/rde-files/ui/files.slint
-msgid "{} free"
-msgstr "可用 {}"
-
-#: crates/rde-files/ui/files.slint
 msgid "Put back"
 msgstr "还原"
 
@@ -287,10 +810,6 @@ msgid "Empty trash"
 msgstr "清空回收站"
 
 #: crates/rde-files/ui/files.slint
-msgid "Select all"
-msgstr "全选"
-
-#: crates/rde-files/ui/files.slint
 msgid "Refresh"
 msgstr "刷新"
 
@@ -299,24 +818,12 @@ msgid "Open with…"
 msgstr "打开方式…"
 
 #: crates/rde-files/ui/files.slint
-msgid "Cut"
-msgstr "剪切"
-
-#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
-msgid "Copy"
-msgstr "复制"
-
-#: crates/rde-files/ui/files.slint
 msgid "Rename"
 msgstr "重命名"
 
 #: crates/rde-files/ui/files.slint
 msgid "Move to trash"
 msgstr "移到回收站"
-
-#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
-msgid "Paste"
-msgstr "粘贴"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show hidden files"
@@ -354,15 +861,11 @@ msgstr "其他用户"
 msgid "Please wait…"
 msgstr "请稍候…"
 
-#: crates/rde-greeter/ui/greeter.slint
-msgid "Next"
-msgstr "下一步"
-
 #: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
 msgid "Language"
 msgstr "语言"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "键盘布局"
 
@@ -382,10 +885,6 @@ msgstr "重新启动"
 msgid "Shut down"
 msgstr "关机"
 
-#: crates/rde-panel/ui/panel.slint
-msgid "Menu"
-msgstr "菜单"
-
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "音量"
@@ -399,36 +898,12 @@ msgid "Search applications"
 msgstr "搜索应用程序"
 
 #: crates/rde-panel/ui/panel.slint
-msgid "All"
-msgstr "全部"
-
-#: crates/rde-panel/ui/panel.slint
 msgid "Accessories"
 msgstr "附件"
 
 #: crates/rde-panel/ui/panel.slint
-msgid "Internet"
-msgstr "互联网"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Office"
-msgstr "办公"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Graphics"
-msgstr "图形"
-
-#: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
 msgstr "影音"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Games"
-msgstr "游戏"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Development"
-msgstr "开发"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
@@ -437,10 +912,6 @@ msgstr "系统"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "设置"
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Power"
-msgstr "电源"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -566,10 +1037,6 @@ msgstr "下个月"
 msgid "Notifications"
 msgstr "通知"
 
-#: crates/rde-panel/ui/panel.slint
-msgid "Clear"
-msgstr "清除"
-
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
 msgstr "请勿打扰"
@@ -634,6 +1101,26 @@ msgstr "正在检查…"
 msgid "Continue"
 msgstr "继续"
 
+#: crates/rde-settings/ui/parts.slint
+msgid "Choose a colour"
+msgstr "选择颜色"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Hue"
+msgstr "色相"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Saturation"
+msgstr "饱和度"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Brightness"
+msgstr "亮度"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Another colour"
+msgstr "其他颜色"
+
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
 msgstr "外观"
@@ -663,8 +1150,8 @@ msgid "Picture"
 msgstr "图片"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "From your pictures folder. A plain colour needs less memory."
-msgstr "来自您的图片文件夹。纯色占用的内存更少。"
+msgid "Some come with the desktop, others from your pictures folder. A plain colour needs less memory."
+msgstr "一些随桌面提供，另一些来自您的图片文件夹。纯色占用的内存更少。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Panel"
@@ -685,6 +1172,10 @@ msgstr "24 小时制"
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps notifications in the list without showing them"
 msgstr "把通知保留在列表中而不弹出"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Button for the on-screen keyboard"
+msgstr "屏幕键盘按钮"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
@@ -721,10 +1212,6 @@ msgstr "登录后启用"
 #: crates/rde-settings/ui/settings.slint
 msgid "Move up"
 msgstr "上移"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Remove"
-msgstr "移除"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Layout"
@@ -987,10 +1474,6 @@ msgid "E-mail"
 msgstr "电子邮件"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Text"
-msgstr "文本"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Pictures"
 msgstr "图片"
 
@@ -1013,6 +1496,58 @@ msgstr "文件夹"
 #: crates/rde-settings/ui/settings.slint
 msgid "Nothing installed"
 msgstr "未安装任何程序"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Users"
+msgstr "用户"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "You"
+msgstr "您"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Administrator"
+msgstr "管理员"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Full name"
+msgstr "全名"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "May change the system, install programs and manage users"
+msgstr "可以更改系统、安装程序和管理用户"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Change your password"
+msgstr "更改您的密码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "New password"
+msgstr "新密码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The two passwords are different."
+msgstr "两次输入的密码不同。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Once more"
+msgstr "再输入一次"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Remove this user…"
+msgstr "删除此用户…"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Add a user"
+msgstr "添加用户"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Login name"
+msgstr "登录名"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Small letters without accents, and digits"
+msgstr "小写拉丁字母和数字"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "About this computer"
@@ -1063,8 +1598,48 @@ msgid "Not changed: permission was not given"
 msgstr "未更改：没有获得授权"
 
 #: crates/rde-settings/ui/settings.slint
+msgid "This login name is taken"
+msgstr "此登录名已被使用"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This user no longer exists"
+msgstr "此用户已不存在"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "One administrator has to remain"
+msgstr "必须保留一名管理员"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "You cannot remove yourself"
+msgstr "不能删除您自己"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This user is logged in"
+msgstr "此用户已登录"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "There is a problem with the folder of this user in /home"
+msgstr "此用户在 /home 中的文件夹有问题"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This password is not possible"
+msgstr "不能使用此密码"
+
+#: crates/rde-settings/ui/settings.slint
 msgid "The change did not work"
 msgstr "更改未成功"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "What should happen to the files in the folder of this user?"
+msgstr "如何处理此用户文件夹中的文件？"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keep the files"
+msgstr "保留文件"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Delete the files forever"
+msgstr "永久删除文件"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep this display setting?"
@@ -1095,10 +1670,62 @@ msgstr "关闭标签页"
 msgid "New tab"
 msgstr "新建标签页"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "Larger text"
-msgstr "放大文字"
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Tab"
+msgstr "Tab"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "Smaller text"
-msgstr "缩小文字"
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Caps Lock"
+msgstr "大写锁定"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Shift"
+msgstr "Shift"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Backspace"
+msgstr "退格"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Enter"
+msgstr "回车"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Esc"
+msgstr "Esc"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Alt"
+msgstr "Alt"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Space"
+msgstr "空格"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "AltGr"
+msgstr "AltGr"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Left"
+msgstr "左"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Up"
+msgstr "上"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Down"
+msgstr "下"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Right"
+msgstr "右"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Hide the keyboard"
+msgstr "隐藏键盘"

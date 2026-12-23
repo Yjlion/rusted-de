@@ -16,12 +16,12 @@ use std::process::{Command, ExitCode, Stdio};
 
 const USAGE: &str = "\
 Usage: rde-users COMMAND        passwords are read from standard input
-  add NAME admin|normal FULL-NAME
-  full-name NAME FULL-NAME
-  role NAME admin|normal
-  password NAME
-  own-password                  for the user who called pkexec
-  remove NAME keep|delete       what to do with the files";
+  own-password                         for the user who called pkexec
+  manage add NAME admin|normal FULL-NAME
+  manage full-name NAME FULL-NAME
+  manage role NAME admin|normal
+  manage password NAME
+  manage remove NAME keep|delete       what to do with the files";
 /// What a person at the computer needs, as `rde-setup` gives it.
 const GROUPS: [&str; 3] = ["audio", "video", "netdev"];
 
@@ -35,7 +35,16 @@ enum Task {
     Remove { name: String, delete: bool },
 }
 
+/// polkit asks different questions depending on the first word.
 fn parse(args: &[&str]) -> Option<Task> {
+    match args {
+        ["own-password"] => Some(Task::OwnPassword),
+        ["manage", rest @ ..] => manage(rest),
+        _ => None,
+    }
+}
+
+fn manage(args: &[&str]) -> Option<Task> {
     let admin = |role: &str| match role {
         "admin" => Some(true),
         "normal" => Some(false),
@@ -55,7 +64,6 @@ fn parse(args: &[&str]) -> Option<Task> {
         }
         ["role", name, role] => Task::Role(name.to_string(), admin(role)?),
         ["password", name] => Task::Password(name.to_string()),
-        ["own-password"] => Task::OwnPassword,
         ["remove", name, "keep"] => Task::Remove { name: name.to_string(), delete: false },
         ["remove", name, "delete"] => Task::Remove { name: name.to_string(), delete: true },
         _ => return None,
@@ -299,14 +307,14 @@ mod tests {
     #[test]
     fn accepts_what_the_settings_send() {
         assert_eq!(
-            parse(&["add", "anna", "admin", "Anna Ä"]),
+            manage(&["add", "anna", "admin", "Anna Ä"]),
             Some(Task::Add { name: "anna".into(), admin: true, full_name: "Anna Ä".into() })
         );
-        assert!(parse(&["add", "anna", "normal", ""]).is_some());
-        assert_eq!(parse(&["role", "a", "normal"]), Some(Task::Role("a".into(), false)));
+        assert!(manage(&["add", "anna", "normal", ""]).is_some());
+        assert_eq!(manage(&["role", "a", "normal"]), Some(Task::Role("a".into(), false)));
         assert_eq!(parse(&["own-password"]), Some(Task::OwnPassword));
         assert_eq!(
-            parse(&["remove", "a", "delete"]),
+            manage(&["remove", "a", "delete"]),
             Some(Task::Remove { name: "a".into(), delete: true })
         );
     }
@@ -332,8 +340,12 @@ mod tests {
             &["remove", "", "keep"],
             &["shell", "anna", "/bin/sh"],
         ] {
+            assert_eq!(manage(args), None, "{args:?}");
             assert_eq!(parse(args), None, "{args:?}");
         }
+        assert_eq!(parse(&["manage", "own-password"]), None);
+        assert!(parse(&["manage", "password", "anna"]).is_some());
+        assert_eq!(parse(&["password", "anna"]), None);
     }
 
     #[test]

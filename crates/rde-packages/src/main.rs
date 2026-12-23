@@ -10,10 +10,10 @@ use std::process::{Command, ExitCode, Stdio};
 
 const USAGE: &str = "\
 Usage: rde-packages COMMAND
-  refresh        fetch the lists of the repositories
-  add NAME
-  remove NAME
-  upgrade";
+  refresh              fetch the lists of the repositories
+  change add NAME
+  change remove NAME
+  change upgrade";
 const APK: &str = "/sbin/apk";
 
 #[derive(Debug, PartialEq)]
@@ -27,8 +27,9 @@ enum Task {
 fn parse(args: &[String]) -> Option<Task> {
     match args {
         [command] if command == "refresh" => Some(Task::Refresh),
-        [command] if command == "upgrade" => Some(Task::Upgrade),
-        [command, name] if valid_name(name) => match command.as_str() {
+        // polkit asks for a password depending on the first word.
+        [change, command] if change == "change" && command == "upgrade" => Some(Task::Upgrade),
+        [change, command, name] if change == "change" && valid_name(name) => match command.as_str() {
             "add" => Some(Task::Add(name.clone())),
             "remove" => Some(Task::Remove(name.clone())),
             _ => None,
@@ -123,27 +124,30 @@ mod tests {
     #[test]
     fn accepts_what_the_program_sends() {
         assert_eq!(check(&["refresh"]), Some(Task::Refresh));
-        assert_eq!(check(&["upgrade"]), Some(Task::Upgrade));
-        assert_eq!(check(&["add", "htop"]), Some(Task::Add("htop".into())));
-        assert_eq!(check(&["remove", "gtk+3.0"]), Some(Task::Remove("gtk+3.0".into())));
+        assert_eq!(check(&["change", "upgrade"]), Some(Task::Upgrade));
+        assert_eq!(check(&["change", "add", "htop"]), Some(Task::Add("htop".into())));
+        assert_eq!(check(&["change", "remove", "gtk+3.0"]), Some(Task::Remove("gtk+3.0".into())));
     }
 
     #[test]
     fn rejects_everything_else() {
         for args in [
             &[][..],
-            &["add"],
-            &["remove"],
-            &["add", ""],
-            &["add", "--allow-untrusted"],
-            &["add", "a", "b"],
-            &["add", "/tmp/a.apk"],
-            &["add", "a.apk"],
-            &["add", "a@edge"],
-            &["upgrade", "--available"],
+            &["change", "add"],
+            &["change", "remove"],
+            &["change", "add", ""],
+            &["change", "add", "--allow-untrusted"],
+            &["change", "add", "a", "b"],
+            &["change", "add", "/tmp/a.apk"],
+            &["change", "add", "a.apk"],
+            &["change", "add", "a@edge"],
+            &["change", "upgrade", "--available"],
             &["refresh", "-X"],
-            &["fix", "htop"],
-            &["", ""],
+            &["change", "refresh"],
+            &["upgrade"],
+            &["add", "htop"],
+            &["change", "fix", "htop"],
+            &["change", "", ""],
         ] {
             assert_eq!(check(args), None, "{args:?}");
         }

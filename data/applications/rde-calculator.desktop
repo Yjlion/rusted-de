@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[es]=Calculadora
+Name[fr]=Calculatrice
+Name[de]=Rechner
+Name[pt_BR]=Calculadora
+Name[ru]=Калькулятор
+Name[zh_CN]=计算器
+Name[ja]=電卓
+Name[he]=מחשבון
+Name[yi]=רעכענער
+Comment=Work something out
+Comment[es]=Hacer cálculos
+Comment[fr]=Faire des calculs
+Comment[de]=Etwas ausrechnen
+Comment[pt_BR]=Fazer cálculos
+Comment[ru]=Вычисления
+Comment[zh_CN]=进行计算
+Comment[ja]=計算をする
+Comment[he]=ביצוע חישובים
+Comment[yi]=מאַכן רעכענונגען
+Exec=rde-calculator
+Icon=rde-calculator
+Categories=Utility;Calculator;
+StartupNotify=false
