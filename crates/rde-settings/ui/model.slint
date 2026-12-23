@@ -111,6 +111,10 @@ export global Model {
     callback set-clock(string, string);
 
     // Power
+    // Minutes; 0 is never.
+    in-out property <int> screen-off: 10;
+    in-out property <bool> lock: true;
+    in property <bool> can-lock;
     in property <int> battery: -1;
     in property <bool> charging;
     callback power(string);

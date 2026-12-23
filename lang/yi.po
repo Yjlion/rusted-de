@@ -127,7 +127,7 @@ msgstr "גענוצטע צייכנס באַווײַזן זיך דאָ"
 msgid "A click types the character, a right click copies it"
 msgstr "אַ קליק שרײַבט דעם צייכן, אַ רעכטער קליק קאָפּירט אים"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "אויפֿהיטן ווי"
 
@@ -163,7 +163,7 @@ msgstr "אַנולירן"
 msgid "Replace"
 msgstr "פֿאַרבײַטן"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "אויפֿהיטן"
 
@@ -211,7 +211,7 @@ msgstr "איבערטאָן"
 msgid "Cut"
 msgstr "אויסשנײַדן"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "קאָפּירן"
 
@@ -291,9 +291,79 @@ msgstr "„{}” האָט ענדערונגען וואָס זענען נישט א
 msgid "Do not save"
 msgstr "נישט אויפֿהיטן"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "קלאַוויאַטור אויפֿן עקראַן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "עקראַן־בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "דער גאַנצער עקראַן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "דאָס פֿענצטער אין באַנוץ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "אַ געביט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "וואַרטן פֿאַרן בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "נישט וואַרטן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} סעקונדע"
+msgstr[1] "{n} סעקונדעס"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "ווײַזן דעם מויז־ווײַזער"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "מען האָט נישט געקענט מאַכן דאָס בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "מאַכן דאָס בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "נײַ בילד"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "אויסשנײַדן אַ געביט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "נישט האַלטן"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "אָפּגעהיט אין {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "קאָפּירט"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "נישט אָפּגעהיט: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "צייכנט אַ ראַם אַרום דעם געביט"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -847,11 +917,11 @@ msgstr "אַרײַנלאָגירן"
 msgid "User name"
 msgstr "באַניצער־נאָמען"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "פּאַראָל"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "עס איז נישט ריכטיק. פּרוּווט נאָך אַ מאָל."
 
@@ -863,7 +933,7 @@ msgstr "דאָס אַרײַנלאָגירן איז נישט געראָטן."
 msgid "Someone else"
 msgstr "עמעצער אַנדערש"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "וואַרט אַ ביסל…"
 
@@ -871,7 +941,7 @@ msgstr "וואַרט אַ ביסל…"
 msgid "Language"
 msgstr "שפּראַך"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "קלאַוויאַטור־אויסלייג"
 
@@ -879,7 +949,7 @@ msgstr "קלאַוויאַטור־אויסלייג"
 msgid "Session"
 msgstr "סעסיע"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "שלאָפֿן"
 
@@ -890,6 +960,22 @@ msgstr "אָנהייבן פֿון ס׳נײַ"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "אויסלעשן"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "אויפשליסן"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "מען קען נישט קאָנטראָלירן דעם פּאַראָל."
+
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "די באַטעריע איז כּמעט ליידיק"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "עס בלייבט {}%. היט אויף די אַרבעט אָדער שליסט אָן דעם קאָמפּיוטער צום שטראָם."
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
@@ -918,6 +1004,10 @@ msgstr "סיסטעם"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "אײַנשטעלונגען"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "פאַרשליסן דעם עקראַן"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1458,6 +1548,32 @@ msgstr "באַטעריע"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "מען לאָדט אָן"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "ווען קיינער נוצט נישט דעם קאָמפּיוטער"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "אויסלעשן דעם עקראַן נאָך"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "קיינמאָל נישט"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} מינוט"
+msgstr[1] "{n} מינוט"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "פרעגן דעם פּאַראָל"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "נאָכן שלאָפֿן און ווען דער עקראַן איז געווען אויסגעלאָשן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

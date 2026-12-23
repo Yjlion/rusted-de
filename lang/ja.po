@@ -127,7 +127,7 @@ msgstr "使った文字がここに表示されます"
 msgid "A click types the character, a right click copies it"
 msgstr "クリックで入力、右クリックでコピー"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "名前を付けて保存"
 
@@ -163,7 +163,7 @@ msgstr "キャンセル"
 msgid "Replace"
 msgstr "置き換え"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "保存"
 
@@ -211,7 +211,7 @@ msgstr "やり直す"
 msgid "Cut"
 msgstr "切り取り"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "コピー"
 
@@ -291,9 +291,78 @@ msgstr "「{}」には保存されていない変更があります。"
 msgid "Do not save"
 msgstr "保存しない"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "画面キーボード"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "画面全体"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "使用中のウィンドウ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "範囲を選ぶ"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "撮るまでの時間"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "待たない"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n}秒"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "マウスポインターを写す"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "画像を撮れませんでした"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "撮る"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "新しい画像"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "範囲を切り抜く"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "保存しない"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "{} に保存しました"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "コピーしました"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "保存できませんでした: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "範囲を囲むようにドラッグしてください"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -841,11 +910,11 @@ msgstr "ログイン"
 msgid "User name"
 msgstr "ユーザー名"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "パスワード"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "正しくありません。もう一度お試しください。"
 
@@ -857,7 +926,7 @@ msgstr "ログインできませんでした。"
 msgid "Someone else"
 msgstr "ほかのユーザー"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "お待ちください…"
 
@@ -865,7 +934,7 @@ msgstr "お待ちください…"
 msgid "Language"
 msgstr "言語"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "キーボード配列"
 
@@ -873,7 +942,7 @@ msgstr "キーボード配列"
 msgid "Session"
 msgstr "セッション"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "スリープ"
 
@@ -884,6 +953,22 @@ msgstr "再起動"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "電源を切る"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "ロックを解除"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "パスワードを確認できません。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "バッテリーがほとんどありません"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "残り{}%です。作業を保存するか、電源につないでください。"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
@@ -912,6 +997,10 @@ msgstr "システム"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "設定"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "画面をロック"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1452,6 +1541,31 @@ msgstr "バッテリー"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "充電中"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "コンピューターが使われていないとき"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "画面を消すまでの時間"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "しない"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n}分"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "パスワードを要求する"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "スリープの後と、画面が消えていた後"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

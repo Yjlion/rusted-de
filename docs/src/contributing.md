@@ -8,10 +8,14 @@ Before sending a patch, run what CI runs:
 
 ```sh
 tools/dev cargo fmt --check
-tools/dev cargo clippy --all-targets -- -D warnings
-tools/dev cargo test
+tools/dev cargo clippy --workspace --all-targets -- -D warnings
+tools/dev cargo test --workspace
+tools/dev cargo build --workspace && tools/dev tools/smoke
 tools/translations.py --check
 ```
+
+`iso/test` starts the live CD in a virtual machine and tries the whole desktop, including the
+lock, sleeping and logging in. Please run it after changes there.
 
 ## Rules of the house
 

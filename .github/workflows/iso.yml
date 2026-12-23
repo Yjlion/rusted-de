@@ -2,24 +2,36 @@
 name: Live CD
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  # Only the newest state of a branch matters, but every tag does.
+  group: iso-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 jobs:
   packages:
     uses: ./.github/workflows/packages.yml
   iso:
     needs: packages
+    strategy:
+      matrix:
+        # x86 works but is not published. A Raspberry Pi starts from an SD card
+        # without GRUB, so there is no ISO for it; see iso/rpi.
+        arch: [x86_64] # , x86
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      RDE_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: packages
+          name: packages-${{ matrix.arch }}
           path: out/repo
       - run: iso/build
       - name: QEMU
@@ -34,12 +46,12 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.arch }}
           path: out/test
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iso
+          name: iso-${{ matrix.arch }}
           path: out/iso
           retention-days: 14
           compression-level: 0
@@ -53,7 +65,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: iso
+          pattern: iso-*
+          merge-multiple: true
           path: iso
       - name: Release
         env:
@@ -64,4 +77,4 @@ jobs:
           case $TAG in v0.*) early=--prerelease ;; esac
           gh release create "$TAG" iso/* --repo "$GITHUB_REPOSITORY" --verify-tag $early \
             --title "Rusted DE ${TAG#v}" \
-            --notes "Live CD for x86_64. See the [changes](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md) and [how to use it](https://yjlion.github.io/rusted-de/docs/live-cd.html)."
+            --notes "Live CD for 64-bit PCs (x86_64). See the [changes](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md) and [how to use it](https://yjlion.github.io/rusted-de/docs/live-cd.html)."

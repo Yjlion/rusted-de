@@ -8,6 +8,21 @@ pub struct Battery {
     pub charging: bool,
 }
 
+/// The level to warn about, once for each until the battery has been charged. `warned` is
+/// what the last call left behind, at first `None`.
+pub fn warning(battery: Battery, warned: &mut Option<i32>) -> Option<i32> {
+    if battery.charging {
+        *warned = None;
+        return None;
+    }
+    let level = [5, 10].into_iter().find(|level| battery.percent <= *level)?;
+    if warned.is_some_and(|last| last <= level) {
+        return None;
+    }
+    *warned = Some(level);
+    Some(level)
+}
+
 pub fn battery() -> Option<Battery> {
     let supplies = fs::read_dir("/sys/class/power_supply").ok()?;
     let mut found: Vec<Battery> = supplies
@@ -29,4 +44,24 @@ pub fn battery() -> Option<Battery> {
     let first = found.pop()?;
     let percent = (first.percent + found.iter().map(|b| b.percent).sum::<i32>()) / count;
     Some(Battery { percent, charging: first.charging || found.iter().any(|b| b.charging) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_warning_per_level() {
+        let mut warned = None;
+        let mut warn = |percent, charging| warning(Battery { percent, charging }, &mut warned);
+        assert_eq!(warn(11, false), None);
+        assert_eq!(warn(10, false), Some(10));
+        assert_eq!(warn(9, false), None);
+        assert_eq!(warn(5, false), Some(5));
+        // Batteries do not always count downwards only.
+        assert_eq!(warn(6, false), None);
+        assert_eq!(warn(4, false), None);
+        assert_eq!(warn(4, true), None);
+        assert_eq!(warn(4, false), Some(5));
+    }
 }

@@ -88,19 +88,59 @@ pub fn follow_zone() {
     let now = std::fs::symlink_metadata("/etc/localtime").ok().map(|m| (m.ino(), m.mtime()));
     let mut last = LAST.lock().unwrap();
     if last.is_some_and(|last| last != now) {
-        // musl reads the zone again when the text of `TZ` changes; both spellings
-        // mean the same file.
-        let next = match std::env::var("TZ").as_deref() {
-            Ok("/etc/localtime") => ":/etc/localtime",
-            Ok(own) if own != ":/etc/localtime" => return,
-            _ => "/etc/localtime",
-        };
+        let Some(next) = other_spelling(std::env::var("TZ").ok().as_deref()) else { return };
         // SAFETY: Rust code reads the environment under the lock `set_var` takes;
         // C code of ours only looks at it inside the time functions, which run on
         // this same thread.
         unsafe { std::env::set_var("TZ", next) };
     }
     *last = Some(now);
+}
+
+/// musl reads the zone again only when the text of `TZ` changes. These two mean the same
+/// file, and without `TZ` it takes the first one. `None` for a zone somebody has set.
+fn other_spelling(now: Option<&str>) -> Option<&'static str> {
+    match now {
+        None | Some("/etc/localtime") => Some(":/etc/localtime"),
+        Some(":/etc/localtime") => Some("/etc/localtime"),
+        Some(_) => None,
+    }
+}
+
+/// Calls back at every full minute, and at once when the computer wakes up or somebody
+/// sets the clock: the timers of a program stand still while the computer sleeps.
+pub fn every_minute(changed: impl Fn() + Send + 'static) {
+    use rustix::time::{
+        Itimerspec, TimerfdClockId, TimerfdFlags, TimerfdTimerFlags, Timespec, timerfd_create,
+        timerfd_settime,
+    };
+    let run = move || -> rustix::io::Result<()> {
+        let timer = timerfd_create(TimerfdClockId::Realtime, TimerfdFlags::CLOEXEC)?;
+        let flags = TimerfdTimerFlags::ABSTIME | TimerfdTimerFlags::CANCEL_ON_SET;
+        loop {
+            let next = Timespec { tv_sec: next_minute(unix_now()), tv_nsec: 0 };
+            let once = Timespec { tv_sec: 0, tv_nsec: 0 };
+            timerfd_settime(&timer, flags, &Itimerspec { it_interval: once, it_value: next })?;
+            match rustix::io::read(&timer, &mut [0; 8]) {
+                // Somebody has set the clock.
+                Ok(_) | Err(rustix::io::Errno::CANCELED) => changed(),
+                Err(rustix::io::Errno::INTR) => {}
+                Err(error) => return Err(error),
+            }
+        }
+    };
+    let spawned = std::thread::Builder::new().stack_size(64 * 1024).spawn(move || {
+        if let Err(error) = run() {
+            crate::log!("the clock stands still: {error}");
+        }
+    });
+    if let Err(error) = spawned {
+        crate::log!("the clock stands still: {error}");
+    }
+}
+
+fn next_minute(unix: i64) -> i64 {
+    unix - unix.rem_euclid(60) + 60
 }
 
 pub fn days_in_month(year: i32, month: u32) -> u32 {
@@ -126,6 +166,22 @@ pub fn weekday(year: i32, month: u32, day: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_zone() {
+        // What musl uses without `TZ` would change nothing.
+        assert_eq!(other_spelling(None), Some(":/etc/localtime"));
+        assert_eq!(other_spelling(Some(":/etc/localtime")), Some("/etc/localtime"));
+        assert_eq!(other_spelling(Some("/etc/localtime")), Some(":/etc/localtime"));
+        assert_eq!(other_spelling(Some("Asia/Tokyo")), None);
+    }
+
+    #[test]
+    fn full_minutes() {
+        assert_eq!(next_minute(0), 60);
+        assert_eq!(next_minute(59), 60);
+        assert_eq!(next_minute(60), 120);
+    }
 
     #[test]
     fn calendar() {

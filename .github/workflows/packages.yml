@@ -6,17 +6,33 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04, minutes: 90 }
+          # Prepared, switched off; see "Other computers" in docs/src/building.md.
+          # 32-bit PCs:
+          # - { arch: x86, runner: ubuntu-24.04, minutes: 90 }
+          # Raspberry Pi 3, 4, 5 and Zero 2:
+          # - { arch: aarch64, runner: ubuntu-24.04-arm, minutes: 90 }
+          # Raspberry Pi 2, then Raspberry Pi 1 and Zero. Emulated, so they take hours:
+          # - { arch: armv7, runner: ubuntu-24.04, minutes: 350, emulate: true }
+          # - { arch: armhf, runner: ubuntu-24.04, minutes: 350, emulate: true }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.minutes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0 # the number of commits is part of the version
+      # - if: matrix.emulate
+      #   run: sudo apt-get update -q && sudo apt-get install -qy qemu-user-static
       - run: tools/dev env RDE_NO_CHECK=1 packaging/build
+        env:
+          RDE_ARCH: ${{ matrix.arch }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: packages
+          name: packages-${{ matrix.arch }}
           path: out/repo
           retention-days: 7
           if-no-files-found: error

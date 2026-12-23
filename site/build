@@ -4,9 +4,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 [ ! -e out/site ] || { echo "out/site exists already; remove it first" >&2; exit 1; }
-mkdir -p out/site/alpine/v3.25/x86_64 out/site/screenshots
-cp -r site/index.html site/style.css site/icon.svg site/keys out/site/
+mkdir -p out/site/alpine/v3.25 out/site/screenshots
+cp -R site/index.html site/style.css site/icon.svg site/keys out/site/
 cp screenshots/*.png out/site/screenshots/
-cp out/repo/x86_64/*.apk out/repo/x86_64/APKINDEX.tar.gz out/site/alpine/v3.25/x86_64/
+for repo in out/repo/*/; do
+	target=out/site/alpine/v3.25/$(basename "$repo")
+	mkdir "$target"
+	cp "$repo"*.apk "${repo}APKINDEX.tar.gz" "$target/"
+done
 tools/dev mdbook build docs -d /src/out/site/docs
 touch out/site/.nojekyll

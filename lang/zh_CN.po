@@ -127,7 +127,7 @@ msgstr "您用过的字符显示在这里"
 msgid "A click types the character, a right click copies it"
 msgstr "单击输入字符，右击复制"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "另存为"
 
@@ -163,7 +163,7 @@ msgstr "取消"
 msgid "Replace"
 msgstr "替换"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "保存"
 
@@ -211,7 +211,7 @@ msgstr "重做"
 msgid "Cut"
 msgstr "剪切"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "复制"
 
@@ -291,9 +291,78 @@ msgstr "“{}”有未保存的更改。"
 msgid "Do not save"
 msgstr "不保存"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "屏幕截图"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "整个屏幕"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "正在使用的窗口"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "一个区域"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "拍摄前等待"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "不等待"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} 秒"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "显示鼠标指针"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "无法拍摄图片"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "拍摄"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "新图片"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "裁剪区域"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "不保留"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "已保存到 {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "已复制"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "未保存：{}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "在区域周围画一个框"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -841,11 +910,11 @@ msgstr "登录"
 msgid "User name"
 msgstr "用户名"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "密码"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "不正确，请重试。"
 
@@ -857,7 +926,7 @@ msgstr "登录未成功。"
 msgid "Someone else"
 msgstr "其他用户"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "请稍候…"
 
@@ -865,7 +934,7 @@ msgstr "请稍候…"
 msgid "Language"
 msgstr "语言"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "键盘布局"
 
@@ -873,7 +942,7 @@ msgstr "键盘布局"
 msgid "Session"
 msgstr "会话"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "睡眠"
 
@@ -884,6 +953,22 @@ msgstr "重新启动"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "关机"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "解锁"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "无法检查密码。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "电池电量即将耗尽"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "还剩 {}%。请保存您的工作或接通电源。"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
@@ -912,6 +997,10 @@ msgstr "系统"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "设置"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "锁定屏幕"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1452,6 +1541,31 @@ msgstr "电池"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "正在充电"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "无人使用电脑时"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "关闭屏幕前等待"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "从不"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "要求输入密码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "睡眠后以及屏幕关闭后"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

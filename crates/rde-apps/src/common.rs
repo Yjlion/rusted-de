@@ -3,7 +3,9 @@
 use rde_common::config::{self, Config};
 use slint::platform::WindowEvent;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 pub fn strings<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> ModelRc<SharedString> {
     model(items.into_iter().map(|s| SharedString::from(s.as_ref())))
@@ -48,6 +50,23 @@ fn decode(address: &str) -> std::ffi::OsString {
         }
     }
     std::ffi::OsString::from_vec(out)
+}
+
+/// Puts something on the clipboard; without a type it is text. `wl-copy` stays behind to
+/// answer programs that paste, so ours may end.
+pub fn copy(kind: Option<&str>, bytes: &[u8]) -> io::Result<()> {
+    let mut command = Command::new("wl-copy");
+    if let Some(kind) = kind {
+        command.args(["--type", kind]);
+    }
+    let mut child = command.stdin(Stdio::piped()).spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(bytes)?;
+    }
+    match child.wait()?.success() {
+        true => Ok(()),
+        false => Err(io::Error::other("wl-copy failed")),
+    }
 }
 
 /// Inserts text at the cursor of the focused field, as if it had been typed. The field

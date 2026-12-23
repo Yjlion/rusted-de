@@ -29,7 +29,7 @@ done | sort -u | while read -r file; do
 	cp -L "$rootfs/$file" "$dir/$file"
 done
 mkdir -p "$dir/etc/plymouth" "$dir/usr/share/plymouth/themes"
-cp -r "$rootfs/usr/share/plymouth/themes/rusted-de" "$dir/usr/share/plymouth/themes/"
+cp -R "$rootfs/usr/share/plymouth/themes/rusted-de" "$dir/usr/share/plymouth/themes/"
 cp "$rootfs/etc/plymouth/plymouthd.conf" "$dir/etc/plymouth/"
 
 # Drivers of these folders, and the named ones, with everything they depend on.

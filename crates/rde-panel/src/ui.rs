@@ -1,9 +1,10 @@
 use crate::apps::{self, TaskIcons};
+use crate::login1;
 use crate::notify::{self, Notification, Request};
 use crate::system::{self, Volume};
 use rde_common::config::{self, Config, Edge};
 use rde_common::desktop::{self, App};
-use rde_common::{apply_theme, labwc, locale, log, look, time};
+use rde_common::{apply_theme, battery, labwc, locale, log, look, time};
 use rde_layer::{
     Anchor, Background, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel, ToplevelAction,
 };
@@ -19,6 +20,8 @@ slint::include_modules!();
 
 const HISTORY: usize = 50;
 const MAX_TOASTS: usize = 4;
+/// The server counts upwards from one.
+const BATTERY_NOTE: u32 = i32::MAX as u32;
 
 /// Whatever is currently popped up, and the invisible surface behind it that
 /// catches clicks elsewhere.
@@ -45,6 +48,8 @@ struct Panel {
     popup: RefCell<Option<Popup>>,
     favorites: RefCell<Vec<App>>,
     windows: RefCell<Vec<Toplevel>>,
+    /// Names of the screens that are on.
+    outputs: RefCell<Vec<String>>,
     task_icons: RefCell<TaskIcons>,
     /// Index into the configured keyboard layouts.
     layout: Cell<usize>,
@@ -53,7 +58,8 @@ struct Panel {
     shown: RefCell<Vec<Entry>>,
     history: RefCell<Vec<Entry>>,
     unread: Cell<usize>,
-    clock_timer: Timer,
+    /// The last level of the battery there was a warning about.
+    warned: Cell<Option<i32>>,
     osd_timer: Timer,
 }
 
@@ -93,6 +99,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         popup: RefCell::default(),
         favorites: RefCell::default(),
         windows: RefCell::default(),
+        outputs: RefCell::default(),
         task_icons: RefCell::default(),
         layout: Cell::new(0),
         bus,
@@ -100,7 +107,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         shown: RefCell::default(),
         history: RefCell::default(),
         unread: Cell::new(0),
-        clock_timer: Timer::default(),
+        warned: Cell::new(None),
         osd_timer: Timer::default(),
     });
     PANEL.set(Some(panel.clone()));
@@ -114,15 +121,23 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     if let Some(dir) = Config::path().parent() {
         config::watch(dir.into(), "config.toml", || on_ui_thread(|panel| panel.reload()));
     }
+    time::every_minute(|| on_ui_thread(|panel| panel.tick()));
     // Ticking looks at the time zone again.
     config::watch("/etc".into(), "localtime", || on_ui_thread(|panel| panel.tick()));
-    for output in &panel.config.borrow().display.outputs {
-        let command: Vec<&str> =
-            std::iter::once("wlr-randr").chain(output.split_whitespace()).collect();
-        if let Err(error) = desktop::spawn(&command) {
-            log!("wlr-randr: {error}");
+    panel.config.borrow().display.outputs.iter().for_each(|line| system::arrange_screen(line));
+    *panel.outputs.borrow_mut() = rde_layer::outputs();
+    rde_layer::on_outputs(|names| {
+        if let Some(panel) = self::panel() {
+            let before = panel.outputs.replace(names.clone());
+            let saved = &panel.config.borrow().display.outputs;
+            let new = system::arrivals(saved, &before, &names);
+            new.into_iter().for_each(system::arrange_screen);
         }
-    }
+    });
+    // In case the last panel ended while they were off.
+    rde_layer::power_screens(true);
+    panel.watch_idle();
+    login1::watch_sleep();
     slint::run_event_loop_until_quit()?;
     Ok(())
 }
@@ -275,6 +290,9 @@ impl Panel {
         if new.input.layouts != old.input.layouts {
             self.layout.set(0);
         }
+        if new.power != old.power {
+            self.watch_idle();
+        }
         // Window colours, keyboard and mouse are the compositor's business.
         if let Err(error) = labwc::apply(&new, self.layout.get()) {
             log!("cannot reload the compositor: {error}");
@@ -286,28 +304,62 @@ impl Panel {
         }
     }
 
+    /// Switches the screens off when nobody is there. The compositor watches for that.
+    fn watch_idle(&self) {
+        let minutes = self.config.borrow().power.screen_off;
+        rde_layer::on_idle(Duration::from_secs(u64::from(minutes) * 60), |idle| {
+            let Some(panel) = panel() else { return };
+            if idle && panel.config.borrow().power.lock && system::can_lock() {
+                system::power("lock");
+            }
+            rde_layer::power_screens(!idle);
+        });
+    }
+
     fn with_bar(&self, action: impl FnOnce(&Bar)) {
         if let Some(bar) = &*self.bar.borrow() {
             action(bar);
         }
     }
 
-    /// Updates clock and battery, then sleeps until the next full minute.
+    /// Updates clock and battery.
     fn tick(&self) {
         time::follow_zone();
         let now = time::now();
+        let battery = battery::battery();
         self.with_bar(|bar| {
             bar.set_clock(now.clock(self.config.borrow().panel.clock_24h).into());
-            let battery = rde_common::battery::battery();
             bar.set_battery(battery.map_or(-1, |b| b.percent));
             bar.set_charging(battery.is_some_and(|b| b.charging));
         });
-        let wait = Duration::from_secs(60 - u64::from(now.second.min(59)));
-        self.clock_timer.start(slint::TimerMode::SingleShot, wait, || {
-            if let Some(panel) = panel() {
-                panel.tick();
-            }
-        });
+        if let Some(battery) = battery {
+            self.warn_about(battery);
+        }
+    }
+
+    fn warn_about(&self, battery: battery::Battery) {
+        let mut warned = self.warned.get();
+        if battery::warning(battery, &mut warned).is_some() {
+            let texts = self.bar.borrow().as_ref().map(|bar| {
+                (bar.get_battery_low().to_string(), bar.get_battery_advice().to_string())
+            });
+            let (summary, body) = texts.unwrap_or_default();
+            let icon = "battery".into();
+            // Stays until somebody has seen it.
+            let note = Notification {
+                id: BATTERY_NOTE,
+                summary,
+                body,
+                icon,
+                critical: true,
+                transient: true,
+                ..Default::default()
+            };
+            self.notify(note);
+        } else if battery.charging && self.warned.get().is_some() {
+            self.close_note(BATTERY_NOTE, notify::EXPIRED);
+        }
+        self.warned.set(warned);
     }
 
     fn launch(&self, app: &App) {
@@ -372,13 +424,7 @@ impl Panel {
 
     fn show_layout(&self) {
         let config = self.config.borrow();
-        let layouts = &config.input.layouts;
-        let name = match layouts.get(self.layout.get()) {
-            Some(layout) if layouts.len() > 1 => {
-                layout.split('(').next().unwrap_or_default().to_uppercase()
-            }
-            _ => String::new(),
-        };
+        let name = labwc::layout_label(&config, self.layout.get());
         self.with_bar(|bar| bar.set_layout(name.into()));
     }
 
@@ -517,6 +563,7 @@ impl Panel {
             }
         });
         menu.on_settings(|| later(|p| p.open_settings("")));
+        menu.set_can_lock(system::can_lock());
         menu.on_power(|action| {
             system::power(&action);
             later(|p| p.close_popup());
@@ -652,7 +699,7 @@ impl Panel {
             popup.set_volume(volume.level);
             popup.set_muted(volume.muted);
         }
-        popup.on_set_volume(|level| system::set_volume(&format!("{level:.2}")));
+        popup.on_set_volume(system::slide_volume);
         let weak = popup.as_weak();
         popup.on_toggle_mute(move || {
             system::toggle_mute();
@@ -685,10 +732,32 @@ impl Panel {
     fn flash_volume(&self) {
         self.close_popup();
         if let Some(popup) = self.volume_popup(None, false) {
-            self.open("osd", popup);
-            self.osd_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(1500), || {
-                later(|p| p.close_popup())
-            });
+            self.flash(popup);
+        }
+    }
+
+    fn flash<C: ComponentHandle + 'static>(&self, popup: C) {
+        self.open("osd", popup);
+        self.osd_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(1500), || {
+            later(|p| p.close_popup())
+        });
+    }
+
+    fn step_brightness(&self, up: bool) {
+        let Some(level) = login1::step_brightness(up) else { return };
+        self.close_popup();
+        let config = self.config.borrow().clone();
+        let options = LayerOptions {
+            keyboard: KeyboardInteractivity::None,
+            ..self.popup_options(false, None, config.appearance.font_size * 21)
+        };
+        match rde_layer::create(options, BrightnessPopup::new) {
+            Ok(popup) => {
+                apply_theme!(&popup, Theme, &config);
+                popup.set_level(level);
+                self.flash(popup);
+            }
+            Err(error) => log!("brightness: {error}"),
         }
     }
 
@@ -708,6 +777,9 @@ impl Panel {
                 "volume-mute" => {
                     system::toggle_mute();
                     self.flash_volume();
+                }
+                "brightness-up" | "brightness-down" => {
+                    self.step_brightness(command == "brightness-up");
                 }
                 "quit" => {
                     let _ = slint::quit_event_loop();

@@ -8,12 +8,13 @@ use slint::platform::{Renderer, WindowAdapter, WindowEvent, WindowProperties};
 use slint::{LogicalSize, PhysicalSize, PlatformError, SharedString, Window};
 use smithay_client_toolkit::{
     compositor::FrameCallbackData,
+    session_lock::{SessionLock, SessionLockSurface},
     shell::{WaylandSurface, wlr_layer::LayerSurface},
     shm::slot::{Buffer, SlotPool},
 };
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-use wayland_client::protocol::{wl_shm, wl_surface};
+use wayland_client::protocol::{wl_output::WlOutput, wl_shm, wl_surface};
 
 /// `wl_shm` ARGB8888, premultiplied, little endian.
 #[repr(transparent)]
@@ -45,8 +46,23 @@ struct Buffers {
     frames: u64,
 }
 
+/// What the compositor takes the surface for.
+enum Role {
+    Layer(LayerSurface),
+    Lock(SessionLockSurface, WlOutput),
+}
+
+impl Role {
+    fn wl_surface(&self) -> &wl_surface::WlSurface {
+        match self {
+            Self::Layer(layer) => layer.wl_surface(),
+            Self::Lock(surface, _) => surface.wl_surface(),
+        }
+    }
+}
+
 struct Mapped {
-    layer: LayerSurface,
+    role: Role,
     buffers: Option<Buffers>,
     configured: bool,
     waiting_for_frame: bool,
@@ -57,6 +73,8 @@ pub(crate) struct LayerWindow {
     renderer: SoftwareRenderer,
     shared: Weak<Shared>,
     options: RefCell<LayerOptions>,
+    /// Part of a locked session instead of a layer.
+    lock: Option<SessionLock>,
     mapped: RefCell<Option<Mapped>>,
     /// Logical size and integer scale.
     size: Cell<(u32, u32)>,
@@ -68,13 +86,14 @@ pub(crate) struct LayerWindow {
 }
 
 impl LayerWindow {
-    pub fn new(shared: &Rc<Shared>, options: LayerOptions) -> Rc<Self> {
+    pub fn new(shared: &Rc<Shared>, options: LayerOptions, lock: Option<SessionLock>) -> Rc<Self> {
         Rc::new_cyclic(|weak: &Weak<Self>| Self {
             window: Window::new(weak.clone()),
             renderer: SoftwareRenderer::new(),
             shared: Rc::downgrade(shared),
             size: Cell::new(options.size),
             options: RefCell::new(options),
+            lock,
             mapped: RefCell::default(),
             scale: Cell::new(1),
             redraw: Cell::new(false),
@@ -85,7 +104,19 @@ impl LayerWindow {
     }
 
     pub fn owns(&self, surface: &wl_surface::WlSurface) -> bool {
-        self.mapped.borrow().as_ref().is_some_and(|m| m.layer.wl_surface() == surface)
+        self.mapped.borrow().as_ref().is_some_and(|m| m.role.wl_surface() == surface)
+    }
+
+    pub fn locks(&self) -> bool {
+        self.lock.is_some()
+    }
+
+    /// The screen that shows this part of the lock.
+    pub fn lock_output(&self) -> Option<WlOutput> {
+        match &self.mapped.borrow().as_ref()?.role {
+            Role::Lock(_, output) => Some(output.clone()),
+            Role::Layer(_) => None,
+        }
     }
 
     /// Slint reports geometry errors for a disappearing component; there is nobody to tell.
@@ -116,14 +147,19 @@ impl LayerWindow {
             return;
         }
         let state = shared.state.borrow();
-        if state.outputs.outputs().next().is_none() {
-            return;
-        }
+        let Some(output) = state.outputs.outputs().next() else { return };
         let surface = state.compositor.create_surface(&shared.qh);
-        let layer =
-            self.options.borrow().create(&state, &shared.qh, surface, self.requested_size(), None);
+        let role = match &self.lock {
+            Some(lock) => {
+                Role::Lock(lock.create_lock_surface(surface, &output, &shared.qh), output)
+            }
+            None => {
+                let (options, size) = (self.options.borrow(), self.requested_size());
+                Role::Layer(options.create(&state, &shared.qh, surface, size, None))
+            }
+        };
         *self.mapped.borrow_mut() =
-            Some(Mapped { layer, buffers: None, configured: false, waiting_for_frame: false });
+            Some(Mapped { role, buffers: None, configured: false, waiting_for_frame: false });
     }
 
     pub fn closed(&self) {
@@ -133,9 +169,9 @@ impl LayerWindow {
 
     pub fn set_margin(&self, top: i32, right: i32, bottom: i32, left: i32) {
         self.options.borrow_mut().margin = (top, right, bottom, left);
-        if let Some(mapped) = &*self.mapped.borrow() {
-            mapped.layer.set_margin(top, right, bottom, left);
-            mapped.layer.commit();
+        if let Some(Mapped { role: Role::Layer(layer), .. }) = &*self.mapped.borrow() {
+            layer.set_margin(top, right, bottom, left);
+            layer.commit();
         }
     }
 
@@ -159,7 +195,7 @@ impl LayerWindow {
     pub fn set_scale(&self, scale: i32) {
         if self.scale.replace(scale) != scale {
             if let Some(mapped) = &*self.mapped.borrow() {
-                mapped.layer.wl_surface().set_buffer_scale(scale);
+                mapped.role.wl_surface().set_buffer_scale(scale);
             }
             let (w, h) = self.size.get();
             self.configure(w, h);
@@ -213,7 +249,7 @@ impl LayerWindow {
         assert!(prefix.is_empty(), "shm buffers are page aligned");
         let region = self.renderer.render(pixels, size.width as usize);
 
-        let surface = mapped.layer.wl_surface();
+        let surface = mapped.role.wl_surface();
         let mut damaged = false;
         for (origin, extent) in region.iter() {
             damaged = true;
@@ -224,8 +260,8 @@ impl LayerWindow {
         if damaged && buffer.attach_to(surface).is_ok() {
             buffers.frames += 1;
             surface.frame(&shared.qh, FrameCallbackData(surface.clone()));
+            surface.commit();
             mapped.waiting_for_frame = true;
-            mapped.layer.commit();
         }
         true
     }
@@ -277,11 +313,11 @@ impl WindowAdapter for LayerWindow {
         let preferred = properties.layout_constraints().preferred;
         let size = (preferred.width.ceil().max(1.) as u32, preferred.height.ceil().max(1.) as u32);
         if self.preferred.replace(size) != size
-            && let Some(mapped) = &*self.mapped.borrow()
+            && let Some(Mapped { role: Role::Layer(layer), .. }) = &*self.mapped.borrow()
         {
             let (w, h) = self.requested_size();
-            mapped.layer.set_size(w, h);
-            mapped.layer.commit();
+            layer.set_size(w, h);
+            layer.commit();
         }
     }
 }

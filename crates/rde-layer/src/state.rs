@@ -1,6 +1,7 @@
 //! Wayland protocol state. Handlers only record events; `lib.rs` delivers them
 //! once no borrow is held, so Slint callbacks may freely open or close surfaces.
 
+use crate::lock::LockEvent;
 use crate::toplevel::{ManagerTag, ToplevelEntry};
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
@@ -17,6 +18,10 @@ use smithay_client_toolkit::{
         },
         touch::TouchHandler,
     },
+    session_lock::{
+        SessionLock, SessionLockHandler, SessionLockState, SessionLockSurface,
+        SessionLockSurfaceConfigure,
+    },
     shell::{
         WaylandSurface,
         wlr_layer::{LayerShell, LayerShellHandler, LayerSurface, LayerSurfaceConfigure},
@@ -29,6 +34,9 @@ use wayland_client::{
         wl_buffer, wl_keyboard, wl_output, wl_pointer, wl_seat, wl_shm_pool, wl_surface, wl_touch,
     },
 };
+use wayland_protocols::ext::idle_notify::v1::client::{
+    ext_idle_notification_v1::ExtIdleNotificationV1, ext_idle_notifier_v1::ExtIdleNotifierV1,
+};
 use wayland_protocols::wp::{
     single_pixel_buffer::v1::client::wp_single_pixel_buffer_manager_v1::WpSinglePixelBufferManagerV1,
     viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter},
@@ -38,6 +46,9 @@ use wayland_protocols_misc::zwp_virtual_keyboard_v1::client::{
     zwp_virtual_keyboard_v1::ZwpVirtualKeyboardV1,
 };
 use wayland_protocols_wlr::foreign_toplevel::v1::client::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManagerV1;
+use wayland_protocols_wlr::output_power_management::v1::client::{
+    zwlr_output_power_manager_v1::ZwlrOutputPowerManagerV1, zwlr_output_power_v1::ZwlrOutputPowerV1,
+};
 
 pub(crate) enum Event {
     Configure(wl_surface::WlSurface, u32, u32),
@@ -50,6 +61,8 @@ pub(crate) enum Event {
     Key { sym: Keysym, utf8: Option<String>, pressed: bool },
     Toplevels,
     Outputs,
+    Lock(LockEvent),
+    Idle(bool),
 }
 
 pub(crate) enum TouchEvent {
@@ -66,9 +79,13 @@ pub(crate) struct State {
     pub compositor: CompositorState,
     pub shm: Shm,
     pub layer_shell: LayerShell,
+    pub locks: SessionLockState,
     pub viewporter: Option<WpViewporter>,
     pub virtual_keyboards: Option<ZwpVirtualKeyboardManagerV1>,
     pub single_pixel: Option<WpSinglePixelBufferManagerV1>,
+    pub idle_notifier: Option<ExtIdleNotifierV1>,
+    pub idle: Option<ExtIdleNotificationV1>,
+    pub power_manager: Option<ZwlrOutputPowerManagerV1>,
     pub toplevel_manager: Option<ZwlrForeignToplevelManagerV1>,
     pub toplevels: Vec<ToplevelEntry>,
     pub next_toplevel: u32,
@@ -152,6 +169,26 @@ impl LayerShellHandler for State {
     ) {
         let (w, h) = configure.new_size;
         self.events.push(Event::Configure(layer.wl_surface().clone(), w, h));
+    }
+}
+
+impl SessionLockHandler for State {
+    fn locked(&mut self, _: &Connection, _: &QueueHandle<Self>, _: SessionLock) {
+        self.events.push(Event::Lock(LockEvent::Locked));
+    }
+    fn finished(&mut self, _: &Connection, _: &QueueHandle<Self>, _: SessionLock) {
+        self.events.push(Event::Lock(LockEvent::Refused));
+    }
+    fn configure(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        surface: SessionLockSurface,
+        configure: SessionLockSurfaceConfigure,
+        _: u32,
+    ) {
+        let (w, h) = configure.new_size;
+        self.events.push(Event::Configure(surface.wl_surface().clone(), w, h));
     }
 }
 
@@ -407,6 +444,9 @@ ignore_events!(
     WpSinglePixelBufferManagerV1,
     ZwpVirtualKeyboardManagerV1,
     ZwpVirtualKeyboardV1,
+    ExtIdleNotifierV1,
+    ZwlrOutputPowerManagerV1,
+    ZwlrOutputPowerV1,
     wl_buffer::WlBuffer,
     wl_shm_pool::WlShmPool
 );

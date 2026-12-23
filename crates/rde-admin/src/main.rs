@@ -130,9 +130,8 @@ fn run(task: Task) -> io::Result<()> {
 }
 
 fn change_system_config(change: impl FnOnce(&mut Config)) -> io::Result<()> {
-    let mut config = Config::load_from(Path::new(Config::SYSTEM));
-    change(&mut config);
-    config.save_to(Path::new(Config::SYSTEM))
+    let file = Path::new(Config::SYSTEM);
+    Config::update_file(file, file, change).map(drop)
 }
 
 fn main() -> ExitCode {

@@ -1,4 +1,4 @@
-//! Six small programs in one file, because each would carry the same few megabytes of
+//! Seven small programs in one file, because each would carry the same few megabytes of
 //! toolkit. The name it is started with decides which one runs.
 
 mod calculator;
@@ -7,6 +7,7 @@ mod chooser;
 mod common;
 mod editor;
 mod keyboard;
+mod screenshot;
 mod software;
 mod sum;
 mod viewer;
@@ -19,11 +20,12 @@ slint::include_modules!();
 
 type Run = fn(Vec<OsString>) -> Result<(), Box<dyn Error>>;
 
-const PROGRAMS: [(&str, Run); 6] = [
+const PROGRAMS: [(&str, Run); 7] = [
     ("rde-calculator", calculator::run),
     ("rde-characters", characters::run),
     ("rde-editor", editor::run),
     ("rde-keyboard", keyboard::run),
+    ("rde-screenshot", screenshot::run),
     ("rde-software", software::run),
     ("rde-viewer", viewer::run),
 ];

@@ -22,3 +22,6 @@ linux-firmware-libertas linux-firmware-mediatek linux-firmware-other
 linux-firmware-r128 linux-firmware-radeon linux-firmware-rtl_nic
 linux-firmware-rtlwifi linux-firmware-rtw88 linux-firmware-tigon
 linux-firmware-3com linux-firmware-matrox
+
+# 32-bit PCs (RDE_ARCH=x86). Everything above exists for them, too. Even older Wi-Fi:
+# zd1211-firmware

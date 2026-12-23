@@ -127,7 +127,7 @@ msgstr "Los caracteres que use aparecerán aquí"
 msgid "A click types the character, a right click copies it"
 msgstr "Un clic escribe el carácter, un clic derecho lo copia"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "Guardar como"
 
@@ -163,7 +163,7 @@ msgstr "Cancelar"
 msgid "Replace"
 msgstr "Reemplazar"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "Guardar"
 
@@ -211,7 +211,7 @@ msgstr "Rehacer"
 msgid "Cut"
 msgstr "Cortar"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "Copiar"
 
@@ -291,9 +291,79 @@ msgstr "«{}» tiene cambios sin guardar."
 msgid "Do not save"
 msgstr "No guardar"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "Teclado en pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "Toda la pantalla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "La ventana en uso"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "Un área"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "Esperar antes"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "No esperar"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} segundo"
+msgstr[1] "{n} segundos"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "Mostrar el puntero del ratón"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "No se pudo tomar la imagen"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "Capturar"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "Nueva imagen"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "Recortar un área"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "No conservarla"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "Guardada en {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "Copiada"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "No se guardó: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "Dibuje un recuadro alrededor del área"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -847,11 +917,11 @@ msgstr "Iniciar sesión"
 msgid "User name"
 msgstr "Nombre de usuario"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "Contraseña"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "No es correcto. Inténtelo de nuevo."
 
@@ -863,7 +933,7 @@ msgstr "No se ha podido iniciar la sesión."
 msgid "Someone else"
 msgstr "Otra persona"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "Espere…"
 
@@ -871,7 +941,7 @@ msgstr "Espere…"
 msgid "Language"
 msgstr "Idioma"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "Distribución del teclado"
 
@@ -879,7 +949,7 @@ msgstr "Distribución del teclado"
 msgid "Session"
 msgstr "Sesión"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "Suspender"
 
@@ -890,6 +960,22 @@ msgstr "Reiniciar"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "Apagar"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "Desbloquear"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "No se puede comprobar la contraseña."
+
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "La batería está casi vacía"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "Queda un {} %. Guarde su trabajo o conecte el ordenador a la corriente."
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
@@ -918,6 +1004,10 @@ msgstr "Sistema"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "Ajustes"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "Bloquear la pantalla"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1458,6 +1548,32 @@ msgstr "Batería"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "Cargando"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "Cuando nadie usa el ordenador"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "Apagar la pantalla después de"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "Nunca"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuto"
+msgstr[1] "{n} minutos"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "Pedir la contraseña"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "Después de la suspensión y de que la pantalla estuviera apagada"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

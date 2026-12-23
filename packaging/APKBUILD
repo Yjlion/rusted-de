@@ -1,17 +1,21 @@
 # Maintainer: Yjlion <32956705+Yjlion@users.noreply.github.com>
 # Built by packaging/build, which makes the source archive and sets pkgrel.
 pkgname=rusted-de
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=0
 pkgdesc="Lightweight desktop environment for old computers"
 url="https://yjlion.github.io/rusted-de/"
 arch="x86_64"
+# Prepared: 32-bit PCs; never built: Raspberry Pi 3 to 5 and Zero 2, Raspberry Pi 2,
+# Raspberry Pi 1 and Zero. See "Other computers" in docs/src/building.md.
+#arch="x86_64 x86 aarch64 armv7 armhf"
 license="GPL-3.0-only"
 depends="
 	rde-apps=$pkgver-r$pkgrel
 	rde-artwork=$pkgver-r$pkgrel
 	rde-files=$pkgver-r$pkgrel
 	rde-greeter=$pkgver-r$pkgrel
+	rde-lock=$pkgver-r$pkgrel
 	rde-panel=$pkgver-r$pkgrel
 	rde-plymouth=$pkgver-r$pkgrel
 	rde-polkit-agent=$pkgver-r$pkgrel
@@ -25,6 +29,7 @@ makedepends="
 	fontconfig-dev
 	freetype-dev
 	libxkbcommon-dev
+	linux-pam-dev
 	wayland-dev
 	"
 subpackages="
@@ -32,6 +37,7 @@ subpackages="
 	rde-artwork:_artwork:noarch
 	rde-files:_files
 	rde-greeter:_greeter
+	rde-lock:_lock
 	rde-panel:_panel
 	rde-plymouth:_plymouth:noarch
 	rde-polkit-agent:_agent
@@ -118,6 +124,13 @@ _greeter() {
 	_program rde-greeter
 }
 
+_lock() {
+	pkgdesc="Rusted DE: locks the screen"
+	depends="linux-pam"
+	_program rde-lock
+	install -Dm644 -t "$subpkgdir"/etc/pam.d "$builddir"/data/pam/rde-lock
+}
+
 _panel() {
 	pkgdesc="Rusted DE: panel, menu and notifications"
 	depends="wlr-randr wireplumber"
@@ -153,11 +166,11 @@ _terminal() {
 }
 
 _apps() {
-	pkgdesc="Rusted DE: calculator, text editor, image viewer, characters and on-screen keyboard"
-	depends="wl-clipboard xkeyboard-config"
+	pkgdesc="Rusted DE: calculator, text editor, image viewer, screenshots, characters and on-screen keyboard"
+	depends="grim wl-clipboard xkeyboard-config"
 	_program rde-apps
 	# One program with several names.
-	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-viewer; do
+	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-screenshot rde-viewer; do
 		ln -s rde-apps "$subpkgdir"/usr/bin/$name
 		_entry $name
 	done

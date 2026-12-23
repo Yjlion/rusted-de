@@ -93,7 +93,7 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
     @test("every program opens")
     def _():
         vm.check("export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0")
-        for name in ["calculator", "editor", "viewer", "characters", "keyboard", "software"]:
+        for name in ["calculator", "editor", "viewer", "characters", "keyboard", "screenshot", "software"]:
             vm.check(f"(rde-{name} >/tmp/{name}.log 2>&1 &)")
             time.sleep(4 if name == "software" else 2.5)
             vm.picture(pictures / f"rde-{name}.png")
@@ -162,13 +162,20 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         assert code == 126, (code, said)
         dialog(False)
 
-    @test("polkit: system settings")
+    @test("polkit: system settings, and the panel follows the time zone")
     def _():
+        def hour():
+            width, _, data = vm.pixels()
+            return [data[3 * (y * width + 976):3 * (y * width + 993)] for y in range(742, 763)]
+        before = hour()
         in_window("pkexec /usr/libexec/rde-admin timezone Asia/Tokyo")
         dialog()
         vm.type("live\n")
         assert result()[0] == 0, result()
         assert vm.check("date +%Z") == "JST"
+        time.sleep(62 - int(vm.check("date +%S")))
+        vm.picture(pictures / "tokyo.png")
+        assert hour() != before
 
     def allowed(command, password="live"):
         in_window(command)
@@ -248,6 +255,105 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         assert result()[0] == 0, result()
         time.sleep(1)
         vm.picture(pictures / "notification.png")
+
+    def new_picture(keys):
+        """Takes and saves one; returns its size."""
+        vm.check("rm -f ~/Pictures/Screenshot*")
+        vm.key(keys)
+        vm.wait_for("pgrep -x rde-screenshot", 10)
+        time.sleep(2.5)
+        if keys == "shift-print":
+            vm.picture(pictures / "area.png")
+            vm.drag((100, 120), (300, 270))
+            time.sleep(1)
+        vm.key("ctrl-s")
+        vm.wait_for("ls ~/Pictures/Screenshot*.png", 10)
+        vm.picture(pictures / f"{keys}.png")
+        header = vm.check("od -An -tu1 -j16 -N8 ~/Pictures/Screenshot*.png").split()
+        return tuple(int.from_bytes(map(int, part)) for part in (header[:4], header[4:]))
+
+    @test("pictures of the screen")
+    def _():
+        assert new_picture("print") == vm.size
+        vm.key("ctrl-c")
+        time.sleep(2)
+        assert "image/png" in vm.check("wl-paste --list-types")
+        vm.key("esc")
+        vm.wait_for("! pgrep -x rde-screenshot", 5)
+        width, height = new_picture("shift-print")
+        assert abs(width - 200) < 3 and abs(height - 150) < 3, (width, height)
+        vm.key("esc")
+        vm.wait_for("! pgrep -x rde-screenshot", 5)
+        # The keyboard of QEMU is one of those whose Alt+Print the kernel keeps.
+        size = new_picture("super-print")
+        assert size[0] < vm.size[0] and size[1] < vm.size[1], size
+        vm.key("esc")
+        vm.wait_for("! pgrep -x rde-screenshot", 5)
+
+    def locked():
+        """Only the plain background where the panel and the wallpaper would be."""
+        return near(vm.pixel(0.01, 0.5), BACKGROUND) and near(vm.pixel(0.99, 0.05), BACKGROUND)
+
+    def unlock():
+        vm.type("live\n")
+        vm.wait_for("! pgrep -x rde-lock", 10)
+        time.sleep(1)
+        assert not locked()
+
+    window = "'self/exe --window'"
+
+    @test("the lock keeps everybody out")
+    def _():
+        assert not locked()
+        vm.key("super-l")
+        vm.wait_for(f"pgrep -f {window}", 10)
+        time.sleep(2)
+        vm.picture(pictures / "lock.png")
+        assert locked()
+        before = vm.check("pgrep -x rde-terminal | wc -l")
+        vm.key("super-enter")
+        vm.key("ctrl-a")
+        vm.type("wrong\n")
+        time.sleep(5)
+        vm.picture(pictures / "lock-wrong.png")
+        assert locked() and vm.check("pgrep -x rde-terminal | wc -l") == before
+        # The compositor hides everything until there is a new window.
+        vm.check(f"pkill -9 -f {window}")
+        assert not near(vm.pixel(0.5, 0.97), (0x1c, 0x1d, 0x1f))
+        vm.wait_for(f"pgrep -f {window}", 10)
+        time.sleep(2)
+        assert locked()
+        unlock()
+
+    @test("locked before the computer sleeps")
+    def _():
+        vm.check("ls /sys/power/state && grep -q mem /sys/power/state")
+        vm.type("loginctl suspend\n")
+        end = time.time() + 30
+        while vm.command("query-status")["status"] != "suspended":
+            assert time.time() < end, "does not sleep"
+            time.sleep(0.5)
+        time.sleep(3)
+        vm.command("system_wakeup")
+        time.sleep(4)
+        vm.picture(pictures / "awake.png")
+        assert locked()
+        vm.check(f"pgrep -f {window}")
+        unlock()
+
+    @test("the screen switches off, and asks for the password")
+    def _():
+        screen = "cat /sys/class/drm/card*-*/dpms"
+        assert "On" in vm.check(screen)
+        vm.check("printf '[power]\\nscreen_off = 1\\n' >~/.config/rusted-de/config.toml")
+        vm.wait_for(f"! {screen} | grep -q On", 90)
+        vm.move(200, 200)
+        vm.wait_for(f"{screen} | grep -q On", 5)
+        time.sleep(1)
+        assert locked()
+        unlock()
+        vm.check("echo >~/.config/rusted-de/config.toml")
+        time.sleep(3)
 
     print(vm.check("free -m; echo; uname -r; df -h / | tail -1"))
     print(vm.check("for p in $(pgrep -u live); do echo $(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup) "

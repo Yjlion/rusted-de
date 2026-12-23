@@ -1,0 +1,61 @@
+// What the login screen and the locker have in common, so that they look the same.
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Label } from "widgets.slint";
+
+// Time and date above the card.
+export component LoginClock inherits VerticalLayout {
+    in property <string> time;
+    in property <string> date;
+    vertical-stretch: 0;
+    Text { text: root.time; color: #ffffff; font-size: Theme.font-size * 4; font-weight: 300; horizontal-alignment: center; }
+    Text { text: root.date; color: #ffffffc0; font-size: Theme.font-size * 1.1; horizontal-alignment: center; }
+    Rectangle { height: Theme.font-size * 2; }
+}
+
+// The box in the middle.
+export component LoginCard inherits HorizontalLayout {
+    in property <length> available;
+    vertical-stretch: 0;
+    alignment: center;
+    Rectangle {
+        width: min(root.available - 20px, Theme.font-size * 24);
+        background: Theme.background;
+        border-radius: Theme.radius * 1.6;
+        VerticalLayout {
+            padding: Theme.font-size * 1.4;
+            spacing: Theme.font-size * 0.7;
+            @children
+        }
+    }
+}
+
+// Somebody who can log in.
+export component LoginPerson inherits Rectangle {
+    in property <string> name;
+    in property <bool> chosen;
+    in property <bool> hover;
+    height: Theme.control * 1.2;
+    border-radius: Theme.radius;
+    background: chosen ? Theme.accent : hover ? Theme.hover : transparent;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout { layout-order: Theme.rtl ? 2 : 1; alignment: center; Icon { icon: Icons.user; ink: root.chosen ? Theme.on-accent : Theme.text; } }
+        Label { layout-order: Theme.rtl ? 1 : 2; horizontal-stretch: 1; text: root.name; color: root.chosen ? Theme.on-accent : Theme.text; }
+    }
+    @children
+}
+
+// Along the lower edge.
+export component LoginBar inherits Rectangle {
+    vertical-stretch: 0;
+    height: Theme.control + 16px;
+    background: #00000030;
+    HorizontalLayout {
+        padding: 8px;
+        spacing: 8px;
+        @children
+    }
+}

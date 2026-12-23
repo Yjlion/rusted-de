@@ -10,7 +10,8 @@ set -eu
 ulimit -n 4096
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=/tmp/build
-repo=$root/out/repo
+arch=$(apk --print-arch)
+repo=$root/out/repo/$arch
 key=$work/key/throwaway.rsa
 [ ! -e $work ] || { echo "$work exists; is another build running?" >&2; exit 1; }
 mkdir -p "$work/key" "$work/trusted" "$work/pkg/rusted-de"
@@ -37,9 +38,9 @@ cd "$work/pkg/rusted-de"
 abuild -d checksum
 abuild -d >&2
 
-mkdir -p "$repo/x86_64"
+mkdir -p "$repo"
 # Only packages of this build belong into the repository.
-rm -f "$repo"/x86_64/*.apk "$repo"/x86_64/APKINDEX.tar.gz "$repo"/*.rsa.pub
-cp "$work"/repo/*/x86_64/* "$repo/x86_64/"
+rm -f "$repo"/*.apk "$repo"/APKINDEX.tar.gz "$repo"/*.rsa.pub
+cp "$work"/repo/*/"$arch"/* "$repo/"
 cp "$key.pub" "$repo/"
-ls -l "$repo/x86_64"
+ls -l "$repo"

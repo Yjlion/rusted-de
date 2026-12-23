@@ -17,7 +17,7 @@ from pathlib import Path
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 key = Path(sys.argv[1]).resolve()
-repo = Path(__file__).resolve().parent.parent / "out/repo/x86_64"
+repos = sorted(Path(__file__).resolve().parent.parent.glob("out/repo/*/"))
 
 
 def first_member(data):
@@ -48,34 +48,40 @@ def signature(data):
     return gzip.compress(archive, mtime=0)
 
 
-sizes = {}
-packages = sorted(repo.glob("*.apk"))
-if not packages:
-    sys.exit("no packages; run: tools/dev packaging/build")
-for package in packages:
-    data = without_signature(package.read_bytes())
-    data = signature(first_member(data)[0]) + data
-    package.write_bytes(data)
-    sizes[package.name] = len(data)
+def sign(repo):
+    """All packages of one architecture."""
+    sizes = {}
+    packages = sorted(repo.glob("*.apk"))
+    for package in packages:
+        data = without_signature(package.read_bytes())
+        data = signature(first_member(data)[0]) + data
+        package.write_bytes(data)
+        sizes[package.name] = len(data)
 
-# The index holds the size of every package.
-index = repo / "APKINDEX.tar.gz"
-changed = io.BytesIO()
-with tarfile.open(fileobj=io.BytesIO(without_signature(index.read_bytes()))) as old, \
-        tarfile.open(fileobj=changed, mode="w", format=tarfile.USTAR_FORMAT) as new:
-    for entry in old:
-        content = old.extractfile(entry).read()
-        if entry.name == "APKINDEX":
-            blocks = []
-            for block in content.decode().strip().split("\n\n"):
-                fields = dict(line.split(":", 1) for line in block.split("\n"))
-                size = sizes.pop(f"{fields['P']}-{fields['V']}.apk")
-                blocks.append("\n".join(f"S:{size}" if line.startswith("S:") else line
-                                        for line in block.split("\n")))
-            content = ("\n\n".join(blocks) + "\n\n").encode()
-            entry.size = len(content)
-        new.addfile(entry, io.BytesIO(content))
-assert not sizes, f"not in the index: {sizes}"
-data = gzip.compress(changed.getvalue(), mtime=0)
-index.write_bytes(signature(data) + data)
-print(f"signed {len(packages)} packages with {key.name}")
+    # The index holds the size of every package.
+    index = repo / "APKINDEX.tar.gz"
+    changed = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(without_signature(index.read_bytes()))) as old, \
+            tarfile.open(fileobj=changed, mode="w", format=tarfile.USTAR_FORMAT) as new:
+        for entry in old:
+            content = old.extractfile(entry).read()
+            if entry.name == "APKINDEX":
+                blocks = []
+                for block in content.decode().strip().split("\n\n"):
+                    fields = dict(line.split(":", 1) for line in block.split("\n"))
+                    size = sizes.pop(f"{fields['P']}-{fields['V']}.apk")
+                    blocks.append("\n".join(f"S:{size}" if line.startswith("S:") else line
+                                            for line in block.split("\n")))
+                content = ("\n\n".join(blocks) + "\n\n").encode()
+                entry.size = len(content)
+            new.addfile(entry, io.BytesIO(content))
+    assert not sizes, f"not in the index: {sizes}"
+    data = gzip.compress(changed.getvalue(), mtime=0)
+    index.write_bytes(signature(data) + data)
+    print(f"signed {len(packages)} packages for {repo.name} with {key.name}")
+
+
+if not repos:
+    sys.exit("no packages; run: tools/dev packaging/build")
+for repo in repos:
+    sign(repo)

@@ -28,6 +28,10 @@ cp "$rootfs/usr/share/rusted-de/greetd.toml" "$rootfs/etc/greetd/config.toml"
 printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n' \
 	>>"$rootfs/etc/greetd/config.toml"
 
+# Nobody who tries this system knows a password, so the screen does not ask for it.
+mkdir -p "$rootfs/etc/rusted-de"
+printf '[power]\nlock = false\n' >"$rootfs/etc/rusted-de/config.toml"
+
 # iwd gives Wi-Fi its addresses, dhcpcd everything else.
 mkdir -p "$rootfs/etc/iwd"
 printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n' \

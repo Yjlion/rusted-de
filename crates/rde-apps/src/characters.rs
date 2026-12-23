@@ -8,9 +8,7 @@ use slint::{ComponentHandle, Timer};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::ffi::OsString;
-use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -154,7 +152,7 @@ pub fn run(_: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     window.on_copied(|text| {
         with(|app| {
             app.remember(&text);
-            if let Err(error) = copy(&text) {
+            if let Err(error) = common::copy(None, text.as_bytes()) {
                 log!("cannot copy: {error}");
             }
         });
@@ -170,15 +168,6 @@ pub fn run(_: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     Timer::single_shot(Duration::from_millis(30), || with(App::show_group));
     slint::run_event_loop_until_quit()?;
     Ok(())
-}
-
-/// `wl-copy` stays behind to answer programs that paste; we do not have to.
-fn copy(text: &str) -> std::io::Result<()> {
-    let mut child = Command::new("wl-copy").stdin(Stdio::piped()).spawn()?;
-    if let Some(mut stdin) = child.stdin.take() {
-        stdin.write_all(text.as_bytes())?;
-    }
-    child.wait().map(drop)
 }
 
 impl App {

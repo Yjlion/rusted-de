@@ -127,7 +127,7 @@ msgstr "התווים שבשימוש יופיעו כאן"
 msgid "A click types the character, a right click copies it"
 msgstr "לחיצה מקלידה את התו, לחיצה ימנית מעתיקה אותו"
 
-#: crates/rde-apps/ui/chooser.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save as"
 msgstr "שמירה בשם"
 
@@ -163,7 +163,7 @@ msgstr "ביטול"
 msgid "Replace"
 msgstr "החלפה"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
 msgid "Save"
 msgstr "שמירה"
 
@@ -211,7 +211,7 @@ msgstr "ביצוע חוזר"
 msgid "Cut"
 msgstr "גזירה"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "העתקה"
 
@@ -291,9 +291,79 @@ msgstr "יש ב“{}” שינויים שלא נשמרו."
 msgid "Do not save"
 msgstr "לא לשמור"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "מקלדת על המסך"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Screenshot"
+msgstr "צילום מסך"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The whole screen"
+msgstr "כל המסך"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The window in use"
+msgstr "החלון שבשימוש"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "An area"
+msgstr "אזור"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Wait before"
+msgstr "המתנה לפני"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not wait"
+msgstr "בלי המתנה"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "שנייה {n}"
+msgstr[1] "{n} שניות"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Show the mouse pointer"
+msgstr "הצגת סמן העכבר"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "The picture could not be taken"
+msgstr "לא ניתן היה לצלם את התמונה"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Take the picture"
+msgstr "צילום"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "New picture"
+msgstr "תמונה חדשה"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Cut out an area"
+msgstr "חיתוך אזור"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Do not keep it"
+msgstr "לא לשמור"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Saved in {}"
+msgstr "נשמר ב־{}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Copied"
+msgstr "הועתק"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Not saved: {}"
+msgstr "לא נשמר: {}"
+
+#: crates/rde-apps/ui/screenshot.slint
+msgid "Draw a box around the area"
+msgstr "יש לצייר מסגרת סביב האזור"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -847,11 +917,11 @@ msgstr "כניסה"
 msgid "User name"
 msgstr "שם משתמש"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "סיסמה"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "זה לא נכון. נא לנסות שוב."
 
@@ -863,7 +933,7 @@ msgstr "הכניסה לא הצליחה."
 msgid "Someone else"
 msgstr "מישהו אחר"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "נא להמתין…"
 
@@ -871,7 +941,7 @@ msgstr "נא להמתין…"
 msgid "Language"
 msgstr "שפה"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "פריסת מקלדת"
 
@@ -879,7 +949,7 @@ msgstr "פריסת מקלדת"
 msgid "Session"
 msgstr "הפעלה"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "שינה"
 
@@ -890,6 +960,22 @@ msgstr "הפעלה מחדש"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "כיבוי"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "ביטול הנעילה"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "לא ניתן לבדוק את הסיסמה."
+
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "הסוללה כמעט ריקה"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "נותרו {}%. יש לשמור את העבודה או לחבר את המחשב לחשמל."
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
@@ -918,6 +1004,10 @@ msgstr "מערכת"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "הגדרות"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "נעילת המסך"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1458,6 +1548,32 @@ msgstr "סוללה"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "בטעינה"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "כשאיש אינו משתמש במחשב"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "כיבוי המסך לאחר"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "אף פעם"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "דקה אחת"
+msgstr[1] "{n} דקות"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "לבקש סיסמה"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "לאחר שינה ולאחר שהמסך היה כבוי"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

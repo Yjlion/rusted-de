@@ -389,6 +389,9 @@ impl App {
         model.set_tap(input.tap_to_click);
         model.set_left_handed(input.left_handed);
         model.set_gpu(config.display.gpu);
+        model.set_screen_off(config.power.screen_off as i32);
+        model.set_lock(config.power.lock);
+        model.set_can_lock(desktop::in_path("rde-lock"));
     }
 
     /// From the pages to the configuration.
@@ -420,6 +423,8 @@ impl App {
             input.tap_to_click = model.get_tap();
             input.left_handed = model.get_left_handed();
             config.display.gpu = model.get_gpu();
+            config.power.screen_off = model.get_screen_off().max(0) as u32;
+            config.power.lock = model.get_lock();
         });
     }
 

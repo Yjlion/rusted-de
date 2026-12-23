@@ -1,0 +1,204 @@
+import { Theme, Icons, Icon, Label, Button, Dropdown, Switch, MenuRow } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog } from "chooser.slint";
+
+export enum ShotPage { start, preview, select }
+export enum ShotNote { none, saved, copied, not-taken, not-saved }
+
+export component ScreenshotWindow inherits Window {
+    in-out property <ShotPage> page: ShotPage.start;
+    in property <ShotNote> note;
+    // Folder or reason that belongs to the note.
+    in property <string> detail;
+    in property <image> picture;
+    in property <bool> busy;
+    // 0 is the whole screen, 1 a window, 2 an area.
+    in-out property <int> what;
+    in-out property <int> wait;
+    in-out property <bool> pointer;
+    // Names of the files; the time follows.
+    out property <string> file-name: @tr("Screenshot");
+    callback take(int, int, bool);
+    // In pixels of the picture.
+    callback selected(float, float, float, float);
+    callback cancel-select();
+    callback select-again();
+    callback save();
+    callback save-as();
+    callback copy();
+    callback discard();
+
+    title: @tr("Screenshot");
+    background: root.page == ShotPage.select ? black : Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 640px;
+    preferred-height: 460px;
+    min-width: 300px;
+    min-height: 260px;
+    changed height => { root.make-room(); }
+    init => { root.make-room(); }
+    function make-room() { Chooser.room = clamp(root.height - Theme.font-size * 18, Theme.font-size * 6, Theme.font-size * 20); }
+    function start-over() { root.page = ShotPage.start; }
+    function start-taking() { root.take(root.what, [0, 3, 5, 10][root.wait], root.pointer); }
+    public function focus-keys() { keys.focus(); }
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (Chooser.shown) { return reject; }
+            if (event.text == Key.Escape) {
+                if (root.page == ShotPage.select) { root.cancel-select(); } else { root.discard(); }
+                return accept;
+            }
+            if (root.page == ShotPage.start) {
+                if (event.text == "\n") { root.start-taking(); return accept; }
+                if (event.text == Key.DownArrow && root.what < 2) { root.what += 1; return accept; }
+                if (event.text == Key.UpArrow && root.what > 0) { root.what -= 1; return accept; }
+            }
+            if (root.page == ShotPage.preview && event.modifiers.control) {
+                if (event.text == "s") { root.save(); return accept; }
+                if (event.text == "S") { root.save-as(); return accept; }
+                if (event.text == "c") { root.copy(); return accept; }
+                if (event.text == "n") { root.start-over(); return accept; }
+            }
+            reject
+        }
+
+        if root.page == ShotPage.start: VerticalLayout {
+            x: (root.width - self.width) / 2;
+            y: 0px;
+            width: min(root.width - 24px, Theme.font-size * 26);
+            height: root.height;
+            alignment: center;
+            spacing: 10px;
+            for choice[i] in [
+                { icon: Icons.display, text: @tr("The whole screen") },
+                { icon: Icons.program, text: @tr("The window in use") },
+                { icon: Icons.fit, text: @tr("An area") },
+            ]: MenuRow {
+                icon: choice.icon;
+                text: choice.text;
+                selected: i == root.what;
+                clicked => { root.what = i; keys.focus(); }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Label { layout-order: Theme.rtl ? 2 : 1; horizontal-stretch: 1; text: @tr("Wait before"); }
+                Dropdown {
+                    layout-order: Theme.rtl ? 1 : 2;
+                    hint: @tr("Wait before");
+                    options: [@tr("Do not wait"), @tr("{n} second" | "{n} seconds" % 3), @tr("{n} second" | "{n} seconds" % 5), @tr("{n} second" | "{n} seconds" % 10)];
+                    index <=> root.wait;
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Label { layout-order: Theme.rtl ? 2 : 1; horizontal-stretch: 1; text: @tr("Show the mouse pointer"); }
+                VerticalLayout { layout-order: Theme.rtl ? 1 : 2; alignment: center; Switch { hint: @tr("Show the mouse pointer"); checked <=> root.pointer; } }
+            }
+            if root.note == ShotNote.not-taken: Label { color: Theme.danger; horizontal-alignment: center; text: @tr("The picture could not be taken"); }
+            HorizontalLayout {
+                alignment: center;
+                Button { primary: true; icon: Icons.camera; text: @tr("Take the picture"); clicked => { root.start-taking(); } }
+            }
+        }
+
+        if root.page == ShotPage.preview: VerticalLayout {
+            view := Rectangle {
+                vertical-stretch: 1;
+                background: Theme.surface;
+                property <float> scale: min(1, min((self.width - 16px) / 1px / max(1, root.picture.width), (self.height - 16px) / 1px / max(1, root.picture.height)));
+                Image {
+                    source: root.picture;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: root.picture.width * view.scale * 1px;
+                    height: root.picture.height * view.scale * 1px;
+                    image-rendering: smooth;
+                    accessible-role: image;
+                    accessible-label: @tr("Screenshot");
+                }
+            }
+            HorizontalLayout {
+                padding: 6px;
+                spacing: 4px;
+                Button { layout-order: Theme.rtl ? 7 : 1; flat: true; icon: Icons.camera; hint: @tr("New picture"); clicked => { root.start-over(); } }
+                Button { layout-order: Theme.rtl ? 6 : 2; flat: true; icon: Icons.crop; hint: @tr("Cut out an area"); clicked => { root.select-again(); } }
+                Button { layout-order: Theme.rtl ? 5 : 3; flat: true; icon: Icons.trash; hint: @tr("Do not keep it"); clicked => { root.discard(); } }
+                Label {
+                    layout-order: 4;
+                    horizontal-stretch: 1;
+                    min-width: 0;
+                    color: root.note == ShotNote.not-saved ? Theme.danger : Theme.dim;
+                    text: root.note == ShotNote.saved ? @tr("Saved in {}", root.detail)
+                        : root.note == ShotNote.copied ? @tr("Copied")
+                        : root.note == ShotNote.not-saved ? @tr("Not saved: {}", root.detail)
+                        : root.picture.width + " × " + root.picture.height;
+                }
+                Button { layout-order: Theme.rtl ? 3 : 5; text: @tr("Copy"); enabled: !root.busy; clicked => { root.copy(); } }
+                Button { layout-order: Theme.rtl ? 2 : 6; text: @tr("Save as"); enabled: !root.busy; clicked => { root.save-as(); } }
+                Button { layout-order: Theme.rtl ? 1 : 7; primary: true; text: @tr("Save"); enabled: !root.busy; clicked => { root.save(); } }
+            }
+        }
+
+        if root.page == ShotPage.select: area := Rectangle {
+            property <float> scale: min(1, min(self.width / 1px / max(1, root.picture.width), self.height / 1px / max(1, root.picture.height)));
+            property <length> pic-x: (self.width - root.picture.width * self.scale * 1px) / 2;
+            property <length> pic-y: (self.height - root.picture.height * self.scale * 1px) / 2;
+            property <length> left: min(touch.from-x, touch.to-x);
+            property <length> top: min(touch.from-y, touch.to-y);
+            property <length> wide: abs(touch.to-x - touch.from-x);
+            property <length> high: abs(touch.to-y - touch.from-y);
+            Image {
+                x: area.pic-x;
+                y: area.pic-y;
+                width: root.picture.width * area.scale * 1px;
+                height: root.picture.height * area.scale * 1px;
+                source: root.picture;
+            }
+            // Everything outside is darker.
+            Rectangle { x: 0; y: 0; width: 100%; height: touch.drawing ? area.top : parent.height; background: #00000060; }
+            if touch.drawing: Rectangle { x: 0; y: area.top + area.high; width: 100%; height: parent.height - self.y; background: #00000060; }
+            if touch.drawing: Rectangle { x: 0; y: area.top; width: area.left; height: area.high; background: #00000060; }
+            if touch.drawing: Rectangle { x: area.left + area.wide; y: area.top; width: parent.width - self.x; height: area.high; background: #00000060; }
+            if touch.drawing: Rectangle { x: area.left - 1px; y: area.top - 1px; width: area.wide + 2px; height: area.high + 2px; border-width: 1px; border-color: white; }
+            if !touch.drawing: Rectangle {
+                width: hint.preferred-width + 32px;
+                height: hint.preferred-height + 16px;
+                border-radius: Theme.radius;
+                background: Theme.background;
+                hint := Label { text: @tr("Draw a box around the area"); }
+            }
+            touch := TouchArea {
+                property <length> from-x;
+                property <length> from-y;
+                property <length> to-x;
+                property <length> to-y;
+                property <bool> drawing;
+                mouse-cursor: crosshair;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        self.from-x = self.mouse-x;
+                        self.from-y = self.mouse-y;
+                        self.to-x = self.mouse-x;
+                        self.to-y = self.mouse-y;
+                        self.drawing = true;
+                        keys.focus();
+                    }
+                    if (event.kind == PointerEventKind.up && self.drawing) {
+                        self.drawing = false;
+                        // A click alone selects nothing.
+                        if (area.wide > 4px && area.high > 4px) {
+                            root.selected((area.left - area.pic-x) / 1px / area.scale, (area.top - area.pic-y) / 1px / area.scale, area.wide / 1px / area.scale, area.high / 1px / area.scale);
+                        }
+                    }
+                    if (event.kind == PointerEventKind.cancel) { self.drawing = false; }
+                }
+                moved => {
+                    self.to-x = clamp(self.mouse-x, 0px, self.width);
+                    self.to-y = clamp(self.mouse-y, 0px, self.height);
+                }
+            }
+        }
+        if Chooser.shown: ChooserDialog { }
+    }
+}
