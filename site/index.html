@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rusted DE: a light desktop for old computers</title>
+<meta name="description" content="A small desktop environment for Alpine Linux, written in Rust. Try it from a live CD.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<nav>
+<a href="./"><img src="icon.svg" alt="" style="width:1.8rem;border:0">Rusted DE</a>
+<a href="docs/">Documentation</a>
+<a href="https://github.com/Yjlion/rusted-de">Source code</a>
+</nav>
+<h1>A desktop that leaves old computers room to work</h1>
+<p class="lead">Rusted DE is a small desktop environment for Alpine Linux. Its programs use memory only while they are open, and it needs no graphics card.</p>
+<p class="actions">
+<a class="main" href="https://github.com/Yjlion/rusted-de/releases">Download the live CD</a>
+<a href="docs/install.html">Install on Alpine</a>
+</p>
+<img src="screenshots/desktop.png" width="1024" height="768" alt="The desktop with the file manager and a terminal open, and the panel along the bottom edge">
+</header>
+<main>
+
+<h2>What is in it</h2>
+<dl>
+<dt>Panel</dt><dd>Menu with search, open windows, volume, battery, calendar and notifications</dd>
+<dt>Files</dt><dd>List and picture view, trash, USB sticks, several windows</dd>
+<dt>Terminal</dt><dd>Tabs, true colour, scrollback</dd>
+<dt>Settings</dt><dd>Screen, sound, Wi-Fi, keyboard, language, date, look</dd>
+<dt>Login screen</dt><dd>Choose user, language and keyboard before you type</dd>
+</dl>
+<div class="pictures">
+<figure><img src="screenshots/files.png" width="1024" height="768" loading="lazy" alt="File manager showing folders"><figcaption>Files</figcaption></figure>
+<figure><img src="screenshots/settings.png" width="1024" height="768" loading="lazy" alt="Settings window"><figcaption>Settings, in the light theme</figcaption></figure>
+<figure><img src="screenshots/greeter.png" width="1024" height="768" loading="lazy" alt="Login screen"><figcaption>Login screen</figcaption></figure>
+<figure><img src="screenshots/hebrew.png" width="1024" height="768" loading="lazy" alt="Desktop in Hebrew, laid out from right to left"><figcaption>Hebrew, mirrored from right to left</figcaption></figure>
+</div>
+
+<h2>Languages</h2>
+<p>English, <span lang="de">Deutsch</span>, <span lang="es">español</span>, <span lang="fr">français</span>, <span lang="pt-BR">português do Brasil</span>, <span lang="ru">русский</span>, <span lang="zh-CN">简体中文</span>, <span lang="ja">日本語</span>, <bdi lang="he">עברית</bdi> and <bdi lang="yi">ייִדיש</bdi>. The translations still need a look from native speakers. <a href="docs/translating.html">Help with one</a>.</p>
+
+<h2>Install it on Alpine Linux 3.25</h2>
+<p>For x86_64 computers. Run this as root, then follow <a href="docs/install.html">the instructions</a> to turn the desktop on.</p>
+<pre tabindex="0"><code>wget -P /etc/apk/keys https://yjlion.github.io/rusted-de/keys/rusted-de.rsa.pub
+echo https://yjlion.github.io/rusted-de/alpine/v3.25 &gt;&gt; /etc/apk/repositories
+setup-apkrepos -c
+apk update
+apk add rusted-de</code></pre>
+
+<h2>How far along it is</h2>
+<p>This is an early version. It is tested in virtual machines, not yet on many real computers. If something does not work on yours, <a href="https://github.com/Yjlion/rusted-de/issues">please report it</a>.</p>
+</main>
+<footer>Rusted DE is free software under the GNU GPL, version 3.</footer>
+</body>
+</html>

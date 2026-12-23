@@ -1,0 +1,67 @@
+# Builds and tests the live CD. A tag vX.Y.Z also makes a release of it.
+name: Live CD
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    uses: ./.github/workflows/packages.yml
+  iso:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: out/repo
+      - run: iso/build
+      - name: QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qemu-system-x86 ovmf
+          sudo chmod 666 /dev/kvm
+      - name: Start with BIOS
+        run: iso/test
+      - name: Start with UEFI from a USB stick
+        run: iso/test --uefi --usb
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures
+          path: out/test
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iso
+          path: out/iso
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: iso
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: iso
+          path: iso
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          early=''
+          case $TAG in v0.*) early=--prerelease ;; esac
+          gh release create "$TAG" iso/* --repo "$GITHUB_REPOSITORY" --verify-tag $early \
+            --title "Rusted DE ${TAG#v}" \
+            --notes "Live CD for x86_64. See the [changes](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md) and [how to use it](https://yjlion.github.io/rusted-de/docs/live-cd.html)."

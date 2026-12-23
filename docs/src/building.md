@@ -35,7 +35,8 @@ git commit …                  # packages are built from the last commit
 tools/dev packaging/build
 ```
 
-The signed repository is in `out/repo`. Without `RDE_KEY` a throwaway key signs it.
+The repository is in `out/repo`, signed with a throwaway key. `packaging/sign KEY`
+replaces the signatures with real ones.
 
 ## Live CD
 

@@ -9,6 +9,7 @@ image=rusted-de-dev
 mkdir -p "$root/target/cargo-home"
 # D-Bus needs the user to exist in the container.
 printf 'root:x:0:0::/root:/bin/sh\nmessagebus:x:100:101::/:/sbin/nologin\ndev:x:%s:%s::/tmp:/bin/sh\n' "$(id -u)" "$(id -g)" >"$root/target/passwd"
+# shellcheck disable=SC2086 # several arguments
 exec docker run --rm -i --init --label rusted-de \
 	-u "$(id -u):$(id -g)" \
 	-e HOME=/tmp -e CARGO_HOME=/src/target/cargo-home \

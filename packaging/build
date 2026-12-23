@@ -3,22 +3,19 @@
 # container, as a normal user:
 #   tools/dev packaging/build
 # CARGO_TARGET_DIR is reused if set. RDE_NO_CHECK=1 leaves out the tests.
-# Signs with the key in $RDE_KEY (default: a throwaway key made on the spot).
+# Signs with a throwaway key; packaging/sign puts the real signature on.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=/tmp/build
 repo=$root/out/repo
-key=${RDE_KEY:-}
+key=$work/key/throwaway.rsa
 [ ! -e $work ] || { echo "$work exists; is another build running?" >&2; exit 1; }
 mkdir -p "$work/key" "$work/pkg/rusted-de"
 cd "$root"
 git config --global --add safe.directory "$root"
 
-if [ -z "$key" ]; then
-	key=$work/key/throwaway.rsa
-	openssl genrsa -out "$key" 4096 2>/dev/null
-	openssl rsa -in "$key" -pubout -out "$key.pub" 2>/dev/null
-fi
+openssl genrsa -out "$key" 4096 2>/dev/null
+openssl rsa -in "$key" -pubout -out "$key.pub" 2>/dev/null
 export PACKAGER_PRIVKEY=$key REPODEST=$work/repo SRCDEST=$work/src PACKAGER="Rusted DE"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)

@@ -13,13 +13,16 @@ words() { sed 's/#.*//' "$1" | xargs; }
 
 echo "== packages"
 cp /etc/apk/keys/* /tmp/iso/rootfs/etc/apk/keys/
-cp $src/out/repo/*.pub /tmp/iso/rootfs/etc/apk/keys/
+# The packages may carry the throwaway signature of the build or the real one.
+cp $src/site/keys/rusted-de.rsa.pub $src/out/repo/throwaway.rsa.pub /tmp/iso/rootfs/etc/apk/keys/
 mkdir /tmp/iso/repo
 cp -r $src/out/repo/x86_64 /tmp/iso/repo/
 # shellcheck disable=SC2046
 apk --root /tmp/iso/rootfs --initdb --no-cache --no-progress \
 	-X /tmp/iso/repo -X $mirror/main -X $mirror/community \
 	add $(words $src/iso/packages)
+
+rm /tmp/iso/rootfs/etc/apk/keys/throwaway.rsa.pub
 
 echo "== settings"
 printf '%s\n' $mirror/main $mirror/community https://yjlion.github.io/rusted-de/alpine/v3.25 \

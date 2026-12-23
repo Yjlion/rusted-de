@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Signs the packages in out/repo with the real key:
+
+  packaging/sign KEY
+
+The build signs with a throwaway key. So no build script of a library ever runs where
+the real key is. An .apk is a chain of gzip members: signature, control data, files.
+This replaces the first one, which covers the second, and then the index."""
+import gzip
+import io
+import subprocess
+import sys
+import tarfile
+import zlib
+from pathlib import Path
+
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+key = Path(sys.argv[1]).resolve()
+repo = Path(__file__).resolve().parent.parent / "out/repo/x86_64"
+
+
+def first_member(data):
+    unpacker = zlib.decompressobj(wbits=31)
+    content = unpacker.decompress(data)
+    assert unpacker.eof, "broken gzip data"
+    return data[: len(data) - len(unpacker.unused_data)], unpacker.unused_data, content
+
+
+def without_signature(data):
+    _, rest, content = first_member(data)
+    if not content.startswith(b".SIGN."):
+        return data
+    assert not first_member(rest)[2].startswith(b".SIGN."), "signed twice"
+    return rest
+
+
+def signature(data):
+    signed = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
+                            input=data, stdout=subprocess.PIPE, check=True).stdout
+    entry = tarfile.TarInfo(f".SIGN.RSA256.{key.name}.pub")
+    entry.size = len(signed)
+    # Without the end mark of a tar archive, because the next member continues it.
+    archive = entry.tobuf(tarfile.USTAR_FORMAT) + signed + bytes(-len(signed) % 512)
+    return gzip.compress(archive, mtime=0)
+
+
+sizes = {}
+packages = sorted(repo.glob("*.apk"))
+if not packages:
+    sys.exit("no packages; run: tools/dev packaging/build")
+for package in packages:
+    data = without_signature(package.read_bytes())
+    data = signature(first_member(data)[0]) + data
+    package.write_bytes(data)
+    sizes[package.name] = len(data)
+
+# The index holds the size of every package.
+index = repo / "APKINDEX.tar.gz"
+changed = io.BytesIO()
+with tarfile.open(fileobj=io.BytesIO(without_signature(index.read_bytes()))) as old, \
+        tarfile.open(fileobj=changed, mode="w", format=tarfile.USTAR_FORMAT) as new:
+    for entry in old:
+        content = old.extractfile(entry).read()
+        if entry.name == "APKINDEX":
+            blocks = []
+            for block in content.decode().strip().split("\n\n"):
+                fields = dict(line.split(":", 1) for line in block.split("\n"))
+                size = sizes.pop(f"{fields['P']}-{fields['V']}.apk")
+                blocks.append("\n".join(f"S:{size}" if line.startswith("S:") else line
+                                        for line in block.split("\n")))
+            content = ("\n\n".join(blocks) + "\n\n").encode()
+            entry.size = len(content)
+        new.addfile(entry, io.BytesIO(content))
+assert not sizes, f"not in the index: {sizes}"
+data = gzip.compress(changed.getvalue(), mtime=0)
+index.write_bytes(signature(data) + data)
+print(f"signed {len(packages)} packages with {key.name}")

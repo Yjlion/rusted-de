@@ -3,7 +3,7 @@
 #   tools/dev tools/headless 'my-app & sleep 2; grim out/shot.png'
 # RDE_SIZE=1024x600 sets the output size.
 set -eu
-export XDG_RUNTIME_DIR=/tmp/runtime HOME=${RDE_HOME:-/tmp/home}
+export XDG_RUNTIME_DIR=/tmp/runtime HOME="${RDE_HOME:-/tmp/home}"
 export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 export PATH="/src/target/musl/${RDE_PROFILE:-debug}:$PATH"
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME" out
