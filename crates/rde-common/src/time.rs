@@ -83,10 +83,11 @@ pub fn to_unix(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> Optio
 pub fn follow_zone() {
     use std::os::unix::fs::MetadataExt;
     use std::sync::Mutex;
-    static LAST: Mutex<Option<(u64, i64)>> = Mutex::new(None);
+    // The inner `None` is a system where nobody has chosen a zone yet.
+    static LAST: Mutex<Option<Option<(u64, i64)>>> = Mutex::new(None);
     let now = std::fs::symlink_metadata("/etc/localtime").ok().map(|m| (m.ino(), m.mtime()));
     let mut last = LAST.lock().unwrap();
-    if last.is_some() && *last != now {
+    if last.is_some_and(|last| last != now) {
         // musl reads the zone again when the text of `TZ` changes; both spellings
         // mean the same file.
         let next = match std::env::var("TZ").as_deref() {
@@ -99,7 +100,7 @@ pub fn follow_zone() {
         // this same thread.
         unsafe { std::env::set_var("TZ", next) };
     }
-    *last = now;
+    *last = Some(now);
 }
 
 pub fn days_in_month(year: i32, month: u32) -> u32 {
