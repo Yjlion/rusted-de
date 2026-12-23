@@ -18,7 +18,8 @@ A very lightweight desktop for old computers, running on Alpine Linux.
   Hebrew and Yiddish, the last two laid out from right to left
 - No systemd: OpenRC, elogind, greetd, polkit, PipeWire and the labwc compositor
 
-This is an early version, tested in virtual machines and on few real computers.
+This is an early version. So far it has only been tested in virtual machines, not on real
+old computers. Reports are very welcome.
 
 ## Trying it
 
