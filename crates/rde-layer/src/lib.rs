@@ -109,6 +109,7 @@ impl LayerOptions {
 
 type Tasks = Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
 type ToplevelCallback = Rc<dyn Fn(Vec<Toplevel>)>;
+type OutputCallback = Rc<dyn Fn(Vec<String>)>;
 
 pub(crate) struct Shared {
     queue: RefCell<EventQueue<State>>,
@@ -120,6 +121,7 @@ pub(crate) struct Shared {
     finger: RefCell<Option<Finger>>,
     next_options: RefCell<Option<LayerOptions>>,
     toplevel_callback: RefCell<Option<ToplevelCallback>>,
+    output_callback: RefCell<Option<OutputCallback>>,
     key_focus: RefCell<Weak<LayerWindow>>,
     tasks: Tasks,
     wake: Arc<OwnedFd>,
@@ -178,6 +180,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         finger: RefCell::default(),
         next_options: RefCell::default(),
         toplevel_callback: RefCell::default(),
+        output_callback: RefCell::default(),
         key_focus: RefCell::default(),
         tasks: Tasks::default(),
         wake: Arc::new(eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK)?),
@@ -219,6 +222,18 @@ pub fn on_toplevels(callback: impl Fn(Vec<Toplevel>) + 'static) {
     let shared = shared();
     *shared.toplevel_callback.borrow_mut() = Some(Rc::new(callback));
     shared.state.borrow_mut().events.push(Event::Toplevels);
+}
+
+/// Names of the screens that are on, such as `VGA-1`.
+pub fn outputs() -> Vec<String> {
+    let shared = shared();
+    let state = shared.state.borrow();
+    state.outputs.outputs().filter_map(|o| state.outputs.info(&o)?.name).collect()
+}
+
+/// Calls back with these names whenever a screen comes or goes.
+pub fn on_outputs(callback: impl Fn(Vec<String>) + 'static) {
+    *shared().output_callback.borrow_mut() = Some(Rc::new(callback));
 }
 
 pub fn toplevel_action(id: u32, action: ToplevelAction) {
@@ -449,6 +464,10 @@ impl Shared {
             Event::Outputs => {
                 self.live_windows().iter().for_each(|w| w.map());
                 self.live_backgrounds().iter().for_each(|b| b.cover(self));
+                let callback = self.output_callback.borrow().clone();
+                if let Some(callback) = callback {
+                    callback(outputs());
+                }
             }
             Event::Scale(surface, scale) => {
                 if let Some(window) = self.window_of(&surface) {

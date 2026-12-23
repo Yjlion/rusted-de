@@ -45,6 +45,8 @@ struct Panel {
     popup: RefCell<Option<Popup>>,
     favorites: RefCell<Vec<App>>,
     windows: RefCell<Vec<Toplevel>>,
+    /// Names of the screens that are on.
+    outputs: RefCell<Vec<String>>,
     task_icons: RefCell<TaskIcons>,
     /// Index into the configured keyboard layouts.
     layout: Cell<usize>,
@@ -93,6 +95,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         popup: RefCell::default(),
         favorites: RefCell::default(),
         windows: RefCell::default(),
+        outputs: RefCell::default(),
         task_icons: RefCell::default(),
         layout: Cell::new(0),
         bus,
@@ -116,13 +119,16 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     }
     // Ticking looks at the time zone again.
     config::watch("/etc".into(), "localtime", || on_ui_thread(|panel| panel.tick()));
-    for output in &panel.config.borrow().display.outputs {
-        let command: Vec<&str> =
-            std::iter::once("wlr-randr").chain(output.split_whitespace()).collect();
-        if let Err(error) = desktop::spawn(&command) {
-            log!("wlr-randr: {error}");
+    panel.config.borrow().display.outputs.iter().for_each(|line| system::arrange_screen(line));
+    *panel.outputs.borrow_mut() = rde_layer::outputs();
+    rde_layer::on_outputs(|names| {
+        if let Some(panel) = self::panel() {
+            let before = panel.outputs.replace(names.clone());
+            let saved = &panel.config.borrow().display.outputs;
+            let new = system::arrivals(saved, &before, &names);
+            new.into_iter().for_each(system::arrange_screen);
         }
-    }
+    });
     slint::run_event_loop_until_quit()?;
     Ok(())
 }
@@ -652,7 +658,7 @@ impl Panel {
             popup.set_volume(volume.level);
             popup.set_muted(volume.muted);
         }
-        popup.on_set_volume(|level| system::set_volume(&format!("{level:.2}")));
+        popup.on_set_volume(system::slide_volume);
         let weak = popup.as_weak();
         popup.on_toggle_mute(move || {
             system::toggle_mute();
