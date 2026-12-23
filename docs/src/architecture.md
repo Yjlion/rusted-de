@@ -23,18 +23,23 @@ kernel. The panel wakes up once a minute for the clock; there are no other timer
 
 ## Memory
 
-Measured on the live CD of version 0.1.0 in a virtual machine with 512 MB, at
+Measured on the live CD after version 0.1.0 in a virtual machine with 512 MB, at
 1024×768 without a graphics driver:
 
 | State | Used, as shown by `free` |
 |---|---|
-| Desktop without open windows, including the kernel and all services | 71 MB |
-| Files, Terminal and Settings open | 86 MB |
+| Desktop without open windows, including the kernel and all services | 74 MB |
+| Files, Terminal and Settings open | 85 MB |
 
-Share of each process (PSS): labwc 54 MB, panel 11 MB, wireplumber 7 MB, polkit agent
-4 MB, pipewire 3 MB, pipewire-pulse 2 MB, `rde-session` and D-Bus 1 MB. An open program
-takes about 12 MB. PSS contains files that the kernel can drop when memory is short, so
-the sum is larger than what `free` counts. Bigger screens need more, mostly in labwc.
+Version 0.1.0 needed 72 MB and 83 MB in the same test. The difference is mostly the
+wallpaper, which is now there from the start.
+
+Share of each process (PSS): labwc 58 MB, panel 12 MB, wireplumber 7 MB, polkit agent
+4 MB, pipewire 4 MB, pipewire-pulse 2 MB, `rde-session` and D-Bus 1 MB. `dconf-service`
+(1 MB) runs until the end of a session in which the look was changed, the first one
+included. An open program takes about 12 MB. PSS contains files that the kernel can drop
+when memory is short, so the sum is larger than what `free` counts. Bigger screens need
+more, mostly in labwc.
 
 ## Crates
 

@@ -52,7 +52,7 @@ update_loader() {
 	esac || fail "the boot menu could not be written; the old options are in $1.before-rusted-de"
 }
 options_name() {
-	case $1 in
+	case ${1%.before-rusted-de} in
 	/etc/default/grub) echo GRUB_CMDLINE_LINUX_DEFAULT ;;
 	*) echo default_kernel_opts ;;
 	esac
