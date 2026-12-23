@@ -1,0 +1,852 @@
+use crate::displays::{self, SCALES};
+use crate::keyboards;
+use crate::network::{self, Event, Failure, Request, State as WifiState};
+use crate::sound::{self, Devices};
+use crate::system::{self, Outcome};
+use rde_common::config::{Config, Edge, Theme as Shade};
+use rde_common::desktop::{self, App as Program};
+use rde_common::{apply_theme, battery, locale, log, mime, time, xdg};
+use slint::{ComponentHandle, Model as _, ModelRc, SharedString, Timer, TimerMode, VecModel};
+use std::cell::{Cell, RefCell};
+use std::error::Error;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::mpsc::Sender;
+use std::time::Duration;
+
+slint::include_modules!();
+
+pub fn page(name: &str) -> Option<Page> {
+    Some(match name {
+        "" | "appearance" => Page::Appearance,
+        "panel" => Page::Panel,
+        "language" => Page::Language,
+        "keyboard" => Page::Keyboard,
+        "display" => Page::Display,
+        "sound" => Page::Sound,
+        "network" => Page::Network,
+        "time" => Page::Time,
+        "power" => Page::Power,
+        "programs" => Page::Programs,
+        "about" => Page::About,
+        _ => return None,
+    })
+}
+
+const HANDLERS: [(FileKind, &[&str]); 8] = [
+    (
+        FileKind::Web,
+        &["x-scheme-handler/https", "x-scheme-handler/http", "text/html", "application/xhtml+xml"],
+    ),
+    (FileKind::Mail, &["x-scheme-handler/mailto"]),
+    (FileKind::Text, &["text/plain"]),
+    (FileKind::Images, &["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"]),
+    (FileKind::Audio, &["audio/mpeg", "audio/ogg", "audio/flac", "audio/x-wav", "audio/mp4"]),
+    (FileKind::Video, &["video/mp4", "video/x-matroska", "video/webm", "video/x-msvideo"]),
+    (FileKind::Documents, &["application/pdf"]),
+    (FileKind::Folders, &[mime::DIRECTORY]),
+];
+
+/// A display change waiting for "Keep".
+struct Trial {
+    /// Arguments that bring back what was there before.
+    undo: String,
+    /// The new arguments, saved when kept.
+    new: String,
+    output: String,
+    seconds: i32,
+}
+
+struct App {
+    window: SettingsWindow,
+    config: RefCell<Config>,
+    pictures: Vec<PathBuf>,
+    layouts: RefCell<Vec<keyboards::Layout>>,
+    zones: RefCell<Vec<(String, Vec<String>)>>,
+    programs: RefCell<Vec<Program>>,
+    /// Ids behind the choices of each kind of file.
+    handlers: RefCell<Vec<Vec<String>>>,
+    outputs: RefCell<Vec<displays::Output>>,
+    trial: RefCell<Option<Trial>>,
+    devices: RefCell<Devices>,
+    wifi: RefCell<Option<Sender<Request>>>,
+    networks: RefCell<Vec<network::Network>>,
+    /// Runs only while a page shows something that changes by itself.
+    timer: Timer,
+    message: Timer,
+    shown: Cell<Option<Page>>,
+}
+
+thread_local! {
+    static APP: RefCell<Option<Rc<App>>> = const { RefCell::new(None) };
+}
+
+fn with(action: impl FnOnce(&App)) {
+    if let Some(app) = APP.with_borrow(|app| app.clone()) {
+        action(&app);
+    }
+}
+
+fn post(action: impl FnOnce(&App) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || with(action));
+}
+
+fn strings<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> ModelRc<SharedString> {
+    let items = items.into_iter().map(|s| SharedString::from(s.as_ref()));
+    ModelRc::new(VecModel::from_iter(items))
+}
+
+fn model<T: Clone + 'static>(items: impl IntoIterator<Item = T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from_iter(items))
+}
+
+pub fn run(page: Page) -> Result<(), Box<dyn Error>> {
+    let config = Config::load();
+    let window = SettingsWindow::new()?;
+    apply_theme!(&window, Theme, &config);
+    let mut pictures = find_pictures();
+    // The current one stays selectable wherever it is.
+    pictures.extend(config.appearance.wallpaper.clone());
+    pictures.sort();
+    pictures.dedup();
+    let app = Rc::new(App {
+        window,
+        config: RefCell::new(config),
+        pictures,
+        layouts: RefCell::default(),
+        zones: RefCell::default(),
+        programs: RefCell::default(),
+        handlers: RefCell::default(),
+        outputs: RefCell::default(),
+        trial: RefCell::default(),
+        devices: RefCell::default(),
+        wifi: RefCell::default(),
+        networks: RefCell::default(),
+        timer: Timer::default(),
+        message: Timer::default(),
+        shown: Cell::new(None),
+    });
+    APP.set(Some(app.clone()));
+    app.connect();
+    app.fill();
+    app.model().set_page(page);
+    app.page_changed();
+    let dir = Config::path().parent().map(Path::to_path_buf).unwrap_or_default();
+    rde_common::config::watch(dir, "config.toml", || post(App::config_changed));
+    app.window.run()?;
+    // Closing the window during the countdown does not keep the change.
+    app.keep_display(false);
+    Ok(())
+}
+
+impl App {
+    fn model(&self) -> Model<'_> {
+        self.window.global::<Model>()
+    }
+
+    fn connect(&self) {
+        let model = self.model();
+        self.window.on_page_changed(|| with(App::page_changed));
+        model.on_save(|| with(App::save));
+        model.on_pin(|index, on| with(|app| app.pin(index as usize, on)));
+        model.on_layout_picked(|index| with(|app| app.show_variants(index as usize)));
+        model.on_add_layout(|layout, variant| {
+            with(|app| app.add_layout(layout as usize, variant as usize))
+        });
+        model.on_remove_layout(|index| {
+            with(|app| {
+                app.change(|config| {
+                    if config.input.layouts.len() > 1 {
+                        config.input.layouts.remove(index as usize);
+                    }
+                })
+            })
+        });
+        model.on_raise_layout(|index| {
+            with(|app| {
+                app.change(|config| {
+                    if index > 0 {
+                        config.input.layouts.swap(index as usize, index as usize - 1);
+                    }
+                })
+            })
+        });
+        model.on_change_output(|index, on, mode, scale| {
+            with(|app| app.change_output(index as usize, on, mode as usize, scale as usize))
+        });
+        model.on_keep_display(|keep| with(|app| app.keep_display(keep)));
+        model.on_pick_device(|speaker, index| {
+            with(|app| {
+                app.with_device(speaker, Some(index as usize), |device| {
+                    vec!["set-default".into(), device.id.to_string()]
+                })
+            })
+        });
+        model.on_set_volume(|speaker, volume| {
+            with(|app| {
+                app.with_device(speaker, None, |device| {
+                    vec!["set-volume".into(), device.id.to_string(), format!("{volume:.2}")]
+                })
+            })
+        });
+        model.on_set_muted(|speaker, muted| {
+            with(|app| {
+                app.with_device(speaker, None, |device| {
+                    let muted = u8::from(muted).to_string();
+                    vec!["set-mute".into(), device.id.to_string(), muted]
+                })
+            })
+        });
+        model.on_scan(|| {
+            with(|app| {
+                app.model().set_scanning(true);
+                app.wifi(Request::Scan);
+            })
+        });
+        model.on_connect(|index, passphrase| {
+            with(|app| {
+                let network = app.networks.borrow().get(index as usize).cloned();
+                if let Some(network) = network {
+                    app.model().set_connecting(network.name.as_str().into());
+                    app.model().set_connect_failed(Failed::None);
+                    app.wifi(Request::Connect {
+                        path: network.path,
+                        passphrase: passphrase.into(),
+                    });
+                }
+            })
+        });
+        model.on_disconnect(|| with(|app| app.wifi(Request::Disconnect)));
+        model.on_forget(|index| {
+            with(|app| {
+                let known = app.networks.borrow().get(index as usize).and_then(|n| n.known.clone());
+                if let Some(path) = known {
+                    app.wifi(Request::Forget(path));
+                }
+            })
+        });
+        model.on_region_picked(|index| {
+            with(|app| {
+                app.model().set_city(0);
+                app.show_cities(index as usize);
+            })
+        });
+        model.on_set_timezone(|city| {
+            with(|app| {
+                let region = app.model().get_region() as usize;
+                let zone = app.zones.borrow().get(region).and_then(|(region, cities)| {
+                    let city = cities.get(city as usize)?;
+                    Some(if region == "Etc" { city.clone() } else { format!("{region}/{city}") })
+                });
+                if let Some(zone) = zone {
+                    app.admin("timezone", zone);
+                }
+            })
+        });
+        model.on_set_clock(|date, clock| {
+            with(|app| {
+                let unix = parse_clock(&date, &clock);
+                app.model().set_time_invalid(unix.is_none());
+                if let Some(unix) = unix {
+                    app.admin("clock", unix.to_string());
+                }
+            })
+        });
+        model.on_power(|action| {
+            if let Err(error) = desktop::spawn(&["loginctl", action.as_str()]) {
+                log!("{action}: {error}");
+            }
+        });
+        model.on_pick_handler(|kind, choice| {
+            with(|app| app.pick_handler(kind as usize, choice as usize))
+        });
+        model.on_set_hostname(|name| with(|app| app.admin("hostname", name.into())));
+        model.on_use_at_login(|what| {
+            with(|app| {
+                let config = app.config.borrow().clone();
+                if what == "language" {
+                    app.admin("login-language", locale::current(&config).code.into());
+                } else {
+                    app.admin("login-keyboard", config.input.layouts.join(","));
+                }
+            })
+        });
+    }
+
+    // --- Configuration ---
+
+    fn config_changed(&self) {
+        let config = Config::load();
+        if *self.config.borrow() != config {
+            *self.config.borrow_mut() = config;
+            self.applied();
+        }
+    }
+
+    fn change(&self, change: impl FnOnce(&mut Config)) {
+        match Config::update(change) {
+            Ok(config) => {
+                *self.config.borrow_mut() = config;
+                self.applied();
+            }
+            Err(error) => {
+                log!("cannot save the configuration: {error}");
+                self.show_task(Task::Failed);
+            }
+        }
+    }
+
+    fn applied(&self) {
+        apply_theme!(&self.window, Theme, &self.config.borrow());
+        self.fill();
+    }
+
+    /// From the configuration to the pages.
+    fn fill(&self) {
+        let config = self.config.borrow();
+        let model = self.model();
+        let look = &config.appearance;
+        model.set_dark(look.theme == Shade::Dark);
+        model.set_accent(look.accent.as_str().into());
+        model.set_background(look.background.as_str().into());
+        model.set_font_size(look.font_size as i32);
+        let names = self
+            .pictures
+            .iter()
+            .map(|path| path.file_name().unwrap_or_default().to_string_lossy().as_ref().into());
+        model.set_pictures(crate::window::model(
+            std::iter::once(self.window.invoke_text_none()).chain(names),
+        ));
+        let picture = self.pictures.iter().position(|p| Some(p) == look.wallpaper.as_ref());
+        model.set_picture(picture.map_or(0, |i| i as i32 + 1));
+
+        model.set_panel_top(config.panel.position == Edge::Top);
+        model.set_panel_height(config.panel.height as i32);
+        model.set_clock_24h(config.panel.clock_24h);
+        model.set_quiet(config.panel.do_not_disturb);
+        let pinned = self.programs.borrow();
+        model.set_pinned(crate::window::model(pinned.iter().map(|program| Pinned {
+            name: program.name.as_str().into(),
+            on: config.panel.favorites.contains(&program.id),
+        })));
+
+        let system = locale::from_environment().name;
+        let names = locale::LANGUAGES.iter().map(|l| l.name);
+        model.set_languages(strings(std::iter::once(system).chain(names)));
+        let notes = locale::LANGUAGES.iter().map(|l| l.english);
+        model.set_language_notes(strings(std::iter::once("").chain(notes)));
+        let language = locale::LANGUAGES.iter().position(|l| l.code == config.language);
+        model.set_language(language.map_or(0, |i| i as i32 + 1));
+
+        let input = &config.input;
+        let layouts = self.layouts.borrow();
+        model.set_layouts(crate::window::model(input.layouts.iter().map(|code| Layout {
+            name: keyboards::name(code, &layouts).into(),
+            code: code.as_str().into(),
+        })));
+        model.set_repeat_delay(input.repeat_delay as i32);
+        model.set_repeat_rate(input.repeat_rate as i32);
+        model.set_pointer_speed(input.pointer_speed);
+        model.set_natural_scroll(input.natural_scroll);
+        model.set_tap(input.tap_to_click);
+        model.set_left_handed(input.left_handed);
+        model.set_gpu(config.display.gpu);
+    }
+
+    /// From the pages to the configuration.
+    fn save(&self) {
+        let model = self.model();
+        let picture = usize::try_from(model.get_picture() - 1).ok();
+        let picture = picture.and_then(|i| self.pictures.get(i)).cloned();
+        let language = usize::try_from(model.get_language() - 1).ok();
+        let language = language.and_then(|i| locale::LANGUAGES.get(i)).map_or("", |l| l.code);
+        self.change(|config| {
+            let look = &mut config.appearance;
+            look.theme = if model.get_dark() { Shade::Dark } else { Shade::Light };
+            look.accent = model.get_accent().into();
+            look.background = model.get_background().into();
+            look.font_size = model.get_font_size().clamp(8, 40) as u32;
+            look.wallpaper = picture;
+            let panel = &mut config.panel;
+            panel.position = if model.get_panel_top() { Edge::Top } else { Edge::Bottom };
+            panel.height = model.get_panel_height().clamp(20, 100) as u32;
+            panel.clock_24h = model.get_clock_24h();
+            panel.do_not_disturb = model.get_quiet();
+            config.language = language.into();
+            let input = &mut config.input;
+            input.repeat_delay = model.get_repeat_delay().clamp(100, 2000) as u32;
+            input.repeat_rate = model.get_repeat_rate().clamp(1, 100) as u32;
+            input.pointer_speed = model.get_pointer_speed();
+            input.natural_scroll = model.get_natural_scroll();
+            input.tap_to_click = model.get_tap();
+            input.left_handed = model.get_left_handed();
+            config.display.gpu = model.get_gpu();
+        });
+    }
+
+    // --- Pages: loaded when first shown ---
+
+    fn page_changed(&self) {
+        let page = self.model().get_page();
+        if self.shown.replace(Some(page)) == Some(page) {
+            return;
+        }
+        self.timer.stop();
+        match page {
+            Page::Panel => {
+                self.load_programs();
+                self.fill();
+            }
+            Page::Keyboard => self.load_layouts(),
+            Page::Display => self.load_outputs(),
+            Page::Sound => self.load_sound(),
+            Page::Network => {
+                self.refresh_network(Request::Scan);
+                self.every(4, || with(|app| app.refresh_network(Request::Refresh)));
+            }
+            Page::Time => {
+                self.load_zones();
+                self.show_time();
+                self.every(1, || with(App::show_time));
+            }
+            Page::Power => {
+                self.show_battery();
+                self.every(20, || with(App::show_battery));
+            }
+            Page::Programs => {
+                self.load_programs();
+                self.load_handlers();
+            }
+            Page::About => self.load_about(),
+            Page::Appearance | Page::Language => {}
+        }
+    }
+
+    fn every(&self, seconds: u64, action: fn()) {
+        self.timer.start(TimerMode::Repeated, Duration::from_secs(seconds), action);
+    }
+
+    fn load_programs(&self) {
+        if self.programs.borrow().is_empty() {
+            let mut programs = desktop::all(locale::current(&self.config.borrow()));
+            programs.retain(|p| !p.hidden);
+            programs.sort_by_key(|p| p.name.to_lowercase());
+            *self.programs.borrow_mut() = programs;
+        }
+    }
+
+    fn pin(&self, index: usize, on: bool) {
+        let Some(id) = self.programs.borrow().get(index).map(|p| p.id.clone()) else { return };
+        self.change(|config| {
+            let favorites = &mut config.panel.favorites;
+            favorites.retain(|f| *f != id);
+            if on {
+                favorites.push(id);
+            }
+        });
+    }
+
+    fn load_layouts(&self) {
+        if self.layouts.borrow().is_empty() {
+            *self.layouts.borrow_mut() = keyboards::all();
+            let layouts = self.layouts.borrow();
+            self.model().set_layout_choices(strings(layouts.iter().map(|l| &l.name)));
+            drop(layouts);
+            self.show_variants(0);
+            self.fill();
+        }
+    }
+
+    fn show_variants(&self, layout: usize) {
+        let layouts = self.layouts.borrow();
+        let variants = layouts.get(layout).map(|l| l.variants.as_slice()).unwrap_or_default();
+        let names = variants.iter().map(|(_, name)| SharedString::from(name.as_str()));
+        let standard = std::iter::once(self.window.invoke_text_standard());
+        self.model().set_variant_choices(model(standard.chain(names)));
+        self.model().set_variant_choice(0);
+    }
+
+    fn add_layout(&self, layout: usize, variant: usize) {
+        let code = {
+            let layouts = self.layouts.borrow();
+            let Some(layout) = layouts.get(layout) else { return };
+            match variant.checked_sub(1).and_then(|i| layout.variants.get(i)) {
+                Some((variant, _)) => format!("{}({variant})", layout.code),
+                None => layout.code.clone(),
+            }
+        };
+        self.change(|config| {
+            if !config.input.layouts.contains(&code) && config.input.layouts.len() < 8 {
+                config.input.layouts.push(code);
+            }
+        });
+    }
+
+    // --- Displays ---
+
+    fn load_outputs(&self) {
+        let outputs = displays::list();
+        let percent = |scale: &f64| format!("{:.0}%", scale * 100.0);
+        self.model().set_outputs(model(outputs.iter().map(|output| Output {
+            name: output.name.as_str().into(),
+            description: output.description.as_deref().unwrap_or_default().into(),
+            on: output.enabled,
+            modes: strings(output.mode_names()),
+            mode: output.mode() as i32,
+            scales: strings(SCALES.iter().map(percent)),
+            scale: output.scale() as i32,
+        })));
+        *self.outputs.borrow_mut() = outputs;
+    }
+
+    fn change_output(&self, index: usize, on: bool, mode: usize, scale: usize) {
+        // A second change during the countdown settles the first one.
+        self.keep_display(false);
+        {
+            let outputs = self.outputs.borrow();
+            let Some(output) = outputs.get(index) else { return };
+            let last = outputs.iter().filter(|o| o.enabled).count() == 1;
+            if !on && last && output.enabled {
+                drop(outputs);
+                return self.load_outputs();
+            }
+            let trial = Trial {
+                undo: output.arguments(output.enabled, output.mode(), output.scale()),
+                new: output.arguments(on, mode, scale),
+                output: output.name.clone(),
+                seconds: 15,
+            };
+            if !displays::apply(&trial.new) {
+                self.show_task(Task::Failed);
+                return;
+            }
+            *self.trial.borrow_mut() = Some(trial);
+        }
+        self.model().set_seconds_left(15);
+        self.model().set_confirming(true);
+        self.every(1, || with(App::count_down));
+        self.load_outputs();
+    }
+
+    fn count_down(&self) {
+        let left = {
+            let mut trial = self.trial.borrow_mut();
+            let Some(trial) = trial.as_mut() else { return };
+            trial.seconds -= 1;
+            trial.seconds
+        };
+        self.model().set_seconds_left(left);
+        if left <= 0 {
+            self.keep_display(false);
+        }
+    }
+
+    fn keep_display(&self, keep: bool) {
+        let Some(trial) = self.trial.borrow_mut().take() else { return };
+        self.timer.stop();
+        self.model().set_confirming(false);
+        if keep {
+            let own = format!("--output {} ", trial.output);
+            self.change(|config| {
+                config.display.outputs.retain(|line| !line.starts_with(&own));
+                config.display.outputs.push(trial.new);
+            });
+        } else {
+            displays::apply(&trial.undo);
+        }
+        self.load_outputs();
+    }
+
+    // --- Sound ---
+
+    fn load_sound(&self) {
+        let devices = sound::devices();
+        let model = self.model();
+        model.set_sound_available(devices.is_some());
+        let devices = devices.unwrap_or_default();
+        let current = |list: &[sound::Device]| list.iter().position(|d| d.default);
+        model.set_speakers(strings(devices.speakers.iter().map(|d| &d.name)));
+        let speaker = current(&devices.speakers);
+        model.set_speaker(speaker.map_or(-1, |i| i as i32));
+        if let Some(device) = speaker.map(|i| &devices.speakers[i]) {
+            model.set_speaker_volume(device.volume);
+            model.set_speaker_muted(device.muted);
+        }
+        model.set_microphones(strings(devices.microphones.iter().map(|d| &d.name)));
+        let microphone = current(&devices.microphones);
+        model.set_microphone(microphone.map_or(-1, |i| i as i32));
+        if let Some(device) = microphone.map(|i| &devices.microphones[i]) {
+            model.set_microphone_volume(device.volume);
+            model.set_microphone_muted(device.muted);
+        }
+        *self.devices.borrow_mut() = devices;
+    }
+
+    /// Runs `wpctl` for one device, or for the default one.
+    fn with_device(
+        &self,
+        speaker: bool,
+        index: Option<usize>,
+        arguments: impl FnOnce(&sound::Device) -> Vec<String>,
+    ) {
+        let arguments = {
+            let devices = self.devices.borrow();
+            let list = if speaker { &devices.speakers } else { &devices.microphones };
+            let device = match index {
+                Some(index) => list.get(index),
+                None => list.iter().find(|d| d.default),
+            };
+            let Some(device) = device else { return };
+            arguments(device)
+        };
+        sound::control(&arguments.iter().map(String::as_str).collect::<Vec<_>>());
+        self.load_sound();
+    }
+
+    // --- Network ---
+
+    fn wifi(&self, request: Request) {
+        let mut wifi = self.wifi.borrow_mut();
+        let sender = wifi.get_or_insert_with(|| {
+            network::start(|event| {
+                post(move |app| match event {
+                    Event::State(state) => app.show_wifi(state),
+                    Event::Connected(result) => app.connected(result),
+                })
+            })
+        });
+        let _ = sender.send(request);
+    }
+
+    fn refresh_network(&self, request: Request) {
+        self.model().set_wires(model(network::wires().into_iter().map(|wire| Wire {
+            name: wire.name.into(),
+            up: wire.up,
+            address: wire.address.into(),
+        })));
+        // The station is only known after the first answer.
+        if matches!(request, Request::Scan) {
+            self.wifi(Request::Refresh);
+        }
+        // Requests would pile up behind a connection attempt.
+        if self.model().get_connecting().is_empty() {
+            self.wifi(request);
+        }
+    }
+
+    fn connected(&self, result: Result<(), Failure>) {
+        self.model().set_connecting("".into());
+        self.model().set_connect_failed(match result {
+            Ok(()) => Failed::None,
+            Err(Failure::Passphrase) => Failed::Passphrase,
+            Err(Failure::Other) => Failed::Other,
+        });
+    }
+
+    fn show_wifi(&self, state: WifiState) {
+        let window_model = self.model();
+        let (networks, scanning) = match state {
+            WifiState::Ready { networks, scanning } => {
+                window_model.set_wifi(Wifi::Ready);
+                (networks, scanning)
+            }
+            WifiState::NoDevice => {
+                window_model.set_wifi(Wifi::NoDevice);
+                (Vec::new(), false)
+            }
+            WifiState::NotRunning => {
+                window_model.set_wifi(Wifi::NotRunning);
+                (Vec::new(), false)
+            }
+            WifiState::NotAllowed => {
+                window_model.set_wifi(Wifi::NotAllowed);
+                (Vec::new(), false)
+            }
+        };
+        window_model.set_scanning(scanning);
+        // Replacing the rows would throw away a password being typed.
+        if *self.networks.borrow() == networks {
+            return;
+        }
+        let rows: Vec<Network> = networks
+            .iter()
+            .map(|network| Network {
+                name: network.name.as_str().into(),
+                secured: network.kind != "open",
+                enterprise: network.kind == "8021x",
+                connected: network.connected,
+                known: network.known.is_some(),
+                strength: network.strength,
+            })
+            .collect();
+        *self.networks.borrow_mut() = networks;
+        let old = window_model.get_networks();
+        let same = old.row_count() == rows.len()
+            && old.iter().zip(&rows).all(|(old, new)| old.name == new.name);
+        if same {
+            rows.into_iter().enumerate().for_each(|(i, row)| old.set_row_data(i, row));
+        } else {
+            window_model.set_networks(model(rows));
+        }
+    }
+
+    // --- Date and time ---
+
+    fn load_zones(&self) {
+        if !self.zones.borrow().is_empty() {
+            return;
+        }
+        let zones = system::zones();
+        self.model().set_regions(strings(zones.iter().map(|(region, _)| region)));
+        let current = system::current_zone().unwrap_or_default();
+        let (region, city) = current.split_once('/').unwrap_or(("Etc", "UTC"));
+        let region = zones.iter().position(|(r, _)| r == region);
+        let city = region.and_then(|r| zones[r].1.iter().position(|c| c == city));
+        *self.zones.borrow_mut() = zones;
+        self.model().set_region(region.unwrap_or(0) as i32);
+        self.show_cities(region.unwrap_or(0));
+        self.model().set_city(city.unwrap_or(0) as i32);
+        let now = time::now();
+        self.model().set_new_date(now.date().into());
+        self.model().set_new_time(now.clock(true).into());
+    }
+
+    fn show_cities(&self, region: usize) {
+        let zones = self.zones.borrow();
+        let cities = zones.get(region).map(|z| z.1.as_slice()).unwrap_or_default();
+        self.model().set_cities(strings(cities.iter().map(|c| c.replace('_', " "))));
+    }
+
+    fn show_time(&self) {
+        time::follow_zone();
+        let now = time::now();
+        let clock = now.clock(self.config.borrow().panel.clock_24h);
+        self.model().set_now(slint::format!("{}  {clock}", now.date()));
+    }
+
+    // --- Power, programs, about ---
+
+    fn show_battery(&self) {
+        let battery = battery::battery();
+        self.model().set_battery(battery.map_or(-1, |b| b.percent));
+        self.model().set_charging(battery.is_some_and(|b| b.charging));
+    }
+
+    fn load_handlers(&self) {
+        let programs = desktop::all(locale::current(&self.config.borrow()));
+        let found: Vec<Vec<&Program>> =
+            HANDLERS.iter().map(|(_, types)| mime::apps_for(types[0], &programs)).collect();
+        self.model().set_handlers(model(HANDLERS.iter().zip(&found).map(|((kind, _), apps)| {
+            Handler { kind: *kind, options: strings(apps.iter().map(|a| &a.name)), index: 0 }
+        })));
+        *self.handlers.borrow_mut() =
+            found.iter().map(|apps| apps.iter().map(|a| a.id.clone()).collect()).collect();
+    }
+
+    fn pick_handler(&self, kind: usize, choice: usize) {
+        {
+            let handlers = self.handlers.borrow();
+            let Some(id) = handlers.get(kind).and_then(|ids| ids.get(choice)) else { return };
+            for mime in HANDLERS[kind].1 {
+                if let Err(error) = mime::set_default(mime, id) {
+                    log!("cannot save the default program: {error}");
+                    self.show_task(Task::Failed);
+                    return;
+                }
+            }
+        }
+        self.load_handlers();
+    }
+
+    fn load_about(&self) {
+        let about = system::about();
+        let model = self.model();
+        model.set_version(env!("CARGO_PKG_VERSION").into());
+        model.set_system(about.system.into());
+        model.set_kernel(about.kernel.into());
+        model.set_processor(about.processor.into());
+        model.set_memory(about.memory.into());
+        model.set_disk(about.disk.into());
+        model.set_hostname(about.hostname.into());
+    }
+
+    // --- Changes by an administrator ---
+
+    fn admin(&self, command: &'static str, value: String) {
+        if self.model().get_task() == Task::Busy {
+            return;
+        }
+        self.message.stop();
+        self.model().set_task(Task::Busy);
+        std::thread::spawn(move || {
+            let outcome = system::admin(command, &value);
+            post(move |app| {
+                app.show_task(match outcome {
+                    Outcome::Done => Task::Done,
+                    Outcome::Refused => Task::Refused,
+                    Outcome::Failed => Task::Failed,
+                });
+                match command {
+                    "hostname" => app.load_about(),
+                    "timezone" | "clock" => app.show_time(),
+                    _ => {}
+                }
+            });
+        });
+    }
+
+    fn show_task(&self, task: Task) {
+        self.model().set_task(task);
+        self.message.start(TimerMode::SingleShot, Duration::from_secs(5), || {
+            with(|app| app.model().set_task(Task::Idle))
+        });
+    }
+}
+
+fn parse_clock(date: &str, clock: &str) -> Option<i64> {
+    let numbers = |text: &str, separator| {
+        text.trim()
+            .split(separator)
+            .map(|n| n.trim().parse::<u32>().ok())
+            .collect::<Option<Vec<_>>>()
+    };
+    let [year, month, day] = numbers(date, '-')?[..] else { return None };
+    let [hour, minute] = numbers(clock, ':')?[..] else { return None };
+    if !(2020..2100).contains(&year) {
+        return None;
+    }
+    time::to_unix(year as i32, month, day, hour, minute)
+}
+
+fn find_pictures() -> Vec<PathBuf> {
+    let user = xdg::home().join("Pictures");
+    [Path::new("/usr/share/backgrounds"), &user]
+        .iter()
+        .filter_map(|dir| std::fs::read_dir(dir).ok())
+        .flat_map(|dir| dir.flatten().map(|e| e.path()))
+        .filter(|path| {
+            let extension = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+            ["jpg", "jpeg", "png"].contains(&extension.as_str())
+        })
+        .take(200)
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clock_input() {
+        assert!(parse_clock("2026-12-22", " 9:05").is_some());
+        for (date, clock) in [
+            ("2026-02-30", "1:00"),
+            ("1999-01-01", "1:00"),
+            ("x", "1:00"),
+            ("2026-1-1", "25:00"),
+            ("2026-1-1", ""),
+        ] {
+            assert_eq!(parse_clock(date, clock), None, "{date} {clock}");
+        }
+    }
+}

@@ -154,8 +154,12 @@ impl Config {
         xdg::config_home().join("rusted-de/config.toml")
     }
 
+    /// Settings of the login screen, and the starting point for new users.
+    pub const SYSTEM: &str = "/etc/rusted-de/config.toml";
+
     pub fn load() -> Self {
-        Self::load_from(&Self::path())
+        let own = Self::path();
+        Self::load_from(if own.exists() { &own } else { Path::new(Self::SYSTEM) })
     }
 
     pub fn load_from(path: &Path) -> Self {
@@ -196,8 +200,12 @@ impl Config {
     }
 
     pub fn save(&self) -> io::Result<()> {
+        self.save_to(&Self::path())
+    }
+
+    pub fn save_to(&self, path: &Path) -> io::Result<()> {
         let text = toml::to_string_pretty(self).map_err(io::Error::other)?;
-        write_atomic(&Self::path(), text.as_bytes())
+        write_atomic(path, text.as_bytes())
     }
 
     /// Applies one change to the file as it is now, not to a stale copy.

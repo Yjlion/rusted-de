@@ -1,0 +1,128 @@
+// Everything the pages show and change. The program fills it in; pages call
+// `save` after changing a value that belongs to the configuration file.
+
+export enum Page { appearance, panel, language, keyboard, display, sound, network, time, power, programs, about }
+export enum Task { idle, busy, done, refused, failed }
+export enum Wifi { looking, ready, no-device, not-running, not-allowed }
+export enum Failed { none, passphrase, other }
+export enum FileKind { web, mail, text, images, audio, video, documents, folders }
+
+export struct Pinned { name: string, on: bool }
+export struct Layout { name: string, code: string }
+export struct Output { name: string, description: string, on: bool, modes: [string], mode: int, scales: [string], scale: int }
+export struct Network { name: string, secured: bool, enterprise: bool, connected: bool, known: bool, strength: int }
+export struct Wire { name: string, up: bool, address: string }
+export struct Handler { kind: FileKind, options: [string], index: int }
+
+export global Model {
+    in-out property <Page> page;
+
+    callback save();
+
+    // Appearance
+    in-out property <bool> dark;
+    in-out property <string> accent;
+    in-out property <string> background;
+    in-out property <int> font-size: 14;
+    in property <[string]> pictures;
+    in-out property <int> picture;
+
+    // Panel
+    in-out property <bool> panel-top;
+    in-out property <int> panel-height: 34;
+    in-out property <bool> clock-24h;
+    in-out property <bool> quiet;
+    in property <[Pinned]> pinned;
+    callback pin(int, bool);
+
+    // Language. The first entry follows the system.
+    in property <[string]> languages;
+    in property <[string]> language-notes;
+    in-out property <int> language;
+
+    // Keyboard and mouse
+    in property <[Layout]> layouts;
+    in property <[string]> layout-choices;
+    in property <[string]> variant-choices;
+    in-out property <int> variant-choice;
+    callback layout-picked(int);
+    callback add-layout(int, int);
+    callback remove-layout(int);
+    callback raise-layout(int);
+    in-out property <int> repeat-delay: 500;
+    in-out property <int> repeat-rate: 30;
+    in-out property <float> pointer-speed;
+    in-out property <bool> natural-scroll;
+    in-out property <bool> tap;
+    in-out property <bool> left-handed;
+
+    // Display
+    in property <[Output]> outputs;
+    in-out property <bool> gpu;
+    in property <bool> confirming;
+    in property <int> seconds-left;
+    callback change-output(int, bool, int, int);
+    callback keep-display(bool);
+
+    // Sound
+    in property <bool> sound-available: true;
+    in property <[string]> speakers;
+    in-out property <int> speaker: -1;
+    in-out property <float> speaker-volume;
+    in-out property <bool> speaker-muted;
+    in property <[string]> microphones;
+    in-out property <int> microphone: -1;
+    in-out property <float> microphone-volume;
+    in-out property <bool> microphone-muted;
+    callback pick-device(bool, int);       // speaker?, index
+    callback set-volume(bool, float);
+    callback set-muted(bool, bool);
+
+    // Network
+    in property <Wifi> wifi;
+    in property <[Network]> networks;
+    in property <[Wire]> wires;
+    in property <bool> scanning;
+    in property <string> connecting;
+    in property <Failed> connect-failed;
+    callback scan();
+    callback connect(int, string);
+    callback disconnect();
+    callback forget(int);
+
+    // Date and time
+    in property <string> now;
+    in property <[string]> regions;
+    in-out property <int> region;
+    in property <[string]> cities;
+    in-out property <int> city;
+    in-out property <string> new-date;
+    in-out property <string> new-time;
+    in property <bool> time-invalid;
+    callback region-picked(int);
+    callback set-timezone(int);
+    callback set-clock(string, string);
+
+    // Power
+    in property <int> battery: -1;
+    in property <bool> charging;
+    callback power(string);
+
+    // Programs
+    in property <[Handler]> handlers;
+    callback pick-handler(int, int);
+
+    // About
+    in property <string> version;
+    in property <string> system;
+    in property <string> kernel;
+    in property <string> processor;
+    in property <string> memory;
+    in property <string> disk;
+    in-out property <string> hostname;
+    callback set-hostname(string);
+
+    // System changes through polkit
+    in property <Task> task;
+    callback use-at-login(string);         // "language" or "keyboard"
+}

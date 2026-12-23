@@ -1,0 +1,17 @@
+[package]
+name = "rde-settings"
+description = "Settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json = "1"
+slint = { workspace = true, features = ["backend-winit-wayland"] }
+zbus.workspace = true
+
+[build-dependencies]
+rde-ui.workspace = true

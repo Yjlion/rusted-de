@@ -1,0 +1,28 @@
+//! Settings. Writes the configuration file; the other programs notice the change
+//! themselves. System-wide changes go through `rde-admin` and polkit.
+
+mod displays;
+mod keyboards;
+mod network;
+mod sound;
+mod system;
+mod window;
+
+const USAGE: &str = "Usage: rde-settings [PAGE]
+Pages: appearance panel language keyboard display sound network time power programs about";
+
+fn main() {
+    let argument = std::env::args().nth(1).unwrap_or_default();
+    if argument == "--version" {
+        println!("rde-settings {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    let Some(page) = window::page(&argument) else {
+        eprintln!("{USAGE}");
+        std::process::exit(2);
+    };
+    if let Err(error) = window::run(page) {
+        rde_common::log!("{error}");
+        std::process::exit(1);
+    }
+}

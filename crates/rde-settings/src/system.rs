@@ -1,0 +1,122 @@
+//! Facts about the computer, and changes that need an administrator.
+
+use std::fs;
+use std::process::{Command, Stdio};
+
+const ADMIN: &str = "/usr/libexec/rde-admin";
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Outcome {
+    Done,
+    /// The user cancelled or may not do this.
+    Refused,
+    Failed,
+}
+
+/// Blocks while polkit asks for the password.
+pub fn admin(command: &str, value: &str) -> Outcome {
+    match Command::new("pkexec").args([ADMIN, command, value]).stdin(Stdio::null()).status() {
+        Ok(status) if status.success() => Outcome::Done,
+        // The two codes pkexec itself uses for "dismissed" and "not authorised".
+        Ok(status) if matches!(status.code(), Some(126 | 127)) => Outcome::Refused,
+        Ok(status) => {
+            rde_common::log!("rde-admin {command}: {status}");
+            Outcome::Failed
+        }
+        Err(error) => {
+            rde_common::log!("pkexec: {error}");
+            Outcome::Failed
+        }
+    }
+}
+
+fn first_value(file: &str, key: &str, separator: char) -> Option<String> {
+    let text = fs::read_to_string(file).ok()?;
+    let (_, value) = text
+        .lines()
+        .filter_map(|line| line.split_once(separator))
+        .find(|(name, _)| name.trim() == key)?;
+    Some(value.trim().trim_matches('"').to_string())
+}
+
+pub struct About {
+    pub system: String,
+    pub kernel: String,
+    pub processor: String,
+    pub memory: String,
+    pub disk: String,
+    pub hostname: String,
+}
+
+fn size(bytes: u64) -> String {
+    const GB: f64 = 1e9;
+    let bytes = bytes as f64;
+    if bytes < GB { format!("{:.0} MB", bytes / 1e6) } else { format!("{:.1} GB", bytes / GB) }
+}
+
+pub fn about() -> About {
+    let kernel = rustix::system::uname();
+    let text = |c: &std::ffi::CStr| c.to_string_lossy().into_owned();
+    let memory = |key| {
+        let value = first_value("/proc/meminfo", key, ':')?;
+        Some(value.trim_end_matches(" kB").parse::<u64>().ok()? * 1024)
+    };
+    let used =
+        |total: u64, free: u64| format!("{} / {}", size(total - free.min(total)), size(total));
+    About {
+        system: first_value("/etc/os-release", "PRETTY_NAME", '=').unwrap_or_default(),
+        kernel: text(kernel.release()),
+        processor: first_value("/proc/cpuinfo", "model name", ':').unwrap_or_default(),
+        memory: memory("MemTotal")
+            .zip(memory("MemAvailable"))
+            .map(|(t, a)| used(t, a))
+            .unwrap_or_default(),
+        disk: rustix::fs::statvfs("/")
+            .map(|s| used(s.f_blocks * s.f_frsize, s.f_bavail * s.f_frsize))
+            .unwrap_or_default(),
+        hostname: text(kernel.nodename()),
+    }
+}
+
+/// Zone names from the time zone database, grouped by their first part.
+pub fn zones() -> Vec<(String, Vec<String>)> {
+    group_zones(&fs::read_to_string("/usr/share/zoneinfo/zone.tab").unwrap_or_default())
+}
+
+fn group_zones(table: &str) -> Vec<(String, Vec<String>)> {
+    let mut regions = std::collections::BTreeMap::<String, Vec<String>>::new();
+    for line in table.lines().filter(|l| !l.starts_with('#')) {
+        if let Some((region, city)) = line.split('\t').nth(2).and_then(|z| z.split_once('/')) {
+            regions.entry(region.into()).or_default().push(city.into());
+        }
+    }
+    for cities in regions.values_mut() {
+        cities.sort();
+    }
+    let mut regions: Vec<_> = regions.into_iter().collect();
+    regions.push(("Etc".into(), vec!["UTC".into()]));
+    regions
+}
+
+pub fn current_zone() -> Option<String> {
+    let link = fs::canonicalize("/etc/localtime").ok()?;
+    if let Ok(zone) = link.strip_prefix("/usr/share/zoneinfo") {
+        return Some(zone.to_string_lossy().into_owned());
+    }
+    fs::read_to_string("/etc/timezone").ok().map(|text| text.trim().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn regions() {
+        let table = "# c\nDE\t+5230+01322\tEurope/Berlin\tmost\nAR\t-3\tAmerica/Argentina/Salta\n\
+                     AD\t+4\tEurope/Andorra\n";
+        let zones = group_zones(table);
+        assert_eq!(zones[0], ("America".into(), vec!["Argentina/Salta".into()]));
+        assert_eq!(zones[1], ("Europe".into(), vec!["Andorra".into(), "Berlin".into()]));
+        assert_eq!(zones[2].0, "Etc");
+    }
+}

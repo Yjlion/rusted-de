@@ -333,7 +333,7 @@ msgstr ""
 msgid "Keyboard layout"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr ""
 
@@ -377,15 +377,15 @@ msgstr ""
 msgid "Development"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Power"
 msgstr ""
 
@@ -393,15 +393,15 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Restart"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr ""
 
@@ -529,7 +529,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
 msgstr ""
 
@@ -537,7 +537,7 @@ msgstr ""
 msgid "No notifications"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Mute"
 msgstr ""
 
@@ -577,7 +577,7 @@ msgstr ""
 msgid "User: {}"
 msgstr ""
 
-#: crates/rde-polkit-agent/ui/dialog.slint
+#: crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr ""
 
@@ -595,6 +595,459 @@ msgstr ""
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Appearance"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Dark colours"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Accent colour"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Text size"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Desktop background"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Colour"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Picture"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "From your pictures folder. A plain colour needs less memory."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Panel"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "At the top of the screen"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Height"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "24-hour clock"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keeps notifications in the list without showing them"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Programs on the panel"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Language"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Same as the system ({})"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Programs from elsewhere change after the next login."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Use this language on the login screen"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Apply"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keyboard and mouse"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keyboard layouts"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Active after login"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Move up"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Remove"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Layout"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Variant"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Add layout"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Super+Space switches to the next layout."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Use these layouts on the login screen"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Key repeat"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Delay"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Speed"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Mouse and touchpad"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Pointer speed"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Content follows the fingers when scrolling"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Tap the touchpad to click"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Left-handed"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Swaps the mouse buttons"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Display"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Use this display"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Resolution"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Size of everything"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No display can be changed here."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Draw with the graphics card"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Can be faster, but does not work on every old computer. Takes effect after the next login."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Device"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Sound"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The sound service is not running."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No sound device was found."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Speakers and headphones"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Microphones"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Network"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connections"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not connected"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connected, no address yet"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No Wi-Fi adapter was found."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Wi-Fi"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connecting…"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connected"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Saved"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This company network has to be set up by hand."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The password is wrong."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connecting did not work."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Forget"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Disconnect"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connect"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Searching…"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No network in range."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Search again"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Date and time"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Now"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Time zone"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Region"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "City"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Set the clock"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Date"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Year-month-day"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Time"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Hours and minutes, 0:00 to 23:59"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This is not a valid date and time."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Battery"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Charging"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keeps your programs open and uses very little power"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Save your work first"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Default programs"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Web pages"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "E-mail"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Text"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Pictures"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Music"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Videos"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "PDF documents"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Folders"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Nothing installed"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "About this computer"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Name of this computer"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Kernel"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Processor"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Memory"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Disk"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Rusted DE is free software under the GNU General Public License, version 3. It comes without any warranty."
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "None"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Standard"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Waiting for permission…"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Done"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not changed: permission was not given"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The change did not work"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keep this display setting?"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The old setting returns in {n} second."
+msgid_plural "The old setting returns in {n} seconds."
+msgstr[0] ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Go back"
+msgstr ""
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keep"
 msgstr ""
 
 #: crates/rde-terminal/ui/terminal.slint

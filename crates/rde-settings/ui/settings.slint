@@ -1,0 +1,421 @@
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
+import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler } from "model.slint";
+import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, PageFrame } from "parts.slint";
+export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler }
+
+component AppearancePage inherits PageFrame {
+    title: @tr("Appearance");
+    Group {
+        SwitchLine { text: @tr("Dark colours"); checked <=> Model.dark; toggled => { Model.save(); } }
+        Line {
+            text: @tr("Accent colour");
+            Swatches {
+                current: Model.accent;
+                picked(code) => { Model.accent = code; Model.save(); }
+                swatches: [
+                    { code: "#c8553d", shade: #c8553d }, { code: "#b07d2b", shade: #b07d2b },
+                    { code: "#4f8a4c", shade: #4f8a4c }, { code: "#2d8a86", shade: #2d8a86 },
+                    { code: "#3b76c4", shade: #3b76c4 }, { code: "#8159b8", shade: #8159b8 },
+                    { code: "#6b7278", shade: #6b7278 },
+                ];
+            }
+        }
+        SliderLine {
+            text: @tr("Text size");
+            minimum: 11; maximum: 24; step: 1;
+            value: Model.font-size;
+            shown: round(self.value);
+            released(size) => { Model.font-size = round(size); Model.save(); }
+        }
+    }
+    Group {
+        title: @tr("Desktop background");
+        Line {
+            text: @tr("Colour");
+            Swatches {
+                current: Model.background;
+                picked(code) => { Model.background = code; Model.save(); }
+                swatches: [
+                    { code: "#2f4550", shade: #2f4550 }, { code: "#1b1d1f", shade: #1b1d1f },
+                    { code: "#3a4a3f", shade: #3a4a3f }, { code: "#4d3b47", shade: #4d3b47 },
+                    { code: "#5c4a3a", shade: #5c4a3a }, { code: "#7c8b95", shade: #7c8b95 },
+                ];
+            }
+        }
+        Line {
+            text: @tr("Picture");
+            note: @tr("From your pictures folder. A plain colour needs less memory.");
+            Dropdown { hint: @tr("Picture"); options: Model.pictures; index <=> Model.picture; selected => { Model.save(); } }
+        }
+    }
+}
+
+component PanelPage inherits PageFrame {
+    title: @tr("Panel");
+    Group {
+        SwitchLine { text: @tr("At the top of the screen"); checked <=> Model.panel-top; toggled => { Model.save(); } }
+        SliderLine {
+            text: @tr("Height");
+            minimum: 26; maximum: 56; step: 2;
+            value: Model.panel-height;
+            shown: round(self.value);
+            released(size) => { Model.panel-height = round(size); Model.save(); }
+        }
+        SwitchLine { text: @tr("24-hour clock"); checked <=> Model.clock-24h; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Do not disturb"); note: @tr("Keeps notifications in the list without showing them"); checked <=> Model.quiet; toggled => { Model.save(); } }
+    }
+    Group {
+        title: @tr("Programs on the panel");
+        for program[i] in Model.pinned: SwitchLine { text: program.name; checked: program.on; toggled(on) => { Model.pin(i, on); } }
+    }
+}
+
+component LanguagePage inherits PageFrame {
+    title: @tr("Language");
+    Group {
+        for name[i] in Model.languages: MenuRow {
+            text: i == 0 ? @tr("Same as the system ({})", name) : name;
+            icon: i == Model.language ? Icons.check : Icons.language;
+            note: Model.language-notes[i];
+            active: i == Model.language;
+            clicked => { Model.language = i; Model.save(); }
+        }
+    }
+    Paragraph { text: @tr("Programs from elsewhere change after the next login."); color: Theme.dim; font-size: Theme.small; }
+    Group {
+        Line { text: @tr("Use this language on the login screen"); Button { text: @tr("Apply"); enabled: Model.task != Task.busy; clicked => { Model.use-at-login("language"); } } }
+    }
+}
+
+component KeyboardPage inherits PageFrame {
+    title: @tr("Keyboard and mouse");
+    Group {
+        title: @tr("Keyboard layouts");
+        for layout[i] in Model.layouts: Line {
+            text: layout.name;
+            note: i == 0 ? @tr("Active after login") : "";
+            Button { layout-order: Theme.rtl ? 2 : 1; flat: true; icon: Icons.up; hint: @tr("Move up"); visible: i > 0; clicked => { Model.raise-layout(i); } }
+            Button { layout-order: Theme.rtl ? 1 : 2; flat: true; icon: Icons.close; hint: @tr("Remove"); enabled: Model.layouts.length > 1; clicked => { Model.remove-layout(i); } }
+        }
+        Separator { }
+        Line {
+            choice := Dropdown { layout-order: Theme.rtl ? 3 : 1; hint: @tr("Layout"); options: Model.layout-choices; selected(i) => { Model.layout-picked(i); } }
+            Dropdown { layout-order: 2; hint: @tr("Variant"); options: Model.variant-choices; index <=> Model.variant-choice; enabled: Model.variant-choices.length > 1; }
+            Button { layout-order: Theme.rtl ? 1 : 3; icon: Icons.plus; hint: @tr("Add layout"); clicked => { Model.add-layout(choice.index, Model.variant-choice); } }
+        }
+        if Model.layouts.length > 1: Line { note: @tr("Super+Space switches to the next layout."); }
+        Line { text: @tr("Use these layouts on the login screen"); Button { text: @tr("Apply"); enabled: Model.task != Task.busy; clicked => { Model.use-at-login("keyboard"); } } }
+    }
+    Group {
+        title: @tr("Key repeat");
+        SliderLine {
+            text: @tr("Delay"); minimum: 150; maximum: 1000; step: 50;
+            value: Model.repeat-delay; shown: round(self.value) + " ms";
+            released(new) => { Model.repeat-delay = round(new); Model.save(); }
+        }
+        SliderLine {
+            text: @tr("Speed"); minimum: 5; maximum: 60; step: 5;
+            value: Model.repeat-rate; shown: round(self.value) + "/s";
+            released(new) => { Model.repeat-rate = round(new); Model.save(); }
+        }
+    }
+    Group {
+        title: @tr("Mouse and touchpad");
+        SliderLine { text: @tr("Pointer speed"); minimum: -1; maximum: 1; step: 0.1; value <=> Model.pointer-speed; released => { Model.save(); } }
+        SwitchLine { text: @tr("Content follows the fingers when scrolling"); checked <=> Model.natural-scroll; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Tap the touchpad to click"); checked <=> Model.tap; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Left-handed"); note: @tr("Swaps the mouse buttons"); checked <=> Model.left-handed; toggled => { Model.save(); } }
+    }
+}
+
+component DisplayPage inherits PageFrame {
+    title: @tr("Display");
+    for output[i] in Model.outputs: Group {
+        title: output.name + (output.description == "" ? "" : "  ·  " + output.description);
+        if Model.outputs.length > 1: SwitchLine { text: @tr("Use this display"); checked: output.on; toggled(on) => { Model.change-output(i, on, output.mode, output.scale); } }
+        Line { text: @tr("Resolution"); Dropdown { hint: @tr("Resolution"); options: output.modes; index: output.mode; selected(mode) => { Model.change-output(i, output.on, mode, output.scale); } } }
+        Line { text: @tr("Size of everything"); Dropdown { hint: @tr("Size of everything"); options: output.scales; index: output.scale; selected(scale) => { Model.change-output(i, output.on, output.mode, scale); } } }
+    }
+    if Model.outputs.length == 0: Paragraph { text: @tr("No display can be changed here."); color: Theme.dim; }
+    Group {
+        SwitchLine {
+            text: @tr("Draw with the graphics card");
+            note: @tr("Can be faster, but does not work on every old computer. Takes effect after the next login.");
+            checked <=> Model.gpu;
+            toggled => { Model.save(); }
+        }
+    }
+}
+
+component DeviceGroup inherits Group {
+    in property <bool> output;
+    in property <[string]> devices;
+    in-out property <int> device;
+    in-out property <float> volume;
+    in-out property <bool> muted;
+    Line {
+        text: @tr("Device");
+        Dropdown { hint: @tr("Device"); options: root.devices; index <=> root.device; selected(i) => { Model.pick-device(root.output, i); } }
+    }
+    SliderLine {
+        text: @tr("Volume"); minimum: 0; maximum: 1; step: 0.05;
+        value <=> root.volume; shown: round(self.value * 100) + "%";
+        released(new) => { Model.set-volume(root.output, new); }
+    }
+    SwitchLine { text: @tr("Mute"); checked <=> root.muted; toggled(on) => { Model.set-muted(root.output, on); } }
+}
+
+component SoundPage inherits PageFrame {
+    title: @tr("Sound");
+    if !Model.sound-available: Paragraph { text: @tr("The sound service is not running."); color: Theme.dim; }
+    if Model.sound-available && Model.speakers.length == 0: Paragraph { text: @tr("No sound device was found."); color: Theme.dim; }
+    if Model.speakers.length > 0: DeviceGroup {
+        title: @tr("Speakers and headphones");
+        output: true;
+        devices: Model.speakers;
+        device <=> Model.speaker;
+        volume <=> Model.speaker-volume;
+        muted <=> Model.speaker-muted;
+    }
+    if Model.microphones.length > 0: DeviceGroup {
+        title: @tr("Microphones");
+        output: false;
+        devices: Model.microphones;
+        device <=> Model.microphone;
+        volume <=> Model.microphone-volume;
+        muted <=> Model.microphone-muted;
+    }
+}
+
+component NetworkPage inherits PageFrame {
+    title: @tr("Network");
+    property <string> open-name;
+    if Model.wires.length > 0: Group {
+        title: @tr("Connections");
+        for wire in Model.wires: Fact {
+            text: wire.name;
+            value: !wire.up ? @tr("Not connected") : wire.address == "" ? @tr("Connected, no address yet") : wire.address;
+        }
+    }
+    if Model.wifi == Wifi.not-running: Paragraph { text: @tr("Wi-Fi needs the “iwd” service. The user guide shows how to install it."); color: Theme.dim; }
+    if Model.wifi == Wifi.not-allowed: Paragraph { text: @tr("Your account may not change Wi-Fi. Add it to the “netdev” group."); color: Theme.dim; }
+    if Model.wifi == Wifi.no-device: Paragraph { text: @tr("No Wi-Fi adapter was found."); color: Theme.dim; }
+    if Model.wifi == Wifi.ready: Group {
+        title: @tr("Wi-Fi");
+        for network[i] in Model.networks: VerticalLayout {
+            Item {
+                height: Theme.control * 1.2;
+                hint: network.name;
+                active: root.open-name == network.name;
+                clicked => { root.open-name = root.open-name == network.name ? "" : network.name; }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 10px;
+                    VerticalLayout { layout-order: Theme.rtl ? 4 : 1; alignment: center; Icon { icon: Icons.wifi; opacity: 0.35 + 0.65 * network.strength / 100; ink: network.connected ? Theme.accent : Theme.text; } }
+                    Label { layout-order: Theme.rtl ? 3 : 2; text: network.name; horizontal-stretch: 1; min-width: 0; font-weight: network.connected ? 600 : 400; }
+                    Label {
+                        layout-order: Theme.rtl ? 2 : 3;
+                        color: Theme.dim;
+                        font-size: Theme.small;
+                        text: Model.connecting == network.name ? @tr("Connecting…") : network.connected ? @tr("Connected") : network.known ? @tr("Saved") : "";
+                    }
+                    VerticalLayout { layout-order: Theme.rtl ? 1 : 4; alignment: center; Icon { icon: network.secured ? Icons.lock : ""; size: Theme.font-size; ink: Theme.dim; } }
+                }
+            }
+            if root.open-name == network.name: Line {
+                note: network.enterprise && !network.known ? @tr("This company network has to be set up by hand.")
+                    : Model.connect-failed == Failed.passphrase ? @tr("The password is wrong.")
+                    : Model.connect-failed == Failed.other ? @tr("Connecting did not work.") : "";
+                if !network.connected && !network.known && network.secured && !network.enterprise: secret := TextField {
+                    layout-order: Theme.rtl ? 3 : 1;
+                    width: Theme.font-size * 14;
+                    password: true;
+                    placeholder: @tr("Password");
+                    init => { self.focus(); }
+                    accepted(text) => { Model.connect(i, text); }
+                    edited(text) => { root.secret-text = text; }
+                }
+                if network.known: Button { layout-order: Theme.rtl ? 3 : 1; text: @tr("Forget"); clicked => { Model.forget(i); } }
+                if network.connected: Button { layout-order: 2; text: @tr("Disconnect"); clicked => { Model.disconnect(); } }
+                if !network.connected && !(network.enterprise && !network.known): Button {
+                    layout-order: Theme.rtl ? 1 : 3;
+                    text: @tr("Connect");
+                    primary: true;
+                    enabled: Model.connecting == "" && (network.known || !network.secured || root.secret-text.character-count >= 8);
+                    clicked => { Model.connect(i, root.secret-text); }
+                }
+            }
+        }
+        if Model.networks.length == 0: Line { note: Model.scanning ? @tr("Searching…") : @tr("No network in range."); }
+        Line { Button { text: Model.scanning ? @tr("Searching…") : @tr("Search again"); enabled: !Model.scanning; clicked => { Model.scan(); } } }
+    }
+    property <string> secret-text;
+    changed open-name => { root.secret-text = ""; }
+}
+
+component TimePage inherits PageFrame {
+    title: @tr("Date and time");
+    Group {
+        Fact { text: @tr("Now"); value: Model.now; }
+    }
+    Group {
+        title: @tr("Time zone");
+        Line { text: @tr("Region"); Dropdown { hint: @tr("Region"); options: Model.regions; index <=> Model.region; selected(i) => { Model.region-picked(i); } } }
+        Line { text: @tr("City"); Dropdown { hint: @tr("City"); options: Model.cities; index <=> Model.city; } }
+        Line { Button { text: @tr("Apply"); primary: true; enabled: Model.task != Task.busy; clicked => { Model.set-timezone(Model.city); } } }
+    }
+    Group {
+        title: @tr("Set the clock");
+        Line { text: @tr("Date"); note: @tr("Year-month-day"); TextField { width: Theme.font-size * 9; force-ltr: true; placeholder: "2026-01-31"; text <=> Model.new-date; } }
+        Line { text: @tr("Time"); note: @tr("Hours and minutes, 0:00 to 23:59"); TextField { width: Theme.font-size * 9; force-ltr: true; placeholder: "18:30"; text <=> Model.new-time; } }
+        Line {
+            note: Model.time-invalid ? @tr("This is not a valid date and time.") : "";
+            Button { text: @tr("Apply"); enabled: Model.task != Task.busy; clicked => { Model.set-clock(Model.new-date, Model.new-time); } }
+        }
+    }
+}
+
+component PowerPage inherits PageFrame {
+    title: @tr("Power");
+    if Model.battery >= 0: Group {
+        Fact { text: @tr("Battery"); value: Model.battery + "%" + (Model.charging ? "  ·  " + @tr("Charging") : ""); }
+    }
+    Group {
+        Line { text: @tr("Sleep"); note: @tr("Keeps your programs open and uses very little power"); Button { icon: Icons.sleep; text: @tr("Sleep"); clicked => { Model.power("suspend"); } } }
+        Line { text: @tr("Restart"); note: @tr("Save your work first"); Button { icon: Icons.restart; text: @tr("Restart"); clicked => { Model.power("reboot"); } } }
+        Line { text: @tr("Shut down"); note: @tr("Save your work first"); Button { icon: Icons.power; text: @tr("Shut down"); clicked => { Model.power("poweroff"); } } }
+    }
+}
+
+component ProgramsPage inherits PageFrame {
+    title: @tr("Default programs");
+    Group {
+        for handler[i] in Model.handlers: Line {
+            text: handler.kind == FileKind.web ? @tr("Web pages") : handler.kind == FileKind.mail ? @tr("E-mail")
+                : handler.kind == FileKind.text ? @tr("Text") : handler.kind == FileKind.images ? @tr("Pictures")
+                : handler.kind == FileKind.audio ? @tr("Music") : handler.kind == FileKind.video ? @tr("Videos")
+                : handler.kind == FileKind.documents ? @tr("PDF documents") : @tr("Folders");
+            if handler.options.length > 0: Dropdown { hint: parent.text; options: handler.options; index: handler.index; selected(choice) => { Model.pick-handler(i, choice); } }
+            if handler.options.length == 0: Label { text: @tr("Nothing installed"); color: Theme.dim; }
+        }
+    }
+}
+
+component AboutPage inherits PageFrame {
+    title: @tr("About this computer");
+    Group {
+        Line {
+            text: @tr("Name of this computer");
+            name := TextField { layout-order: Theme.rtl ? 2 : 1; width: Theme.font-size * 12; force-ltr: true; text: Model.hostname; accepted(text) => { Model.set-hostname(text); } }
+            Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Apply"); enabled: name.text != "" && name.text != Model.hostname && Model.task != Task.busy; clicked => { Model.set-hostname(name.text); } }
+        }
+        Fact { text: "Rusted DE"; value: Model.version; }
+        Fact { text: @tr("System"); value: Model.system; }
+        Fact { text: @tr("Kernel"); value: Model.kernel; }
+        Fact { text: @tr("Processor"); value: Model.processor; }
+        Fact { text: @tr("Memory"); value: Model.memory; }
+        Fact { text: @tr("Disk"); value: Model.disk; }
+    }
+    Paragraph {
+        color: Theme.dim;
+        font-size: Theme.small;
+        text: @tr("Rusted DE is free software under the GNU General Public License, version 3. It comes without any warranty.");
+    }
+}
+
+component Side inherits MenuRow {
+    in property <Page> page;
+    in property <string> label;
+    in property <bool> wide;
+    text: wide ? label : "";
+    hint: label;
+    selected: Model.page == page;
+    clicked => { Model.page = root.page; }
+}
+
+export component SettingsWindow inherits Window {
+    property <bool> wide: root.width > Theme.font-size * 44;
+    property <length> side-width: wide ? Theme.font-size * 15 : Theme.control + 12px;
+    property <Page> page: Model.page;
+    callback page-changed();
+    changed page => { root.page-changed(); }
+    // The text for "no picture", needed as a list entry.
+    public function text-none() -> string { return @tr("None"); }
+    public function text-standard() -> string { return @tr("Standard"); }
+
+    title: @tr("Settings");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 780px;
+    preferred-height: 540px;
+    min-width: 340px;
+    min-height: 260px;
+
+    Rectangle {
+        x: Theme.rtl ? parent.width - self.width : 0;
+        width: root.side-width;
+        background: Theme.surface;
+        Scroller {
+            x: 6px;
+            y: 6px;
+            width: parent.width - 12px;
+            height: parent.height - 12px;
+            Side { page: Page.appearance; icon: Icons.palette; label: @tr("Appearance"); wide: root.wide; }
+            Side { page: Page.panel; icon: Icons.panel; label: @tr("Panel"); wide: root.wide; }
+            Side { page: Page.language; icon: Icons.language; label: @tr("Language"); wide: root.wide; }
+            Side { page: Page.keyboard; icon: Icons.keyboard; label: @tr("Keyboard and mouse"); wide: root.wide; }
+            Side { page: Page.display; icon: Icons.display; label: @tr("Display"); wide: root.wide; }
+            Side { page: Page.sound; icon: Icons.volume; label: @tr("Sound"); wide: root.wide; }
+            Side { page: Page.network; icon: Icons.wifi; label: @tr("Network"); wide: root.wide; }
+            Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
+            Side { page: Page.power; icon: Icons.power; label: @tr("Power"); wide: root.wide; }
+            Side { page: Page.programs; icon: Icons.star; label: @tr("Default programs"); wide: root.wide; }
+            Side { page: Page.about; icon: Icons.info; label: @tr("About this computer"); wide: root.wide; }
+        }
+    }
+    content := Rectangle {
+        x: Theme.rtl ? 0 : root.side-width;
+        width: root.width - root.side-width;
+        // Only the page on screen exists in memory.
+        if root.page == Page.appearance: AppearancePage { y: 0px; }
+        if root.page == Page.panel: PanelPage { y: 0px; }
+        if root.page == Page.language: LanguagePage { y: 0px; }
+        if root.page == Page.keyboard: KeyboardPage { y: 0px; }
+        if root.page == Page.display: DisplayPage { y: 0px; }
+        if root.page == Page.sound: SoundPage { y: 0px; }
+        if root.page == Page.network: NetworkPage { y: 0px; }
+        if root.page == Page.time: TimePage { y: 0px; }
+        if root.page == Page.power: PowerPage { y: 0px; }
+        if root.page == Page.programs: ProgramsPage { y: 0px; }
+        if root.page == Page.about: AboutPage { y: 0px; }
+
+        if Model.task != Task.idle: Rectangle {
+            y: parent.height - self.height - 10px;
+            width: min(parent.width - 20px, message.preferred-width + 28px);
+            height: Theme.control;
+            border-radius: Theme.radius;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Model.task == Task.failed ? Theme.danger : Theme.border;
+            message := Label {
+                x: 14px;
+                width: parent.width - 28px;
+                text: Model.task == Task.busy ? @tr("Waiting for permission…") : Model.task == Task.done ? @tr("Done")
+                    : Model.task == Task.refused ? @tr("Not changed: permission was not given") : @tr("The change did not work");
+            }
+        }
+    }
+    if Model.confirming: Modal {
+        title: @tr("Keep this display setting?");
+        Paragraph { text: @tr("The old setting returns in {n} second." | "The old setting returns in {n} seconds." % Model.seconds-left); }
+        HorizontalLayout {
+            alignment: Theme.row-end;
+            spacing: 8px;
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Go back"); clicked => { Model.keep-display(false); } }
+            keep := Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Keep"); primary: true; clicked => { Model.keep-display(true); } }
+        }
+        dismissed => { Model.keep-display(false); }
+        init => { keep.focus(); }
+    }
+}

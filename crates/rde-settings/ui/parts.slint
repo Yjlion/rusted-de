@@ -1,0 +1,121 @@
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Switch, Slider, Scroller, Item } from "@rde/widgets.slint";
+
+// A titled card with lines in it.
+export component Group inherits VerticalLayout {
+    in property <string> title;
+    spacing: 6px;
+    if root.title != "": Label { text: root.title; font-weight: 600; color: Theme.dim; font-size: Theme.small; height: Theme.font-size * 1.6; }
+    Rectangle {
+        background: Theme.surface;
+        border-radius: Theme.radius * 1.4;
+        border-width: 1px;
+        border-color: Theme.border;
+        VerticalLayout {
+            padding: 4px;
+            @children
+        }
+    }
+}
+
+// Description at the start, control at the end.
+export component Line inherits Rectangle {
+    in property <string> text;
+    in property <string> note;
+    min-height: Theme.control * 1.35;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        spacing: 14px;
+        VerticalLayout {
+            layout-order: Theme.rtl ? 2 : 1;
+            horizontal-stretch: 1;
+            min-width: Theme.font-size * 6;
+            alignment: center;
+            if root.text != "": Paragraph { text: root.text; }
+            if root.note != "": Paragraph { text: root.note; color: Theme.dim; font-size: Theme.small; }
+        }
+        VerticalLayout {
+            layout-order: Theme.rtl ? 1 : 2;
+            horizontal-stretch: 0;
+            alignment: center;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: Theme.row-end;
+                @children
+            }
+        }
+    }
+}
+
+export component SwitchLine inherits Line {
+    in-out property <bool> checked;
+    callback toggled(bool);
+    Switch { hint: root.text; checked <=> root.checked; toggled(on) => { root.toggled(on); } }
+}
+
+export component SliderLine inherits Line {
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step;
+    in-out property <float> value;
+    in property <string> shown;
+    callback released(float);
+    Slider {
+        width: Theme.font-size * 12;
+        hint: root.text;
+        layout-order: Theme.rtl ? 2 : 1;
+        minimum: root.minimum;
+        maximum: root.maximum;
+        step: root.step;
+        value <=> root.value;
+        released(new) => { root.released(new); }
+    }
+    if root.shown != "": Label { layout-order: Theme.rtl ? 1 : 2; width: Theme.font-size * 4; text: root.shown; horizontal-alignment: Theme.end; }
+}
+
+export component Fact inherits Line {
+    in property <string> value;
+    Label { text: root.value; color: Theme.dim; max-width: Theme.font-size * 22; horizontal-alignment: Theme.end; }
+}
+
+export struct Swatch { code: string, shade: color }
+
+export component Swatches inherits HorizontalLayout {
+    in property <[Swatch]> swatches;
+    in property <string> current;
+    callback picked(string);
+    spacing: 6px;
+    for swatch in root.swatches: Rectangle {
+        width: Theme.font-size * 1.7;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: swatch.shade;
+        border-width: scope.has-focus || touch.has-hover ? 2px : 1px;
+        border-color: scope.has-focus || touch.has-hover ? Theme.text : Theme.border;
+        accessible-role: radio-button;
+        accessible-label: swatch.code;
+        accessible-checked: swatch.code == root.current;
+        accessible-action-default => { root.picked(swatch.code); }
+        if swatch.code == root.current: Icon { icon: Icons.check; size: Theme.font-size * 1.2; ink: #ffffff; }
+        scope := FocusScope {
+            key-pressed(event) => {
+                if (event.text == " " || event.text == "\n") { root.picked(swatch.code); return accept; }
+                reject
+            }
+        }
+        touch := TouchArea { clicked => { root.picked(swatch.code); } }
+    }
+}
+
+export component PageFrame inherits Scroller {
+    in property <string> title;
+    VerticalLayout {
+        padding: Theme.font-size * 1.3;
+        spacing: Theme.font-size;
+        alignment: start;
+        Heading { text: root.title; }
+        @children
+    }
+}

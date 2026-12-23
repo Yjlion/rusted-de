@@ -462,7 +462,7 @@ export component Dropdown inherits Rectangle {
     popup := PopupWindow {
         y: root.height + 2px;
         width: root.width;
-        height: min(root.options.length, 8) * Theme.control + 8px;
+        height: min(root.options.length, 8) * Theme.control + 10px;
         Rectangle {
             background: Theme.surface;
             border-radius: Theme.radius;

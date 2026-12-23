@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN" "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>Rusted DE</vendor>
+  <vendor_url>https://yjlion.github.io/rusted-de/</vendor_url>
+  <action id="io.github.yjlion.RustedDE.admin">
+    <description>Change system settings</description>
+    <description xml:lang="es">Cambiar la configuración del sistema</description>
+    <description xml:lang="fr">Modifier les réglages du système</description>
+    <description xml:lang="de">Systemeinstellungen ändern</description>
+    <description xml:lang="pt-BR">Alterar as configurações do sistema</description>
+    <description xml:lang="ru">Изменение системных настроек</description>
+    <description xml:lang="zh-CN">更改系统设置</description>
+    <description xml:lang="ja">システム設定の変更</description>
+    <description xml:lang="he">שינוי הגדרות המערכת</description>
+    <description xml:lang="yi">ענדערן סיסטעם־אײַנשטעלונגען</description>
+    <message>Your password is needed to change system settings</message>
+    <message xml:lang="es">Se necesita su contraseña para cambiar la configuración del sistema</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour modifier les réglages du système</message>
+    <message xml:lang="de">Zum Ändern der Systemeinstellungen wird Ihr Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha é necessária para alterar as configurações do sistema</message>
+    <message xml:lang="ru">Для изменения системных настроек нужен ваш пароль</message>
+    <message xml:lang="zh-CN">更改系统设置需要您的密码</message>
+    <message xml:lang="ja">システム設定を変更するにはパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי לשנות את הגדרות המערכת</message>
+    <message xml:lang="yi">מען דאַרף אײַער פּאַראָל צו ענדערן סיסטעם־אײַנשטעלונגען</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-admin</annotate>
+  </action>
+</policyconfig>

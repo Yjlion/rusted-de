@@ -1,0 +1,10 @@
+[package]
+name = "rde-admin"
+description = "Changes system settings on behalf of the settings program, through pkexec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+rustix.workspace = true

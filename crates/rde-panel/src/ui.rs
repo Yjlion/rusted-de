@@ -290,10 +290,11 @@ impl Panel {
 
     /// Updates clock and battery, then sleeps until the next full minute.
     fn tick(&self) {
+        time::follow_zone();
         let now = time::now();
         self.with_bar(|bar| {
             bar.set_clock(now.clock(self.config.borrow().panel.clock_24h).into());
-            let battery = system::battery();
+            let battery = rde_common::battery::battery();
             bar.set_battery(battery.map_or(-1, |b| b.percent));
             bar.set_charging(battery.is_some_and(|b| b.charging));
         });

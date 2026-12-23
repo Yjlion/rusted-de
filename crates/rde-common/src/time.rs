@@ -55,6 +55,53 @@ impl Local {
     }
 }
 
+/// The moment a local wall clock shows this time; `None` for impossible dates.
+pub fn to_unix(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> Option<i64> {
+    if !(1..=12).contains(&month)
+        || !(1..=days_in_month(year, month)).contains(&day)
+        || hour > 23
+        || minute > 59
+    {
+        return None;
+    }
+    // SAFETY: `tm` is plain data that `mktime` reads and normalises.
+    let unix = unsafe {
+        let mut tm: libc::tm = std::mem::zeroed();
+        tm.tm_year = year - 1900;
+        tm.tm_mon = month as i32 - 1;
+        tm.tm_mday = day as i32;
+        tm.tm_hour = hour as i32;
+        tm.tm_min = minute as i32;
+        tm.tm_isdst = -1;
+        libc::mktime(&mut tm)
+    };
+    Some(unix as i64)
+}
+
+/// The C library reads the time zone once. Programs that show a clock for a long
+/// time call this first to notice when another zone was chosen.
+pub fn follow_zone() {
+    use std::os::unix::fs::MetadataExt;
+    use std::sync::Mutex;
+    static LAST: Mutex<Option<(u64, i64)>> = Mutex::new(None);
+    let now = std::fs::symlink_metadata("/etc/localtime").ok().map(|m| (m.ino(), m.mtime()));
+    let mut last = LAST.lock().unwrap();
+    if last.is_some() && *last != now {
+        // musl reads the zone again when the text of `TZ` changes; both spellings
+        // mean the same file.
+        let next = match std::env::var("TZ").as_deref() {
+            Ok("/etc/localtime") => ":/etc/localtime",
+            Ok(own) if own != ":/etc/localtime" => return,
+            _ => "/etc/localtime",
+        };
+        // SAFETY: Rust code reads the environment under the lock `set_var` takes;
+        // C code of ours only looks at it inside the time functions, which run on
+        // this same thread.
+        unsafe { std::env::set_var("TZ", next) };
+    }
+    *last = now;
+}
+
 pub fn days_in_month(year: i32, month: u32) -> u32 {
     match month {
         2 if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 => 29,
@@ -84,6 +131,16 @@ mod tests {
         assert_eq!(weekday(2026, 12, 22), 2);
         assert_eq!(weekday(2000, 2, 29), 2);
         assert_eq!((days_in_month(1900, 2), days_in_month(2000, 2)), (28, 29));
+    }
+
+    #[test]
+    fn wall_clock_and_back() {
+        let unix = to_unix(2026, 12, 22, 18, 5).unwrap();
+        let there = local(unix);
+        assert_eq!((there.date().as_str(), there.hour, there.minute), ("2026-12-22", 18, 5));
+        assert_eq!(to_unix(2026, 2, 29, 0, 0), None);
+        assert_eq!(to_unix(2026, 13, 1, 0, 0), None);
+        assert_eq!(to_unix(2026, 1, 1, 24, 0), None);
     }
 
     #[test]

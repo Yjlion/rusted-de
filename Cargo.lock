@@ -3678,6 +3678,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-admin"
+version = "0.1.0"
+dependencies = [
+ "rde-common",
+ "rustix 1.1.7",
+]
+
+[[package]]
 name = "rde-common"
 version = "0.1.0"
 dependencies = [
@@ -3733,6 +3741,19 @@ dependencies = [
  "rde-layer",
  "rde-ui",
  "rustix 1.1.7",
+ "slint",
+ "zbus",
+]
+
+[[package]]
+name = "rde-settings"
+version = "0.1.0"
+dependencies = [
+ "rde-common",
+ "rde-ui",
+ "rustix 1.1.7",
+ "serde",
+ "serde_json",
  "slint",
  "zbus",
 ]
