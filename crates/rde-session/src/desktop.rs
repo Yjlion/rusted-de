@@ -58,6 +58,12 @@ pub fn run() -> io::Result<()> {
         command
     };
 
+    // Makes "Pictures", "Downloads" and so on in the user's language, once.
+    if desktop::in_path("xdg-user-dirs-update")
+        && let Err(error) = command("xdg-user-dirs-update").status()
+    {
+        log!("xdg-user-dirs-update: {error}");
+    }
     let mut services = start_audio(&command);
     let mut compositor = command("labwc");
     crate::choose_renderer(&config, &mut compositor);
@@ -66,6 +72,7 @@ pub fn run() -> io::Result<()> {
     let mut compositor = Running::start(&mut compositor)?;
     let result = ready.wait(&mut compositor).and_then(|variables| {
         let id = compositor.id();
+        tell_bus(&environment, &variables);
         let start = |program: &str| {
             let mut command = command(program);
             command.envs(variables.iter().map(|(name, value)| (name, value)));
@@ -79,6 +86,23 @@ pub fn run() -> io::Result<()> {
     compositor.stop();
     services.into_iter().rev().for_each(Running::stop);
     result
+}
+
+/// Programs that D-Bus starts on demand, such as the portals, are no children of the
+/// compositor and have to hear about the display in another way.
+fn tell_bus(environment: &[(String, String)], variables: &[(String, OsString)]) {
+    let mut command = Command::new("dbus-update-activation-environment");
+    command.args(environment.iter().map(|(name, value)| format!("{name}={value}")));
+    command.args(variables.iter().map(|(name, value)| {
+        let mut text = OsString::from(format!("{name}="));
+        text.push(value);
+        text
+    }));
+    match command.status() {
+        Ok(status) if status.success() => {}
+        Ok(status) => log!("dbus-update-activation-environment: {status}"),
+        Err(error) => log!("dbus-update-activation-environment: {error}"),
+    }
 }
 
 /// Keeps the panel alive until the compositor ends.

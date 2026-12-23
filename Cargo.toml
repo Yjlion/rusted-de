@@ -3,21 +3,25 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 
 [workspace.dependencies]
 rde-common = { path = "crates/rde-common" }
+rde-keys = { path = "crates/rde-keys" }
+rde-packages = { path = "crates/rde-packages" }
 rde-layer = { path = "crates/rde-layer" }
+rde-picture = { path = "crates/rde-picture" }
 rde-ui = { path = "crates/rde-ui" }
+rde-users = { path = "crates/rde-users" }
 slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software"] }
 # Only here to switch on image decoding, for which `slint` has no feature of its own.
 i-slint-core = { version = "=1.19.1", default-features = false, features = ["image-decoders", "svg"] }
 slint-build = "1.19.1"
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
-rustix = { version = "1.1", features = ["event", "fs", "process", "pipe", "system", "time"] }
+rustix = { version = "1.1", features = ["event", "fs", "process", "pipe", "pty", "stdio", "system", "time"] }
 zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] }
 
 # Small binaries: old machines have slow disks and little page cache.

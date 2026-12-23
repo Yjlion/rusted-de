@@ -9,6 +9,7 @@ license.workspace = true
 i-slint-core.workspace = true
 rde-common.workspace = true
 rde-layer.workspace = true
+rde-picture.workspace = true
 slint.workspace = true
 zbus.workspace = true
 

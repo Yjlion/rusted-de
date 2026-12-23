@@ -7,7 +7,7 @@ use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::sync::FairMutex;
 use alacritty_terminal::term::{Config, Term};
 use alacritty_terminal::tty::{self, Options, Shell};
-use std::collections::HashMap;
+use rde_common::desktop;
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -88,10 +88,13 @@ impl Tab {
                 .map(|(program, args)| Shell::new(program.clone(), args.to_vec())),
             working_directory: directory,
             drain_on_exit: true,
-            env: HashMap::from([
-                ("TERM".to_string(), "xterm-256color".to_string()),
-                ("COLORTERM".to_string(), "truecolor".to_string()),
-            ]),
+            env: [("TERM", "xterm-256color"), ("COLORTERM", "truecolor")]
+                .map(|(name, value)| (name.to_string(), value.to_string()))
+                .into_iter()
+                .chain(desktop::session_bus().map(|(name, address)| {
+                    (name.to_string(), address.to_string_lossy().into_owned())
+                }))
+                .collect(),
         };
         let pty = tty::new(&options, size.window(metrics), id)?;
         let event_loop = EventLoop::new(term.clone(), listener, pty, true, false)?;

@@ -1,10 +1,13 @@
 //! Desktop entries: finding, parsing and starting applications.
 
+use crate::look;
 use crate::{locale::Language, xdg};
 use std::collections::{BTreeMap, HashSet};
+use std::ffi::OsString;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 use std::{env, fs, io};
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -223,11 +226,30 @@ pub fn launch(app: &App, files: &[PathBuf]) -> io::Result<()> {
     spawn(&args)
 }
 
+const BUS: &str = "DBUS_SESSION_BUS_ADDRESS";
+static HIDDEN_BUS: OnceLock<OsString> = OnceLock::new();
+
+/// Slint asks the desktop portal for colours, which starts three services that stay in
+/// memory. Our colours come from our own settings, so its programs do without the session
+/// bus. To be called first in `main`; what they start gets the bus back.
+pub fn hide_session_bus() {
+    if let Some(address) = std::env::var_os(BUS) {
+        let _ = HIDDEN_BUS.set(address);
+        // SAFETY: there are no other threads yet.
+        unsafe { std::env::remove_var(BUS) };
+    }
+}
+
+/// The variable that child processes need, if `hide_session_bus` has taken it away.
+pub fn session_bus() -> Option<(&'static str, &'static OsString)> {
+    HIDDEN_BUS.get().map(|address| (BUS, address))
+}
+
 /// Starts a program that outlives us, without leaving a zombie behind.
 pub fn spawn<S: AsRef<std::ffi::OsStr>>(args: &[S]) -> io::Result<()> {
     let (program, rest) = args.split_first().ok_or(io::ErrorKind::InvalidInput)?;
     let mut command = Command::new(program);
-    command.args(rest).current_dir(xdg::home()).stdin(Stdio::null());
+    command.args(rest).envs(session_bus()).current_dir(xdg::home()).stdin(Stdio::null());
     // SAFETY: `setsid` is async-signal-safe.
     unsafe {
         command.pre_exec(|| {
@@ -240,8 +262,17 @@ pub fn spawn<S: AsRef<std::ffi::OsStr>>(args: &[S]) -> io::Result<()> {
     Ok(())
 }
 
-/// Looks up an icon file, preferring the size closest above `size`.
+/// Icon themes in the order they are searched. The first holds folders in the accent
+/// colour, the second is ours.
+const THEMES: [&str; 4] = [look::ICONS, "RDE", "hicolor", "Adwaita"];
+
+/// Looks up the icon of a program, preferring the size closest above `size`.
 pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
+    find_icon_in("apps", name, size)
+}
+
+/// `group` is a folder of the icon theme such as `places` or `mimetypes`.
+pub fn find_icon_in(group: &str, name: &str, size: u32) -> Option<PathBuf> {
     if name.is_empty() {
         return None;
     }
@@ -250,9 +281,9 @@ pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
         return path.exists().then(|| path.into());
     }
     let sizes = [size, 24, 32, 48, 64, 128, 256, 16];
-    for base in xdg::data_dirs() {
-        for theme in ["hicolor", "Adwaita"] {
-            let theme = base.join("icons").join(theme);
+    let bases = xdg::data_dirs();
+    for theme in THEMES {
+        for theme in bases.iter().map(|base| base.join("icons").join(theme)) {
             if !theme.is_dir() {
                 continue;
             }
@@ -260,13 +291,15 @@ pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
                 .chain(sizes.iter().map(|s| format!("{s}x{s}")));
             for directory in directories {
                 for extension in ["svg", "png"] {
-                    let file = theme.join(&directory).join(format!("apps/{name}.{extension}"));
+                    let file = theme.join(&directory).join(format!("{group}/{name}.{extension}"));
                     if file.exists() {
                         return Some(file);
                     }
                 }
             }
         }
+    }
+    for base in bases {
         for extension in ["svg", "png"] {
             let file = base.join(format!("pixmaps/{name}.{extension}"));
             if file.exists() {

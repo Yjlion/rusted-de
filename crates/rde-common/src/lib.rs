@@ -5,7 +5,9 @@ pub mod greeter;
 pub mod keys;
 pub mod labwc;
 pub mod locale;
+pub mod look;
 pub mod mime;
+pub mod sort;
 pub mod time;
 pub mod xdg;
 

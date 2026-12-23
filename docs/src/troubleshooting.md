@@ -29,6 +29,14 @@ answer: `addgroup NAME wheel`, then log in again.
 **Wi-Fi says that your account may not change it.**
 `addgroup NAME netdev`, then log in again.
 
+**The picture while starting is missing, or the computer hangs behind it.**
+Press Esc to see the messages. To start without it, remove `splash` from the kernel options
+in the boot menu (press `e` in GRUB). `rde-setup --undo` turns it off, together with the
+login screen.
+
+**A Flatpak program does not appear in the menu.**
+Log out and in once after installing the package `flatpak`.
+
 **Pictures have no preview.**
 Previews show PNG, JPEG, GIF, WebP and BMP up to 40 MB, in the icon view only.
 

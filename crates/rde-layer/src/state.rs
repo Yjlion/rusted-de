@@ -15,6 +15,7 @@ use smithay_client_toolkit::{
         pointer::{
             CursorIcon, PointerEvent, PointerEventKind, PointerHandler, ThemeSpec, ThemedPointer,
         },
+        touch::TouchHandler,
     },
     shell::{
         WaylandSurface,
@@ -24,11 +25,17 @@ use smithay_client_toolkit::{
 };
 use wayland_client::{
     Connection, Proxy, QueueHandle,
-    protocol::{wl_buffer, wl_keyboard, wl_output, wl_pointer, wl_seat, wl_surface},
+    protocol::{
+        wl_buffer, wl_keyboard, wl_output, wl_pointer, wl_seat, wl_shm_pool, wl_surface, wl_touch,
+    },
 };
 use wayland_protocols::wp::{
     single_pixel_buffer::v1::client::wp_single_pixel_buffer_manager_v1::WpSinglePixelBufferManagerV1,
     viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter},
+};
+use wayland_protocols_misc::zwp_virtual_keyboard_v1::client::{
+    zwp_virtual_keyboard_manager_v1::ZwpVirtualKeyboardManagerV1,
+    zwp_virtual_keyboard_v1::ZwpVirtualKeyboardV1,
 };
 use wayland_protocols_wlr::foreign_toplevel::v1::client::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManagerV1;
 
@@ -38,10 +45,18 @@ pub(crate) enum Event {
     Scale(wl_surface::WlSurface, i32),
     Frame(wl_surface::WlSurface),
     Pointer(PointerEvent),
+    Touch(TouchEvent),
     KeyFocus(wl_surface::WlSurface, bool),
     Key { sym: Keysym, utf8: Option<String>, pressed: bool },
     Toplevels,
     Outputs,
+}
+
+pub(crate) enum TouchEvent {
+    Down { id: i32, surface: wl_surface::WlSurface, position: (f64, f64) },
+    Motion { id: i32, position: (f64, f64) },
+    Up { id: i32 },
+    Cancel,
 }
 
 pub(crate) struct State {
@@ -52,6 +67,7 @@ pub(crate) struct State {
     pub shm: Shm,
     pub layer_shell: LayerShell,
     pub viewporter: Option<WpViewporter>,
+    pub virtual_keyboards: Option<ZwpVirtualKeyboardManagerV1>,
     pub single_pixel: Option<WpSinglePixelBufferManagerV1>,
     pub toplevel_manager: Option<ZwlrForeignToplevelManagerV1>,
     pub toplevels: Vec<ToplevelEntry>,
@@ -59,6 +75,7 @@ pub(crate) struct State {
     pub seat: Option<wl_seat::WlSeat>,
     pub keyboard: Option<wl_keyboard::WlKeyboard>,
     pub pointer: Option<ThemedPointer>,
+    pub touch: Option<wl_touch::WlTouch>,
     pub ctrl: bool,
     pub events: Vec<Event>,
 }
@@ -116,7 +133,9 @@ impl OutputHandler for State {
         self.events.push(Event::Outputs);
     }
     fn update_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {}
-    fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {}
+    fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {
+        self.events.push(Event::Outputs);
+    }
 }
 
 impl LayerShellHandler for State {
@@ -166,6 +185,9 @@ impl SeatHandler for State {
                     )
                     .ok();
             }
+            Capability::Touch if self.touch.is_none() => {
+                self.touch = self.seats.get_touch(qh, &seat).ok();
+            }
             _ => {}
         }
     }
@@ -183,6 +205,12 @@ impl SeatHandler for State {
                 }
             }
             Capability::Pointer => self.pointer = None,
+            Capability::Touch => {
+                if let Some(touch) = self.touch.take() {
+                    touch.release();
+                    self.events.push(Event::Touch(TouchEvent::Cancel));
+                }
+            }
             _ => {}
         }
     }
@@ -287,6 +315,66 @@ impl PointerHandler for State {
     }
 }
 
+impl TouchHandler for State {
+    fn down(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        _: &wl_touch::WlTouch,
+        _: u32,
+        _: u32,
+        surface: wl_surface::WlSurface,
+        id: i32,
+        position: (f64, f64),
+    ) {
+        self.events.push(Event::Touch(TouchEvent::Down { id, surface, position }));
+    }
+    fn up(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        _: &wl_touch::WlTouch,
+        _: u32,
+        _: u32,
+        id: i32,
+    ) {
+        self.events.push(Event::Touch(TouchEvent::Up { id }));
+    }
+    fn motion(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        _: &wl_touch::WlTouch,
+        _: u32,
+        id: i32,
+        position: (f64, f64),
+    ) {
+        self.events.push(Event::Touch(TouchEvent::Motion { id, position }));
+    }
+    fn shape(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        _: &wl_touch::WlTouch,
+        _: i32,
+        _: f64,
+        _: f64,
+    ) {
+    }
+    fn orientation(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        _: &wl_touch::WlTouch,
+        _: i32,
+        _: f64,
+    ) {
+    }
+    fn cancel(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &wl_touch::WlTouch) {
+        self.events.push(Event::Touch(TouchEvent::Cancel));
+    }
+}
+
 impl ShmHandler for State {
     fn shm_state(&mut self) -> &mut Shm {
         &mut self.shm
@@ -313,7 +401,15 @@ macro_rules! ignore_events {
         }
     )+};
 }
-ignore_events!(WpViewporter, WpViewport, WpSinglePixelBufferManagerV1, wl_buffer::WlBuffer);
+ignore_events!(
+    WpViewporter,
+    WpViewport,
+    WpSinglePixelBufferManagerV1,
+    ZwpVirtualKeyboardManagerV1,
+    ZwpVirtualKeyboardV1,
+    wl_buffer::WlBuffer,
+    wl_shm_pool::WlShmPool
+);
 
 delegate_registry!(State);
 smithay_client_toolkit::delegate_dispatch2!(State);

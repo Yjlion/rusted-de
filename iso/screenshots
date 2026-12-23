@@ -119,6 +119,24 @@ with Machine(sys.argv[1] if len(sys.argv) > 1 else None) as vm:
     shoot("settings")
     close("rde-settings")
 
+    config('language = ""')
+    start("rde-settings users", 3)
+    vm.click(560, 190)
+    shoot("users")
+    close("rde-settings")
+
+    start("rde-software", 45)
+    shoot("software")
+    close("rde-software")
+
+    vm.check("printf 'Milk\\nBread\\nApples\\n' >~/Documents/Shopping.txt")
+    start("rde-editor ~/Documents/Shopping.txt")
+    start("rde-calculator")
+    vm.type("3*(4+5)^2\n")
+    start("rde-keyboard")
+    shoot("programs")
+    close("rde-keyboard", "rde-calculator", "rde-editor")
+
     config('language = "he"\n[input]\nlayouts = ["il", "us"]')
     start("rde-files ~/Documents")
     vm.click(972, 752)

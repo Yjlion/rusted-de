@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Characters
+Name[es]=Caracteres
+Name[fr]=Caractères
+Name[de]=Zeichen
+Name[pt_BR]=Caracteres
+Name[ru]=Символы
+Name[zh_CN]=字符
+Name[ja]=文字一覧
+Name[he]=תווים
+Name[yi]=אותיות און צייכנס
+Comment=Find and type special characters
+Comment[es]=Buscar y escribir caracteres especiales
+Comment[fr]=Trouver et saisir des caractères spéciaux
+Comment[de]=Besondere Zeichen finden und tippen
+Comment[pt_BR]=Encontrar e digitar caracteres especiais
+Comment[ru]=Поиск и ввод особых символов
+Comment[zh_CN]=查找并输入特殊字符
+Comment[ja]=特殊文字を探して入力
+Comment[he]=חיפוש והקלדה של תווים מיוחדים
+Comment[yi]=געפֿינען און שרײַבן באַזונדערע צייכנס
+Exec=rde-characters
+Icon=rde-characters
+Categories=Utility;
+StartupNotify=false

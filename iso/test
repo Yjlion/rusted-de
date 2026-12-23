@@ -17,6 +17,7 @@ parser.add_argument("--memory", type=int, default=1024)
 parser.add_argument("--iso")
 options = parser.parse_args()
 pictures = ROOT / "out/test"
+BACKGROUND = (0x2f, 0x45, 0x50)
 failed = []
 
 
@@ -34,8 +35,32 @@ def test(name):
     return run
 
 
+def near(colour, other):
+    return all(abs(a - b) < 6 for a, b in zip(colour, other))
+
+
+def splash(seconds):
+    """Waits for the boot picture: the plain background, and the logo on it."""
+    end = time.time() + seconds
+    while time.time() < end:
+        width, height, data = vm.pixels()
+        at = lambda x, y: tuple(data[3 * (y * width + x):][:3])
+        logo = at(width // 2 - 40, height // 2 - 52)
+        if near(at(5, 5), BACKGROUND) and near(logo, (0xc8, 0x55, 0x3d)):
+            return
+        # Taking pictures more often slows the firmware down a lot.
+        time.sleep(1)
+    raise AssertionError(f"no picture within {seconds} s")
+
+
 begin = time.time()
 with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
+    @test("picture while starting")
+    def _():
+        splash(180)
+        vm.picture(pictures / "splash.png")
+        print(f"        after {time.time() - begin:.0f} s")
+
     try:
         vm.login(300)
     except TimeoutError as error:
@@ -52,12 +77,28 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
 
     @test("nothing unexpected runs")
     def _():
-        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd udevd
+        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd dhcpcd-run-hook udevd
             getty login ash sh rde-session dbus-run-session labwc rde-panel rde-polkit-agent pipewire wireplumber
-            pipewire-pulse ps awk sort logger Xwayland""".split()
+            pipewire-pulse ps awk sort logger Xwayland dconf-service""".split()
         names = vm.check("ps -o ppid,comm | awk '$1 != 2 && $2 != \"kthreadd\" { print $2 }' | sort -u").split()
         extra = [n for n in names if not any(k[:15] == n[:15] for k in known) and n != "COMMAND"]
         assert not extra, f"also running: {extra}"
+
+    @test("wallpaper and folders of the user")
+    def _():
+        vm.check("! pgrep swaybg && test -d ~/Pictures && test -d ~/Downloads")
+        colours = {vm.pixel(x, y) for x in (0.1, 0.5, 0.9) for y in (0.1, 0.5, 0.85)}
+        assert len(colours) > 4, f"one colour everywhere: {colours}"
+
+    @test("every program opens")
+    def _():
+        vm.check("export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0")
+        for name in ["calculator", "editor", "viewer", "characters", "keyboard", "software"]:
+            vm.check(f"(rde-{name} >/tmp/{name}.log 2>&1 &)")
+            time.sleep(4 if name == "software" else 2.5)
+            vm.picture(pictures / f"rde-{name}.png")
+            vm.check(f"pkill -x rde-{name}; cat /tmp/{name}.log")
+            time.sleep(0.5)
 
     @test("polkit agent is registered for the session")
     def _():
@@ -129,6 +170,42 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         assert result()[0] == 0, result()
         assert vm.check("date +%Z") == "JST"
 
+    def allowed(command, password="live"):
+        in_window(command)
+        dialog()
+        vm.type(password + "\n")
+        return result(120)
+
+    @test("users: added, changed, only by administrators")
+    def _():
+        tool = "pkexec /usr/libexec/rde-users"
+        code, said = allowed(f"echo secret99 | {tool} manage add dana normal 'Dana Example'")
+        assert code == 0, said
+        # Another action, which wants the password of the user instead.
+        in_window(f"echo live | {tool} own-password")
+        dialog()
+        vm.picture(pictures / "own-password.png")
+        vm.type("live\n")
+        assert result()[0] == 0, result()
+        assert allowed(f"{tool} manage remove live delete")[0] == 13
+        vm.check("id dana | grep -q video && test -d /home/dana")
+
+    @test("packages: lists without a password, changes with one")
+    def _():
+        tool = "pkexec /usr/libexec/rde-packages"
+        code, said = allowed(f"{tool} change add sl")
+        assert code == 0, said
+        vm.check("test -x /usr/bin/sl")
+        # The password is remembered for a few minutes.
+        in_window(f"{tool} change remove sl")
+        code, said = result(60)
+        assert code == 0 and not vm.run("test -e /usr/bin/sl")[0] == 0, said
+        in_window(f"{tool} refresh")
+        code, said = result(120)
+        assert code == 0, said
+        in_window(f"{tool} change remove labwc")
+        assert result()[0] == 1, result()
+
     @test("sound")
     def _():
         in_window("aplay -q /usr/share/sounds/alsa/Front_Center.wav")
@@ -192,5 +269,42 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         vm.wait_for("! pgrep -x rde-greeter && ! pgrep -x cage", 10)
         time.sleep(3)
         vm.picture(pictures / "desktop-again.png")
+
+    @test("another user logs in with the keyboard on the screen")
+    def _():
+        vm.key("super-enter")
+        time.sleep(2)
+        vm.type("labwc --exit\n")
+        vm.wait_for("pgrep -x rde-greeter", 30)
+        time.sleep(3)
+        vm.key("up")
+        vm.key("down")
+        time.sleep(2)
+        # The first of the four buttons at the end of the bar.
+        vm.click(885, 743, pause=1.5)
+        vm.picture(pictures / "greeter-keyboard.png")
+        width, height = vm.size
+        # Rows and keys as KeyboardView lays them out for a US keyboard.
+        top, unit = height - 44 - 14 * 17, (14 * 17 - 6) / 5
+        rows = {0: ("`1234567890-=", 0, 1.9), 1: ("qwertyuiop[]\\", 1.4, 0), 2: ("asdfghjkl;'", 1.7, 2),
+                3: ("<zxcvbnm,./", 1.3, 2)}
+        for key in "secret99\n":
+            row = next(i for i, (keys, *_) in rows.items() if key in keys + "\n" * (i == 2))
+            keys, before, after = rows[row]
+            place = len(keys) + after / 2 if key == "\n" else keys.index(key) + 0.5
+            x = 3 + (before + place) * (width - 6) / (before + len(keys) + after)
+            vm.click(int(x), int(top + 3 + (row + 0.5) * unit), pause=0.2)
+        vm.wait_for("pgrep -u dana -x rde-panel", 30)
+        time.sleep(3)
+        vm.picture(pictures / "desktop-dana.png")
+        vm.wait_for("ls -d /home/dana/Pictures", 5)
+
+    @test("picture while stopping")
+    def _():
+        vm.serial.sendall(b"doas poweroff\n")
+        time.sleep(1)
+        vm.serial.sendall(b"live\n")
+        splash(20)
+        vm.picture(pictures / "splash-end.png")
 
 sys.exit(bool(failed))

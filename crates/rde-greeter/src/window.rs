@@ -3,7 +3,9 @@ use crate::ipc::{ErrorType, Greetd, MessageType, Request, Response};
 use rde_common::config::parse_color;
 use rde_common::greeter::{CHANGED_LAYOUT, State};
 use rde_common::{Config, apply_theme, locale, log, time};
-use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel};
+use rde_keys::Layout;
+use slint::platform::WindowEvent;
+use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::io;
@@ -57,9 +59,12 @@ fn with(action: impl FnOnce(&App)) {
     }
 }
 
-fn strings<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> ModelRc<SharedString> {
-    let items = items.into_iter().map(|s| SharedString::from(s.as_ref()));
+fn model<T: Clone + 'static>(items: impl IntoIterator<Item = T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from_iter(items))
+}
+
+fn strings<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> ModelRc<SharedString> {
+    model(items.into_iter().map(|s| SharedString::from(s.as_ref())))
 }
 
 pub fn run() -> Result<i32, Box<dyn Error>> {
@@ -122,6 +127,21 @@ impl App {
                 let _ = slint::quit_event_loop();
             })
         });
+        window.on_key_typed(|text| {
+            with(|app| {
+                let text = SharedString::from(rde_keys::typed(&text));
+                let window = app.window.window();
+                window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+                window.dispatch_event(WindowEvent::KeyReleased { text });
+            })
+        });
+        window.on_keyboard_toggled(|| {
+            with(|app| {
+                app.state.borrow_mut().keyboard = app.window.get_keyboard();
+                app.save();
+                app.fill_keys();
+            })
+        });
         window.on_power(|action| {
             if let Err(error) = Command::new("loginctl").arg(action.as_str()).spawn() {
                 log!("{action}: {error}");
@@ -164,6 +184,29 @@ impl App {
         window.set_layouts(strings(layouts.iter().map(|l| l.to_uppercase())));
         let layout = layouts.iter().position(|l| Some(l) == state.layout.as_ref());
         window.set_layout(layout.unwrap_or(0) as i32);
+        window.set_keyboard(state.keyboard);
+        self.fill_keys();
+    }
+
+    /// The keys are worked out only once somebody wants to see them.
+    fn fill_keys(&self) {
+        let window = &self.window;
+        if !window.get_keyboard() || window.get_keys().row_count() > 0 {
+            return;
+        }
+        let config = self.config.borrow();
+        let layout = config.input.layouts.get(window.get_layout() as usize);
+        let layout = layout.and_then(|l| Layout::new(l)).or_else(|| Layout::new("us"));
+        let Some(layout) = layout else {
+            log!("no keyboard layout for the screen");
+            return;
+        };
+        window.set_keys(model(layout.rows.iter().map(|row| {
+            model(row.iter().map(|key| KeyCap {
+                code: key.code as i32,
+                labels: strings(key.labels.iter().map(|l| rde_keys::shown(l))),
+            }))
+        })));
     }
 
     /// Wakes up once a minute.

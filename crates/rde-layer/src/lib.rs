@@ -3,13 +3,17 @@
 //! The loop sleeps in `poll` until the compositor, another thread or a Slint
 //! timer needs it, so an idle panel uses no CPU time.
 
+mod background;
 mod keys;
 mod state;
 mod toplevel;
+mod typing;
 mod window;
 
+pub use background::{Background, Pixels, background};
 pub use smithay_client_toolkit::shell::wlr_layer::{Anchor, KeyboardInteractivity, Layer};
 pub use toplevel::{Toplevel, ToplevelAction};
+pub use typing::{Modifiers, VirtualKeyboard, virtual_keyboard};
 
 use rustix::event::{EventfdFlags, PollFd, PollFlags, eventfd, poll};
 use slint::platform::{
@@ -28,7 +32,7 @@ use smithay_client_toolkit::{
     },
     shm::Shm,
 };
-use state::{Event, Ignore, State};
+use state::{Event, Ignore, State, TouchEvent};
 use std::cell::RefCell;
 use std::error::Error;
 use std::os::fd::{AsFd, OwnedFd};
@@ -38,7 +42,7 @@ use std::time::Duration;
 use wayland_client::{
     Connection, EventQueue, QueueHandle,
     globals::registry_queue_init,
-    protocol::{wl_buffer::WlBuffer, wl_surface::WlSurface},
+    protocol::{wl_buffer::WlBuffer, wl_output::WlOutput, wl_surface::WlSurface},
 };
 use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
 use window::LayerWindow;
@@ -76,19 +80,21 @@ impl Default for LayerOptions {
 }
 
 impl LayerOptions {
+    /// Without an output the compositor picks one.
     fn create(
         &self,
         state: &State,
         qh: &QueueHandle<State>,
         surface: WlSurface,
         (width, height): (u32, u32),
+        output: Option<&WlOutput>,
     ) -> LayerSurface {
         let layer = state.layer_shell.create_layer_surface(
             qh,
             surface,
             self.layer,
             Some(self.namespace),
-            None,
+            output,
         );
         let (top, right, bottom, left) = self.margin;
         layer.set_anchor(self.anchor);
@@ -110,12 +116,21 @@ pub(crate) struct Shared {
     state: RefCell<State>,
     windows: RefCell<Vec<Weak<LayerWindow>>>,
     solids: RefCell<Vec<Weak<SolidInner>>>,
+    backgrounds: RefCell<Vec<Weak<background::Inner>>>,
+    finger: RefCell<Option<Finger>>,
     next_options: RefCell<Option<LayerOptions>>,
     toplevel_callback: RefCell<Option<ToplevelCallback>>,
     key_focus: RefCell<Weak<LayerWindow>>,
     tasks: Tasks,
     wake: Arc<OwnedFd>,
     quit: Arc<Mutex<bool>>,
+}
+
+/// The finger that currently plays the mouse.
+struct Finger {
+    id: i32,
+    surface: WlSurface,
+    position: (f64, f64),
 }
 
 thread_local! {
@@ -139,6 +154,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         shm: Shm::bind(&globals, &qh)?,
         layer_shell: LayerShell::bind(&globals, &qh)?,
         viewporter: globals.bind(&qh, 1..=1, Ignore).ok(),
+        virtual_keyboards: globals.bind(&qh, 1..=1, Ignore).ok(),
         single_pixel: globals.bind(&qh, 1..=1, Ignore).ok(),
         toplevel_manager: state::bind_toplevels(&globals, &qh),
         toplevels: Vec::new(),
@@ -146,6 +162,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         seat: None,
         keyboard: None,
         pointer: None,
+        touch: None,
         ctrl: false,
         events: Vec::new(),
     };
@@ -157,6 +174,8 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         state: RefCell::new(state),
         windows: RefCell::default(),
         solids: RefCell::default(),
+        backgrounds: RefCell::default(),
+        finger: RefCell::default(),
         next_options: RefCell::default(),
         toplevel_callback: RefCell::default(),
         key_focus: RefCell::default(),
@@ -244,7 +263,7 @@ pub fn solid(
     );
     let surface = state.compositor.create_surface(&shared.qh);
     let viewport = state.viewporter.as_ref()?.get_viewport(&surface, &shared.qh, Ignore);
-    let layer = options.create(&state, &shared.qh, surface, options.size);
+    let layer = options.create(&state, &shared.qh, surface, options.size, None);
     let inner = Rc::new(SolidInner { layer, buffer, viewport, pressed: Rc::new(pressed) });
     shared.solids.borrow_mut().push(Rc::downgrade(&inner));
     Some(Solid(inner))
@@ -330,6 +349,12 @@ impl Shared {
         solids.iter().filter_map(Weak::upgrade).find(|s| s.layer.wl_surface() == surface)
     }
 
+    fn live_backgrounds(&self) -> Vec<Rc<background::Inner>> {
+        let mut backgrounds = self.backgrounds.borrow_mut();
+        backgrounds.retain(|b| b.strong_count() > 0);
+        backgrounds.iter().filter_map(Weak::upgrade).collect()
+    }
+
     fn run(&self) -> Result<(), Box<dyn Error>> {
         loop {
             update_timers_and_animations();
@@ -410,14 +435,21 @@ impl Shared {
                     surface.commit();
                 } else if let Some(window) = self.window_of(&surface) {
                     window.configure(w, h);
+                } else {
+                    let backgrounds = self.live_backgrounds();
+                    let _ = backgrounds.iter().any(|b| b.configure(self, &surface, w, h));
                 }
             }
             Event::Closed(surface) => {
                 if let Some(window) = self.window_of(&surface) {
                     window.closed();
                 }
+                self.live_backgrounds().iter().for_each(|b| b.closed(&surface));
             }
-            Event::Outputs => self.live_windows().iter().for_each(|w| w.map()),
+            Event::Outputs => {
+                self.live_windows().iter().for_each(|w| w.map());
+                self.live_backgrounds().iter().for_each(|b| b.cover(self));
+            }
             Event::Scale(surface, scale) => {
                 if let Some(window) = self.window_of(&surface) {
                     window.set_scale(scale);
@@ -442,6 +474,7 @@ impl Shared {
                 }
             }
             Event::Pointer(event) => self.pointer(event),
+            Event::Touch(event) => self.touch(event),
             Event::KeyFocus(surface, focused) => {
                 let Some(window) = self.window_of(&surface) else { return };
                 if focused {
@@ -469,6 +502,60 @@ impl Shared {
                 } else {
                     WindowEvent::KeyReleased { text }
                 });
+            }
+        }
+    }
+
+    /// Slint is told about a mouse. A second finger lifts the first one, so that keys
+    /// of a keyboard may overlap when somebody types fast.
+    fn touch(&self, event: TouchEvent) {
+        let at = |(x, y): (f64, f64)| LogicalPosition::new(x as f32, y as f32);
+        let left = PointerEventButton::Left;
+        let lift = || {
+            let Some(finger) = self.finger.borrow_mut().take() else { return };
+            if let Some(window) = self.window_of(&finger.surface) {
+                let position = at(finger.position);
+                window.dispatch(WindowEvent::PointerReleased { position, button: left });
+                window.dispatch(WindowEvent::PointerExited);
+            }
+        };
+        match event {
+            TouchEvent::Down { id, surface, position } => {
+                lift();
+                if let Some(solid) = self.solid_of(&surface) {
+                    let pressed = solid.pressed.clone();
+                    drop(solid);
+                    pressed(0x110);
+                } else if let Some(window) = self.window_of(&surface) {
+                    *self.finger.borrow_mut() = Some(Finger { id, surface, position });
+                    let position = at(position);
+                    window.dispatch(WindowEvent::PointerMoved { position });
+                    window.dispatch(WindowEvent::PointerPressed { position, button: left });
+                }
+            }
+            TouchEvent::Motion { id, position } => {
+                let surface = match &mut *self.finger.borrow_mut() {
+                    Some(finger) if finger.id == id => {
+                        finger.position = position;
+                        finger.surface.clone()
+                    }
+                    _ => return,
+                };
+                if let Some(window) = self.window_of(&surface) {
+                    window.dispatch(WindowEvent::PointerMoved { position: at(position) });
+                }
+            }
+            TouchEvent::Up { id } => {
+                if self.finger.borrow().as_ref().is_some_and(|f| f.id == id) {
+                    lift();
+                }
+            }
+            TouchEvent::Cancel => {
+                // Leaving first, or the release would count as a click.
+                let surface = self.finger.borrow_mut().take().map(|f| f.surface);
+                if let Some(window) = surface.and_then(|s| self.window_of(&s)) {
+                    window.dispatch(WindowEvent::PointerExited);
+                }
             }
         }
     }

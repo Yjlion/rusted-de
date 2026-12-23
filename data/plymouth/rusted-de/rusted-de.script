@@ -1,0 +1,95 @@
+# The default background of the desktop, #2f4550, so that nothing flashes in between.
+Window.SetBackgroundTopColor(0.184, 0.271, 0.314);
+Window.SetBackgroundBottomColor(0.184, 0.271, 0.314);
+# Old computers have better things to do while they start.
+Plymouth.SetRefreshRate(20);
+
+middle_x = Window.GetX() + Window.GetWidth() / 2;
+middle_y = Window.GetY() + Window.GetHeight() / 2;
+
+fun place(sprite, image, y, z) {
+    sprite.SetImage(image);
+    sprite.SetPosition(Math.Int(middle_x - image.GetWidth() / 2), Math.Int(y), z);
+}
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite();
+place(logo.sprite, logo.image, middle_y - 100, 1);
+
+# How long a start takes is not known, so the bar only shows that something happens.
+track.image = Image("track.png");
+track.sprite = Sprite();
+place(track.sprite, track.image, middle_y + 50, 1);
+bar.image = Image("bar.png");
+bar.sprite = Sprite(bar.image);
+bar.sprite.SetPosition(Math.Int(middle_x - 100), Math.Int(middle_y + 50), 2);
+bar.time = 0;
+
+fun refresh() {
+    bar.time++;
+    way = (1 - Math.Cos(bar.time * 0.09)) / 2;
+    bar.sprite.SetX(Math.Int(middle_x - 100 + way * (track.image.GetWidth() - bar.image.GetWidth())));
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun show_bar(opacity) {
+    track.sprite.SetOpacity(opacity);
+    bar.sprite.SetOpacity(opacity);
+}
+
+question.image = Image("field.png");
+question.field = Sprite();
+question.text = Sprite();
+question.answer = Sprite();
+question.dot = Image("dot.png");
+
+fun ask(text) {
+    show_bar(0);
+    place(question.field, question.image, middle_y + 60, 1);
+    place(question.text, Image.Text(text, 1, 1, 1), middle_y + 25, 1);
+    question.field.SetOpacity(1);
+    question.text.SetOpacity(1);
+}
+
+fun show_password(text, count) {
+    ask(text);
+    question.answer.SetOpacity(0);
+    # More dots than fit into the field say nothing new.
+    for (i = 0; i < 18; i++) {
+        if (!question.dots[i]) {
+            question.dots[i] = Sprite(question.dot);
+            question.dots[i].SetPosition(Math.Int(middle_x - 126 + i * 14), Math.Int(middle_y + 73), 2);
+        }
+        if (i < count) question.dots[i].SetOpacity(1);
+        else question.dots[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(show_password);
+
+fun show_question(text, answer) {
+    ask(text);
+    place(question.answer, Image.Text(answer, 1, 1, 1), middle_y + 69, 2);
+    question.answer.SetOpacity(1);
+}
+Plymouth.SetDisplayQuestionFunction(show_question);
+
+fun show_normal() {
+    question.field.SetOpacity(0);
+    question.text.SetOpacity(0);
+    question.answer.SetOpacity(0);
+    for (i = 0; question.dots[i]; i++) question.dots[i].SetOpacity(0);
+    show_bar(1);
+}
+Plymouth.SetDisplayNormalFunction(show_normal);
+
+message = Sprite();
+fun show_message(text) {
+    place(message, Image.Text(text, 1, 1, 1), middle_y + 130, 1);
+    message.SetOpacity(1);
+}
+Plymouth.SetDisplayMessageFunction(show_message);
+
+fun hide_message(text) {
+    message.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message);

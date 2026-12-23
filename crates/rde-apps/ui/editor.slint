@@ -1,0 +1,269 @@
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, MenuRow, Modal } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog } from "chooser.slint";
+
+export enum EditorNote { none, too-large, not-text, denied, missing, failed, read-only, changed }
+export enum EditorAction { new, open, save, save-as, find, undo, redo, cut, copy, paste, select-all, larger, smaller, normal-size, wrap, reload }
+
+component FindBar inherits VerticalLayout {
+    in-out property <string> query <=> field.text;
+    in-out property <string> replacement <=> other.text;
+    in property <int> matches;
+    in property <int> wanted;
+    callback find(bool);
+    callback replace();
+    callback replace-all();
+    callback changed-query();
+    callback close();
+    changed wanted => { field.focus(); field.select-all(); }
+    init => { field.focus(); field.select-all(); }
+    padding: 6px;
+    padding-top: 0px;
+    spacing: 6px;
+    HorizontalLayout {
+        spacing: 6px;
+        field := TextField {
+            layout-order: Theme.rtl ? 5 : 1;
+            horizontal-stretch: 1;
+            placeholder: @tr("Find");
+            edited => { root.changed-query(); }
+            accepted => { root.find(false); }
+        }
+        Label { layout-order: Theme.rtl ? 4 : 2; color: Theme.dim; text: root.matches < 0 || field.text == "" ? "" : root.matches == 0 ? @tr("Nothing found") : "" + root.matches; }
+        Button { layout-order: 3; flat: true; icon: Icons.up; hint: @tr("Previous"); clicked => { root.find(true); } }
+        Button { layout-order: Theme.rtl ? 2 : 4; flat: true; icon: Icons.down; hint: @tr("Next"); clicked => { root.find(false); } }
+        Button { layout-order: Theme.rtl ? 1 : 5; flat: true; icon: Icons.close; hint: @tr("Close"); clicked => { root.close(); } }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        other := TextField { layout-order: Theme.rtl ? 3 : 1; horizontal-stretch: 1; placeholder: @tr("Replace with"); accepted => { root.replace(); } }
+        Button { layout-order: 2; text: @tr("Replace"); enabled: field.text != ""; clicked => { root.replace(); } }
+        Button { layout-order: Theme.rtl ? 1 : 3; text: @tr("Replace all"); enabled: field.text != ""; clicked => { root.replace-all(); } }
+    }
+}
+
+export component EditorWindow inherits Window {
+    in property <string> name;
+    in property <bool> modified;
+    in-out property <string> text <=> input.text;
+    in property <EditorNote> note;
+    in property <string> detail;
+    // Asks what to do with changes.
+    in property <bool> asking;
+    in-out property <bool> wrap: true;
+    in-out property <bool> finding;
+    in property <float> zoom: 1;
+    in property <int> line: 1;
+    in property <int> column: 1;
+    in property <int> matches: -1;
+    in property <string> ending;
+    callback act(EditorAction);
+    callback edited();
+    callback moved(int);
+    in-out property <string> query;
+    in-out property <string> replacement;
+    property <int> find-wanted;
+    callback tab();
+    callback count(string);
+    callback find(string, bool);
+    callback replace(string, string);
+    callback replace-all(string, string);
+    // Ctrl combinations; true if they were used.
+    callback key(string, bool) -> bool;
+    // 0: save, 1: do not save, 2: go back.
+    callback answered(int);
+
+    public function select(from: int, to: int) { input.set-selection-offsets(from, to); }
+    public function focus-text() { input.focus(); }
+    public function show-find() { root.finding = true; root.find-wanted += 1; }
+    out property <int> cursor: input.cursor-position-byte-offset;
+    out property <int> anchor: input.anchor-position-byte-offset;
+    function reveal(x: length, y: length) {
+        // The cursor position is the top of its line.
+        if (y + flick.content-y < 0) {
+            flick.content-y = min(0px, -y + flick.pad);
+        } else if (y + Theme.font-size * root.zoom * 1.6 + flick.content-y > view.height) {
+            flick.content-y = view.height - y - Theme.font-size * root.zoom * 1.6;
+        }
+        if (!root.wrap) {
+            if (x + flick.content-x < flick.pad) {
+                flick.content-x = min(0px, -x + flick.pad);
+            } else if (x + flick.content-x > view.width - flick.pad) {
+                flick.content-x = view.width - x - flick.pad;
+            }
+        }
+    }
+    public function undo() { input.undo(); }
+    public function redo() { input.redo(); }
+    public function cut() { input.cut(); }
+    public function copy() { input.copy(); }
+    public function paste() { input.paste(); }
+    public function select-all() { input.select-all(); }
+    public function to-top() { flick.content-x = 0; flick.content-y = 0; }
+
+    title: (root.modified ? "• " : "") + (root.name == "" ? @tr("Untitled") : root.name) + " – " + @tr("Text editor");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    changed height => { root.make-room(); }
+    init => { root.make-room(); input.focus(); }
+    function make-room() { Chooser.room = clamp(root.height - Theme.font-size * 18, Theme.font-size * 6, Theme.font-size * 20); }
+    preferred-width: 760px;
+    preferred-height: 540px;
+    min-width: 300px;
+    min-height: 200px;
+
+    menu := PopupWindow {
+        x: Theme.rtl ? 6px : root.width - self.width - 6px;
+        y: bar.height;
+        width: Theme.font-size * 19;
+        height: menu-rows.preferred-height + 10px;
+        Rectangle {
+            background: Theme.surface;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.border;
+            menu-rows := VerticalLayout {
+                padding: 5px;
+                MenuRow { text: @tr("Save as…"); note: "Ctrl+Shift+S"; clicked => { root.act(EditorAction.save-as); } }
+                MenuRow { text: @tr("Undo"); note: "Ctrl+Z"; clicked => { root.act(EditorAction.undo); } }
+                MenuRow { text: @tr("Redo"); note: "Ctrl+Y"; clicked => { root.act(EditorAction.redo); } }
+                MenuRow { text: @tr("Cut"); note: "Ctrl+X"; clicked => { root.act(EditorAction.cut); } }
+                MenuRow { text: @tr("Copy"); note: "Ctrl+C"; clicked => { root.act(EditorAction.copy); } }
+                MenuRow { text: @tr("Paste"); note: "Ctrl+V"; clicked => { root.act(EditorAction.paste); } }
+                MenuRow { text: @tr("Select all"); note: "Ctrl+A"; clicked => { root.act(EditorAction.select-all); } }
+                MenuRow { text: @tr("Wrap long lines"); icon: root.wrap ? Icons.check : ""; clicked => { root.act(EditorAction.wrap); } }
+                MenuRow { text: @tr("Larger text"); note: "Ctrl++"; clicked => { root.act(EditorAction.larger); } }
+                MenuRow { text: @tr("Smaller text"); note: "Ctrl+-"; clicked => { root.act(EditorAction.smaller); } }
+            }
+        }
+    }
+
+    keys := FocusScope {
+        capture-key-pressed(event) => {
+            if (root.asking || Chooser.shown) { return reject; }
+            if (event.text == Key.Escape && root.finding) { root.finding = false; input.focus(); return accept; }
+            if (event.modifiers.control && !event.modifiers.alt && root.key(event.text, event.modifiers.shift)) { return accept; }
+            if (event.text == Key.F3) { root.find(root.query, event.modifiers.shift); return accept; }
+            reject
+        }
+        VerticalLayout {
+            bar := HorizontalLayout {
+                padding: 6px;
+                spacing: 4px;
+                Button { layout-order: Theme.rtl ? 6 : 1; flat: true; icon: Icons.file; hint: @tr("New"); clicked => { root.act(EditorAction.new); } }
+                Button { layout-order: Theme.rtl ? 5 : 2; flat: true; icon: Icons.folder; hint: @tr("Open"); clicked => { root.act(EditorAction.open); } }
+                Button { layout-order: Theme.rtl ? 4 : 3; flat: true; icon: Icons.save; hint: @tr("Save"); enabled: root.modified || root.name == ""; clicked => { root.act(EditorAction.save); } }
+                Label { layout-order: Theme.rtl ? 3 : 4; horizontal-stretch: 1; min-width: 0; horizontal-alignment: center; color: Theme.dim; text: (root.modified ? "• " : "") + (root.name == "" ? @tr("Untitled") : root.name); }
+                Button { layout-order: Theme.rtl ? 2 : 5; flat: true; icon: Icons.search; hint: @tr("Find and replace"); checked: root.finding; clicked => { root.act(EditorAction.find); } }
+                Button { layout-order: Theme.rtl ? 1 : 6; flat: true; icon: Icons.menu; hint: @tr("Menu"); clicked => { menu.show(); } }
+            }
+            if root.note != EditorNote.none: Rectangle {
+                background: Theme.raised;
+                HorizontalLayout {
+                    padding: 8px;
+                    spacing: 8px;
+                    Paragraph {
+                        layout-order: Theme.rtl ? 2 : 1;
+                        horizontal-stretch: 1;
+                        min-width: 0;
+                        vertical-alignment: center;
+                        text: root.note == EditorNote.too-large ? @tr("This file is too large to edit. The limit is {}.", root.detail)
+                            : root.note == EditorNote.not-text ? @tr("“{}” is not a text file in UTF-8.", root.detail)
+                            : root.note == EditorNote.denied ? @tr("You do not have permission")
+                            : root.note == EditorNote.missing ? @tr("It no longer exists")
+                            : root.note == EditorNote.read-only ? @tr("You may read this file, but not change it. Use “Save as”.")
+                            : root.note == EditorNote.changed ? @tr("Another program has changed this file.")
+                            : root.detail;
+                    }
+                    if root.note == EditorNote.changed: Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Load again"); clicked => { root.act(EditorAction.reload); } }
+                }
+            }
+            if root.finding: FindBar {
+                query <=> root.query;
+                replacement <=> root.replacement;
+                matches: root.matches;
+                wanted: root.find-wanted;
+                find(back) => { root.find(root.query, back); }
+                replace => { root.replace(root.query, root.replacement); }
+                replace-all => { root.replace-all(root.query, root.replacement); }
+                changed-query => { root.count(root.query); }
+                close => { root.finding = false; input.focus(); }
+            }
+            view := Rectangle {
+                vertical-stretch: 1;
+                background: Theme.surface;
+                clip: true;
+                flick := Flickable {
+                    property <length> pad: Theme.font-size * 0.7;
+                    content-width: root.wrap ? self.width : max(self.width, input.preferred-width + 2 * self.pad);
+                    content-height: max(self.height, input.preferred-height + 2 * self.pad);
+                    mouse-drag-pan-enabled: false;
+                    input := TextInput {
+                        x: flick.pad;
+                        y: flick.pad;
+                        width: flick.content-width - 2 * flick.pad;
+                        height: flick.content-height - 2 * flick.pad;
+                        single-line: false;
+                        wrap: root.wrap ? word-wrap : no-wrap;
+                        font-family: "DejaVu Sans Mono";
+                        font-size: Theme.font-size * root.zoom;
+                        color: Theme.text;
+                        selection-background-color: Theme.accent;
+                        selection-foreground-color: Theme.on-accent;
+                        text-cursor-width: 2px;
+                        page-height: view.height * 0.9;
+                        accessible-role: text-input;
+                        accessible-label: @tr("Text");
+                        edited => { root.edited(); }
+                        key-pressed(event) => {
+                            if (event.text == Key.Tab && !event.modifiers.control) { root.tab(); return accept; }
+                            reject
+                        }
+                        cursor-position-changed(position) => {
+                            root.moved(self.cursor-position-byte-offset);
+                            root.reveal(position.x + flick.pad, position.y + flick.pad);
+                        }
+                    }
+                }
+                if flick.content-height > view.height: Rectangle {
+                    width: 7px;
+                    x: Theme.rtl ? 1px : parent.width - self.width - 1px;
+                    bar-thumb := Rectangle {
+                        height: max(24px, view.height * view.height / flick.content-height);
+                        y: (view.height - self.height) * clamp(-flick.content-y / (flick.content-height - view.height), 0, 1);
+                        border-radius: 3px;
+                        background: Theme.dim.with-alpha(drag.pressed || drag.has-hover ? 0.9 : 0.45);
+                    }
+                    drag := TouchArea {
+                        moved => {
+                            if (self.pressed) {
+                                flick.content-y = -clamp((self.mouse-y - bar-thumb.height / 2) / (view.height - bar-thumb.height), 0, 1) * (flick.content-height - view.height);
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding: 4px;
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 14px;
+                Label { layout-order: Theme.rtl ? 3 : 1; font-size: Theme.small; color: Theme.dim; text: @tr("Line {}, column {}", root.line, root.column); }
+                Rectangle { layout-order: 2; horizontal-stretch: 1; }
+                Label { layout-order: Theme.rtl ? 1 : 3; font-size: Theme.small; color: Theme.dim; text: root.ending; }
+            }
+        }
+        if Chooser.shown: ChooserDialog { }
+        if root.asking: Modal {
+            title: @tr("Save the changes?");
+            dismissed => { root.answered(2); }
+            Paragraph { text: @tr("“{}” has changes that are not saved.", root.name == "" ? @tr("Untitled") : root.name); }
+            VerticalLayout {
+                spacing: 6px;
+                save-button := Button { primary: true; text: @tr("Save"); clicked => { root.answered(0); } }
+                Button { text: @tr("Do not save"); clicked => { root.answered(1); } }
+                Button { text: @tr("Cancel"); clicked => { root.answered(2); } }
+            }
+            init => { save-button.focus(); }
+        }
+    }
+}

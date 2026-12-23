@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Rusted DE
+Description=Logo on the plain background of the desktop
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/rusted-de
+ScriptFile=/usr/share/plymouth/themes/rusted-de/rusted-de.script

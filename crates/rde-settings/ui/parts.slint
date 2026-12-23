@@ -1,4 +1,5 @@
-import { Theme, Icons, Icon, Label, Paragraph, Heading, Switch, Slider, Scroller, Item } from "@rde/widgets.slint";
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Switch, Slider, Scroller, Item, Modal } from "@rde/widgets.slint";
+import { Model } from "model.slint";
 
 // A titled card with lines in it.
 export component Group inherits VerticalLayout {
@@ -82,30 +83,103 @@ export component Fact inherits Line {
 
 export struct Swatch { code: string, shade: color }
 
+component Dot inherits Rectangle {
+    in property <string> code;
+    in property <string> hint: code;
+    in property <color> shade;
+    in property <bool> chosen;
+    in property <string> icon: chosen ? Icons.check : "";
+    callback picked();
+    width: Theme.font-size * 1.7;
+    height: self.width;
+    border-radius: self.width / 2;
+    background: shade;
+    border-width: scope.has-focus || touch.has-hover ? 2px : 1px;
+    border-color: scope.has-focus || touch.has-hover ? Theme.text : Theme.border;
+    accessible-role: radio-button;
+    accessible-label: hint;
+    accessible-checked: chosen;
+    accessible-action-default => { root.picked(); }
+    // Readable on light colours too.
+    if root.icon != "": Icon { icon: root.icon; size: Theme.font-size * 1.2; ink: root.shade.to-hsv().value > 0.8 && root.shade.to-hsv().saturation < 0.6 ? #1d2124 : #ffffff; }
+    scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") { root.picked(); return accept; }
+            reject
+        }
+    }
+    touch := TouchArea { clicked => { root.picked(); } }
+}
+
+// Any colour, by its hue, saturation and brightness or by its code.
+export component ColorDialog inherits Modal {
+    in property <string> initial;
+    callback chosen(string);
+    property <float> hue;
+    property <float> saturation;
+    property <float> brightness;
+    property <color> shade: hsv(hue, saturation, brightness);
+    function take(code: string) {
+        root.hue = Model.color-of(code).to-hsv().hue;
+        root.saturation = Model.color-of(code).to-hsv().saturation;
+        root.brightness = Model.color-of(code).to-hsv().value;
+    }
+    function show-code() { field.text = Model.code-of(root.shade); }
+    title: @tr("Choose a colour");
+    HorizontalLayout {
+        spacing: 10px;
+        Rectangle { layout-order: Theme.rtl ? 2 : 1; horizontal-stretch: 1; height: Theme.font-size * 3.4; border-radius: Theme.radius; border-width: 1px; border-color: Theme.border; background: root.shade; }
+        VerticalLayout {
+            layout-order: Theme.rtl ? 1 : 2;
+            alignment: center;
+            field := TextField {
+                width: Theme.font-size * 8;
+                force-ltr: true;
+                placeholder: "#rrggbb";
+                edited(text) => { if (Model.valid-color(text)) { root.take(text); } }
+                accepted(text) => { if (Model.valid-color(text)) { root.chosen(Model.code-of(root.shade)); } }
+            }
+        }
+    }
+    Label { text: @tr("Hue"); color: Theme.dim; }
+    Slider { hint: @tr("Hue"); minimum: 0; maximum: 359; step: 5; value <=> root.hue; changed => { root.show-code(); } }
+    Label { text: @tr("Saturation"); color: Theme.dim; }
+    Slider { hint: @tr("Saturation"); value <=> root.saturation; changed => { root.show-code(); } }
+    Label { text: @tr("Brightness"); color: Theme.dim; }
+    Slider { hint: @tr("Brightness"); value <=> root.brightness; changed => { root.show-code(); } }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("OK"); enabled: Model.valid-color(field.text); clicked => { root.chosen(Model.code-of(root.shade)); } }
+    }
+    init => { root.take(root.initial); field.text = root.initial; field.focus(); }
+}
+
 export component Swatches inherits HorizontalLayout {
     in property <[Swatch]> swatches;
     in property <string> current;
     callback picked(string);
+    // Asked for any other colour.
+    callback custom();
+    // Slint has no loops in expressions; there are at most seven.
+    property <bool> known: swatches[0].code == current || swatches[1].code == current || swatches[2].code == current || swatches[3].code == current
+        || swatches[4].code == current || swatches[5].code == current || swatches[6].code == current;
     spacing: 6px;
-    for swatch in root.swatches: Rectangle {
-        width: Theme.font-size * 1.7;
-        height: self.width;
-        border-radius: self.width / 2;
-        background: swatch.shade;
-        border-width: scope.has-focus || touch.has-hover ? 2px : 1px;
-        border-color: scope.has-focus || touch.has-hover ? Theme.text : Theme.border;
-        accessible-role: radio-button;
-        accessible-label: swatch.code;
-        accessible-checked: swatch.code == root.current;
-        accessible-action-default => { root.picked(swatch.code); }
-        if swatch.code == root.current: Icon { icon: Icons.check; size: Theme.font-size * 1.2; ink: #ffffff; }
-        scope := FocusScope {
-            key-pressed(event) => {
-                if (event.text == " " || event.text == "\n") { root.picked(swatch.code); return accept; }
-                reject
-            }
-        }
-        touch := TouchArea { clicked => { root.picked(swatch.code); } }
+    for swatch[i] in root.swatches: Dot {
+        layout-order: Theme.rtl ? -i : i;
+        code: swatch.code;
+        shade: swatch.shade;
+        chosen: swatch.code == root.current;
+        picked => { root.picked(swatch.code); }
+    }
+    Dot {
+        layout-order: Theme.rtl ? -9 : 9;
+        hint: @tr("Another colour");
+        shade: root.known ? Theme.raised : Model.color-of(root.current);
+        chosen: !root.known;
+        icon: root.known ? Icons.plus : Icons.check;
+        picked => { root.custom(); }
     }
 }
 

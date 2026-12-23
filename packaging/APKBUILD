@@ -1,19 +1,23 @@
 # Maintainer: Yjlion <32956705+Yjlion@users.noreply.github.com>
 # Built by packaging/build, which makes the source archive and sets pkgrel.
 pkgname=rusted-de
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=0
 pkgdesc="Lightweight desktop environment for old computers"
 url="https://yjlion.github.io/rusted-de/"
 arch="x86_64"
 license="GPL-3.0-only"
 depends="
+	rde-apps=$pkgver-r$pkgrel
+	rde-artwork=$pkgver-r$pkgrel
 	rde-files=$pkgver-r$pkgrel
 	rde-greeter=$pkgver-r$pkgrel
 	rde-panel=$pkgver-r$pkgrel
+	rde-plymouth=$pkgver-r$pkgrel
 	rde-polkit-agent=$pkgver-r$pkgrel
 	rde-session=$pkgver-r$pkgrel
 	rde-settings=$pkgver-r$pkgrel
+	rde-software=$pkgver-r$pkgrel
 	rde-terminal=$pkgver-r$pkgrel
 	"
 makedepends="
@@ -24,12 +28,16 @@ makedepends="
 	wayland-dev
 	"
 subpackages="
+	rde-apps:_apps
+	rde-artwork:_artwork:noarch
 	rde-files:_files
 	rde-greeter:_greeter
 	rde-panel:_panel
+	rde-plymouth:_plymouth:noarch
 	rde-polkit-agent:_agent
 	rde-session:_session
 	rde-settings:_settings
+	rde-software:_software
 	rde-terminal:_terminal
 	$pkgname-fonts-cjk:_cjk:noarch
 	$pkgname-doc
@@ -61,11 +69,18 @@ _program() {
 	install -Dm755 -t "$subpkgdir"/usr/bin "$_target"/release/"$1"
 }
 
+# A program for pkexec, and the rules for who may use it.
+_root() {
+	install -Dm755 -t "$subpkgdir"/usr/libexec "$_target"/release/"$1"
+	install -Dm644 -t "$subpkgdir"/usr/share/polkit-1/actions \
+		"$builddir"/data/polkit/io.github.yjlion.RustedDE."$2".policy
+}
+
 _entry() {
 	install -Dm644 -t "$subpkgdir"/usr/share/applications \
 		"$builddir"/data/applications/"$1".desktop
 	install -Dm644 -t "$subpkgdir"/usr/share/icons/hicolor/scalable/apps \
-		"$builddir"/data/icons/"$1".svg
+		"$builddir"/data/icons/RDE/scalable/apps/"$1".svg
 }
 
 _session() {
@@ -82,6 +97,7 @@ _session() {
 		pipewire-pulse
 		udev-init-scripts
 		wireplumber
+		xdg-user-dirs
 		xkeyboard-config
 		"
 	_program rde-session
@@ -92,7 +108,8 @@ _session() {
 	install -Dm644 pam/rusted-de "$subpkgdir"/etc/pam.d/rusted-de
 	# rde-setup needs it for the login screen, with or without the settings.
 	install -Dm755 -t "$subpkgdir"/usr/libexec "$_target"/release/rde-admin
-	install -Dm644 -t "$subpkgdir"/usr/share/polkit-1/actions polkit/*.policy
+	install -Dm644 -t "$subpkgdir"/usr/share/polkit-1/actions \
+		polkit/io.github.yjlion.RustedDE.policy
 }
 
 _greeter() {
@@ -125,6 +142,7 @@ _settings() {
 	depends="polkit-elogind rde-session=$pkgver-r$pkgrel tzdata wireplumber wlr-randr"
 	_program rde-settings
 	_entry rde-settings
+	_root rde-users users
 }
 
 _terminal() {
@@ -132,6 +150,49 @@ _terminal() {
 	depends="fontconfig font-dejavu"
 	_program rde-terminal
 	_entry rde-terminal
+}
+
+_apps() {
+	pkgdesc="Rusted DE: calculator, text editor, image viewer, characters and on-screen keyboard"
+	depends="wl-clipboard xkeyboard-config"
+	_program rde-apps
+	# One program with several names.
+	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-viewer; do
+		ln -s rde-apps "$subpkgdir"/usr/bin/$name
+		_entry $name
+	done
+}
+
+_software() {
+	pkgdesc="Rusted DE: installs programs from Alpine and Flatpak"
+	depends="flatpak polkit-elogind rde-apps=$pkgver-r$pkgrel xdg-desktop-portal xdg-desktop-portal-gtk"
+	mkdir -p "$subpkgdir"/usr/bin
+	ln -s rde-apps "$subpkgdir"/usr/bin/rde-software
+	_entry rde-software
+	_root rde-packages packages
+	install -Dm644 -t "$subpkgdir"/usr/share/xdg-desktop-portal "$builddir"/data/rde-portals.conf
+}
+
+_artwork() {
+	pkgdesc="Rusted DE: icons, mouse pointers and wallpapers"
+	depends=""
+	cd "$builddir"/data
+	mkdir -p "$subpkgdir"/usr/share/icons "$subpkgdir"/usr/share/backgrounds
+	cp -r icons/RDE "$subpkgdir"/usr/share/icons/
+	cp -r cursors/RDE/cursors "$subpkgdir"/usr/share/icons/RDE/
+	cp -r backgrounds "$subpkgdir"/usr/share/backgrounds/rusted-de
+}
+
+_plymouth() {
+	pkgdesc="Rusted DE: picture while the computer starts; rde-setup --splash turns it on"
+	depends="plymouth plymouth-drm rde-session=$pkgver-r$pkgrel"
+	cd "$builddir"/data
+	mkdir -p "$subpkgdir"/usr/share/plymouth/themes
+	cp -r plymouth/rusted-de "$subpkgdir"/usr/share/plymouth/themes/
+	install -Dm755 -t "$subpkgdir"/etc/init.d openrc/rde-splash
+	for part in vt end halt; do
+		ln -s rde-splash "$subpkgdir"/etc/init.d/rde-splash.$part
+	done
 }
 
 _cjk() {

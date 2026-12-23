@@ -47,6 +47,7 @@ Run these commands as root.
    | `--wifi` | Installs and sets up `iwd`, so that Settings can manage Wi-Fi |
    | `--language de` | Language of the login screen |
    | `--keyboard us,il` | Keyboard layouts on the login screen and for new users |
+   | `--splash` | Shows a picture while the computer starts and stops. Adds `quiet splash` to the kernel options of GRUB or syslinux |
    | `--no-start` | Waits for the next restart |
    | `--undo` | Returns to the text login |
 
@@ -56,19 +57,20 @@ Run these commands as root.
 |---|---|
 | `rusted-de-fonts-cjk` | Chinese and Japanese characters (16 MB) |
 | `udisks2` | USB sticks and memory cards in the file manager |
-| `swaybg` | A picture as desktop background |
 | `xwayland` | Older programs that only know X11 |
 | `mesa-dri-gallium` | Drawing with the graphics card |
 | a web browser | For example `firefox-esr`, or `netsurf` on very small machines |
 
-Alpine has no text editor with a window installed by default. `mousepad` is a small
-one.
+Flatpak and the portals it needs come with `rde-software`. To do without them, install
+the programs you want one by one instead of `rusted-de`.
 
 ## Only some of the programs
 
 Every program is a package of its own and also runs in other Wayland desktops:
 `rde-files`, `rde-terminal`, `rde-settings`, `rde-panel`, `rde-greeter`,
-`rde-polkit-agent`.
+`rde-polkit-agent`, `rde-software`. `rde-apps` holds the calculator, text editor, image
+viewer, characters and on-screen keyboard. `rde-artwork` holds icons, pointers and
+wallpapers, `rde-plymouth` the picture while starting.
 
 ## Updating and removing
 

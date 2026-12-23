@@ -7,19 +7,589 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+#: crates/rde-apps/ui/calculator.slint
+msgid "Calculation"
+msgstr "רעכענונג"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Calculator"
+msgstr "רעכענער"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "This has no result"
+msgstr "דאָס האָט נישט קיין רעזולטאַט"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "This is not a calculation"
+msgstr "דאָס איז נישט קיין רעכענונג"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Clear the memory"
+msgstr "אויסמעקן דעם זכּרון"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Insert the memory"
+msgstr "אַרײַנשטעלן פֿון זכּרון"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Add to the memory"
+msgstr "צוגעבן צום זכּרון"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Square root"
+msgstr "קוואַדראַט־וואָרצל"
+
+#: crates/rde-apps/ui/calculator.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Power"
+msgstr "עלעקטרע"
+
+#: crates/rde-apps/ui/calculator.slint crates/rde-panel/ui/panel.slint
+msgid "Clear"
+msgstr "אָפּרוימען"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Percent"
+msgstr "פּראָצענט"
+
+#: crates/rde-apps/ui/calculator.slint
+msgid "Results appear here"
+msgstr "די רעזולטאַטן באַווײַזן זיך דאָ"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Recent"
+msgstr "לעצטע"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Punctuation"
+msgstr "פּונקטואַציע"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Currency"
+msgstr "וואַלוטעס"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Mathematics"
+msgstr "מאַטעמאַטיק"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Arrows"
+msgstr "פֿײַלן"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Shapes"
+msgstr "פֿאָרמען"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Symbols"
+msgstr "סימבאָלן"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Smileys"
+msgstr "שמייכלערס"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Latin"
+msgstr "לאַטײַניש"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Greek"
+msgstr "גריכיש"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Cyrillic"
+msgstr "ציריליש"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Hebrew"
+msgstr "העברעיִש"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Characters"
+msgstr "אותיות און צייכנס"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Search in English, such as “arrow” or “euro”"
+msgstr "זוכט אויף ענגליש, למשל „arrow” אָדער „euro”"
+
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
+msgid "Close"
+msgstr "פֿאַרמאַכן"
+
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+msgid "Nothing found"
+msgstr "גאָרנישט געפֿונען"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "Characters you use appear here"
+msgstr "גענוצטע צייכנס באַווײַזן זיך דאָ"
+
+#: crates/rde-apps/ui/characters.slint
+msgid "A click types the character, a right click copies it"
+msgstr "אַ קליק שרײַבט דעם צייכן, אַ רעכטער קליק קאָפּירט אים"
+
+#: crates/rde-apps/ui/chooser.slint
+msgid "Save as"
+msgstr "אויפֿהיטן ווי"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
+msgid "Open"
+msgstr "עפֿענען"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/files.slint
+msgid "Parent folder"
+msgstr "די פּאַפּקע העכער"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "You do not have permission"
+msgstr "איר האָט נישט קיין רשות"
+
+#: crates/rde-apps/ui/chooser.slint
+msgid "Nothing here"
+msgstr "דאָ איז גאָרנישט"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Name"
 msgstr "נאָמען"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint
+msgid "“{}” is already here. Replace it?"
+msgstr "„{}” איז שוין דאָ. פֿאַרבײַטן?"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint
+msgid "Cancel"
+msgstr "אַנולירן"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "Replace"
+msgstr "פֿאַרבײַטן"
+
+#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint
+msgid "Save"
+msgstr "אויפֿהיטן"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Find"
+msgstr "געפֿינען"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint
+msgid "Previous"
+msgstr "פֿריִערדיקס"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint
+msgid "Next"
+msgstr "ווײַטער"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Replace with"
+msgstr "פֿאַרבײַטן מיט"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Replace all"
+msgstr "פֿאַרבײַטן אַלע"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Untitled"
+msgstr "אָן אַ נאָמען"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Text editor"
+msgstr "טעקסט־רעדאַקטאָר"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Save as…"
+msgstr "אויפֿהיטן ווי…"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Undo"
+msgstr "צוריקנעמען"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Redo"
+msgstr "איבערטאָן"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+msgid "Cut"
+msgstr "אויסשנײַדן"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Copy"
+msgstr "קאָפּירן"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Paste"
+msgstr "אַרײַנקלעפּן"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+msgid "Select all"
+msgstr "אויסקלײַבן אַלץ"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Wrap long lines"
+msgstr "איבערברעכן לאַנגע שורות"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Larger text"
+msgstr "גרעסערער טעקסט"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Smaller text"
+msgstr "קלענערער טעקסט"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "New"
+msgstr "נײַ"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Find and replace"
+msgstr "געפֿינען און פֿאַרבײַטן"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+msgid "Menu"
+msgstr "מעניו"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "This file is too large to edit. The limit is {}."
+msgstr "די טעקע איז צו גרויס צו רעדאַקטירן. די גרענעץ איז {}."
+
+#: crates/rde-apps/ui/editor.slint
+msgid "“{}” is not a text file in UTF-8."
+msgstr "„{}” איז נישט קיין טעקסט־טעקע אין UTF-8."
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
+msgid "It no longer exists"
+msgstr "עס איז מער נישטאָ"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "You may read this file, but not change it. Use “Save as”."
+msgstr "מען מעג לייענען די טעקע, אָבער נישט ענדערן. ניצט „אויפֿהיטן ווי”."
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Another program has changed this file."
+msgstr "אַן אַנדער פּראָגראַם האָט געענדערט די טעקע."
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Load again"
+msgstr "לאָדן נאָך אַ מאָל"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-settings/ui/settings.slint
+msgid "Text"
+msgstr "טעקסט"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Line {}, column {}"
+msgstr "שורה {}, קאָלום {}"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Save the changes?"
+msgstr "אויפֿהיטן די ענדערונגען?"
+
+#: crates/rde-apps/ui/editor.slint
+msgid "“{}” has changes that are not saved."
+msgstr "„{}” האָט ענדערונגען וואָס זענען נישט אויפֿגעהיט."
+
+#: crates/rde-apps/ui/editor.slint
+msgid "Do not save"
+msgstr "נישט אויפֿהיטן"
+
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+msgid "On-screen keyboard"
+msgstr "קלאַוויאַטור אויפֿן עקראַן"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flatpak, only for me"
+msgstr "Flatpak, נאָר פֿאַר מיר"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flatpak, for all users"
+msgstr "Flatpak, פֿאַר אַלע באַניצער"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Install “{}”?"
+msgstr "אינסטאַלירן „{}”?"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Remove “{}”?"
+msgstr "אַראָפּנעמען „{}”?"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update the system?"
+msgstr "דערהײַנטיקן די סיסטעם?"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Add Flathub?"
+msgstr "צוגעבן Flathub?"
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} more package is needed for it."
+msgid_plural "{n} more packages are needed for it."
+msgstr[0] "מען דאַרף נאָך {n} פּעקל."
+msgstr[1] "מען דאַרף נאָך {n} פּעקלעך."
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} package will be updated."
+msgid_plural "{n} packages will be updated."
+msgstr[0] "{n} פּעקל וועט דערהײַנטיקט ווערן."
+msgstr[1] "{n} פּעקלעך וועלן דערהײַנטיקט ווערן."
+
+#: crates/rde-apps/ui/software.slint
+msgid "This will also be removed: {}"
+msgstr "דאָס וועט אויך אַראָפּגענומען ווערן: {}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Your own files stay."
+msgstr "אײַערע אייגענע טעקעס בלײַבן."
+
+#: crates/rde-apps/ui/software.slint
+msgid "Flathub is a collection of programs on the internet, made by many people. They are larger than packages of Alpine and bring their own libraries."
+msgstr "Flathub איז אַ זאַמלונג פּראָגראַמען אויף דער אינטערנעץ, געמאַכט פֿון אַ סך מענטשן. זיי זענען גרעסער ווי די פּעקלעך פֿון Alpine און ברענגען אייגענע ביבליאָטעקן."
+
+#: crates/rde-apps/ui/software.slint
+msgid "Install"
+msgstr "אינסטאַלירן"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Remove"
+msgstr "אַראָפּנעמען"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update"
+msgstr "דערהײַנטיקן"
+
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
+msgid "Add"
+msgstr "צוגעבן"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "All"
+msgstr "אַלץ"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Internet"
+msgstr "אינטערנעץ"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Office"
+msgstr "ביוראָ"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Graphics"
+msgstr "גראַפֿיק"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Sound and video"
+msgstr "קלאַנג און ווידעאָ"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Games"
+msgstr "שפּילן"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Education"
+msgstr "בילדונג"
+
+#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "Development"
+msgstr "אַנטוויקלונג"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Tools"
+msgstr "מכשירים"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Software"
+msgstr "פּראָגראַמען"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Discover"
+msgstr "אַנטדעקן"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Installed"
+msgstr "אינסטאַלירט"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Updates"
+msgstr "דערהײַנטיקונגען"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Search"
+msgstr "זוכן"
+
+#: crates/rde-apps/ui/software.slint
+msgid "This is the live system: what you install is gone after a restart."
+msgstr "דאָס איז די לעבעדיקע סיסטעם: וואָס איר אינסטאַלירט פֿאַרשווינדט נאָכן איבערשטאַרטן."
+
+#: crates/rde-apps/ui/software.slint
+msgid "Nothing was changed, because the password was not given."
+msgstr "גאָרנישט איז געענדערט געוואָרן, ווײַל מען האָט נישט אַרײַנגעגעבן דעם פּאַראָל."
+
+#: crates/rde-apps/ui/software.slint
+msgid "The list of programs could not be fetched. Is this computer online?"
+msgstr "מען האָט נישט געקענט ברענגען די רשימה פּראָגראַמען. איז דער קאָמפּיוטער אויף דער נעץ?"
+
+#: crates/rde-apps/ui/software.slint
+msgid "“{}” cannot be removed here, because the system needs it."
+msgstr "מען קען דאָ נישט אַראָפּנעמען „{}”, ווײַל די סיסטעם דאַרף עס."
+
+#: crates/rde-apps/ui/software.slint
+msgid "“{}” stays, because other programs need it."
+msgstr "„{}” בלײַבט, ווײַל אַנדערע פּראָגראַמען דאַרפֿן עס."
+
+#: crates/rde-apps/ui/software.slint
+msgid "Everything is up to date."
+msgstr "אַלץ איז דערהײַנטיקט."
+
+#: crates/rde-apps/ui/software.slint
+msgid "That did not work: {}"
+msgstr "עס איז נישט געלונגען: {}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Category"
+msgstr "קאַטעגאָריע"
+
+#: crates/rde-apps/ui/software.slint
+msgid "All packages"
+msgstr "אַלע פּעקלעך"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Also show tools and libraries without a window"
+msgstr "ווײַזן אויך מכשירים און ביבליאָטעקן אָן אַ פֿענצטער"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Many more programs are on Flathub."
+msgstr "נאָך אַ סך פּראָגראַמען זענען אויף Flathub."
+
+#: crates/rde-apps/ui/software.slint
+msgid "Add Flathub"
+msgstr "צוגעבן Flathub"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Check for updates"
+msgstr "זוכן דערהײַנטיקונגען"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Update everything"
+msgstr "דערהײַנטיקן אַלץ"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Alpine system and packages"
+msgstr "די Alpine־סיסטעם און פּעקלעך"
+
+#: crates/rde-apps/ui/software.slint
+msgid "{n} package"
+msgid_plural "{n} packages"
+msgstr[0] "{n} פּעקל"
+msgstr[1] "{n} פּעקלעך"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Show more"
+msgstr "ווײַזן מער"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Not checked yet"
+msgstr "נאָך נישט קאָנטראָלירט"
+
+#: crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+msgid "Back"
+msgstr "צוריק"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Where from"
+msgstr "פֿון וואַנען"
+
+#: crates/rde-apps/ui/software.slint
+msgid "installed"
+msgstr "אינסטאַלירט"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Website"
+msgstr "וועבזײַטל"
+
+#: crates/rde-apps/ui/software.slint
+msgid "License: {}"
+msgstr "ליצענץ: {}"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Fetching the list of programs…"
+msgstr "מען ברענגט די רשימה פּראָגראַמען…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Looking…"
+msgstr "מען זוכט…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Installing {}…"
+msgstr "מען אינסטאַלירט {}…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Removing {}…"
+msgstr "מען נעמט אַראָפּ {}…"
+
+#: crates/rde-apps/ui/software.slint
+msgid "Updating…"
+msgstr "מען דערהײַנטיקט…"
+
+#: crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint
+msgid "{} free"
+msgstr "{} פֿרײַ"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Image viewer"
+msgstr "בילדער־ווײַזער"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "No picture is open"
+msgstr "קיין בילד איז נישט אָפֿן"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint
+msgid "Loading…"
+msgstr "מען לאָדט…"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This file cannot be opened"
+msgstr "מען קען נישט עפֿענען די טעקע"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This picture is too large"
+msgstr "דאָס בילד איז צו גרויס"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This file is broken or no picture"
+msgstr "די טעקע איז צעבראָכן אָדער נישט קיין בילד"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "This is your wallpaper now"
+msgstr "דאָס איז איצט אײַער הינטערגרונט"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Smaller"
+msgstr "קלענער"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Fit into the window"
+msgstr "אַרײַנפּאַסן אין פֿענצטער"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Larger"
+msgstr "גרעסער"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Rotate the view"
+msgstr "דרייען די אויסזיכט"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Use as wallpaper"
+msgstr "ניצן ווי הינטערגרונט"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Full screen"
+msgstr "גאַנצער עקראַן"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
 msgstr "דער נאָמען ווערט שוין גענוצט"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
-msgid "Cancel"
-msgstr "אַנולירן"
-
-#: crates/rde-files/ui/dialogs.slint
+#: crates/rde-files/ui/dialogs.slint crates/rde-settings/ui/parts.slint
 msgid "OK"
 msgstr "גוט"
 
@@ -50,20 +620,12 @@ msgid "A folder named “{}” is already here. Merge the two folders?"
 msgstr "דאָ איז שוין פֿאַראַן אַ פּאַפּקע „{}”. צונויפֿגיסן די צוויי פּאַפּקעס?"
 
 #: crates/rde-files/ui/dialogs.slint
-msgid "“{}” is already here. Replace it?"
-msgstr "„{}” איז שוין דאָ. פֿאַרבײַטן?"
-
-#: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
 msgstr "אַזוי טאָן מיט אַלע"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Merge"
 msgstr "צונויפֿגיסן"
-
-#: crates/rde-files/ui/dialogs.slint
-msgid "Replace"
-msgstr "פֿאַרבײַטן"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Keep both"
@@ -115,10 +677,6 @@ msgstr "אייגנטימער"
 msgid "Permissions"
 msgstr "רשותן"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
-msgid "Close"
-msgstr "פֿאַרמאַכן"
-
 #: crates/rde-files/ui/dialogs.slint
 msgid "Open “{}” with"
 msgstr "עפֿענען „{}” מיט"
@@ -127,25 +685,13 @@ msgstr "עפֿענען „{}” מיט"
 msgid "Always for this file type"
 msgstr "שטענדיק פֿאַר דעם מין טעקע"
 
-#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Open"
-msgstr "עפֿענען"
-
 #: crates/rde-files/ui/dialogs.slint
 msgid "That did not work"
 msgstr "עס איז נישט געראָטן"
 
 #: crates/rde-files/ui/dialogs.slint
-msgid "You do not have permission"
-msgstr "איר האָט נישט קיין רשות"
-
-#: crates/rde-files/ui/dialogs.slint
 msgid "Something with this name already exists"
 msgstr "עס איז שוין דאָ עפּעס מיט דעם נאָמען"
-
-#: crates/rde-files/ui/dialogs.slint
-msgid "It no longer exists"
-msgstr "עס איז מער נישטאָ"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is full"
@@ -187,17 +733,9 @@ msgstr "מיסטקאַסטן"
 msgid "Files"
 msgstr "טעקעס"
 
-#: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
-msgid "Back"
-msgstr "צוריק"
-
 #: crates/rde-files/ui/files.slint
 msgid "Forward"
 msgstr "פֿאָרויס"
-
-#: crates/rde-files/ui/files.slint
-msgid "Parent folder"
-msgstr "די פּאַפּקע העכער"
 
 #: crates/rde-files/ui/files.slint
 msgid "Filter"
@@ -224,10 +762,6 @@ msgid "Remove safely"
 msgstr "אַרויסנעמען בשלום"
 
 #: crates/rde-files/ui/files.slint
-msgid "Loading…"
-msgstr "מען לאָדט…"
-
-#: crates/rde-files/ui/files.slint
 msgid "You do not have permission to open this folder"
 msgstr "איר האָט נישט קיין רשות צו עפֿענען די פּאַפּקע"
 
@@ -238,10 +772,6 @@ msgstr "די פּאַפּקע איז נישטאָ"
 #: crates/rde-files/ui/files.slint
 msgid "This folder cannot be read"
 msgstr "מען קען נישט לייענען די פּאַפּקע"
-
-#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
-msgid "Nothing found"
-msgstr "גאָרנישט געפֿונען"
 
 #: crates/rde-files/ui/files.slint
 msgid "The trash is empty"
@@ -270,10 +800,6 @@ msgstr[0] "{n} אויסגעקליבן"
 msgstr[1] "{n} אויסגעקליבן"
 
 #: crates/rde-files/ui/files.slint
-msgid "{} free"
-msgstr "{} פֿרײַ"
-
-#: crates/rde-files/ui/files.slint
 msgid "Put back"
 msgstr "צוריקלייגן"
 
@@ -290,10 +816,6 @@ msgid "Empty trash"
 msgstr "אויסליידיקן דעם מיסטקאַסטן"
 
 #: crates/rde-files/ui/files.slint
-msgid "Select all"
-msgstr "אויסקלײַבן אַלץ"
-
-#: crates/rde-files/ui/files.slint
 msgid "Refresh"
 msgstr "דערפֿרישן"
 
@@ -302,24 +824,12 @@ msgid "Open with…"
 msgstr "עפֿענען מיט…"
 
 #: crates/rde-files/ui/files.slint
-msgid "Cut"
-msgstr "אויסשנײַדן"
-
-#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
-msgid "Copy"
-msgstr "קאָפּירן"
-
-#: crates/rde-files/ui/files.slint
 msgid "Rename"
 msgstr "געבן אַן אַנדער נאָמען"
 
 #: crates/rde-files/ui/files.slint
 msgid "Move to trash"
 msgstr "אין מיסטקאַסטן"
-
-#: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
-msgid "Paste"
-msgstr "אַרײַנקלעפּן"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show hidden files"
@@ -357,15 +867,11 @@ msgstr "עמעצער אַנדערש"
 msgid "Please wait…"
 msgstr "וואַרט אַ ביסל…"
 
-#: crates/rde-greeter/ui/greeter.slint
-msgid "Next"
-msgstr "ווײַטער"
-
 #: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
 msgid "Language"
 msgstr "שפּראַך"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "קלאַוויאַטור־אויסלייג"
 
@@ -385,10 +891,6 @@ msgstr "אָנהייבן פֿון ס׳נײַ"
 msgid "Shut down"
 msgstr "אויסלעשן"
 
-#: crates/rde-panel/ui/panel.slint
-msgid "Menu"
-msgstr "מעניו"
-
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "הויכקייט"
@@ -402,36 +904,12 @@ msgid "Search applications"
 msgstr "זוכן פּראָגראַמען"
 
 #: crates/rde-panel/ui/panel.slint
-msgid "All"
-msgstr "אַלץ"
-
-#: crates/rde-panel/ui/panel.slint
 msgid "Accessories"
 msgstr "מכשירים"
 
 #: crates/rde-panel/ui/panel.slint
-msgid "Internet"
-msgstr "אינטערנעץ"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Office"
-msgstr "ביוראָ"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Graphics"
-msgstr "גראַפֿיק"
-
-#: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
 msgstr "קלאַנג און ווידעאָ"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Games"
-msgstr "שפּילן"
-
-#: crates/rde-panel/ui/panel.slint
-msgid "Development"
-msgstr "אַנטוויקלונג"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
@@ -440,10 +918,6 @@ msgstr "סיסטעם"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "אײַנשטעלונגען"
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Power"
-msgstr "עלעקטרע"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -569,10 +1043,6 @@ msgstr "קומענדיקער חודש"
 msgid "Notifications"
 msgstr "מעלדונגען"
 
-#: crates/rde-panel/ui/panel.slint
-msgid "Clear"
-msgstr "אָפּרוימען"
-
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
 msgstr "נישט שטערן"
@@ -610,8 +1080,8 @@ msgid "Maximize"
 msgstr "פֿאַרגרעסערן"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
-msgid "Administrator password needed"
-msgstr "מען דאַרף דעם פּאַראָל פֿון אַן אַדמיניסטראַטאָר"
+msgid "Password needed"
+msgstr "מען דאַרף דעם פּאַראָל"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"
@@ -636,6 +1106,26 @@ msgstr "מען קאָנטראָלירט…"
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
 msgstr "ווײַטער"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Choose a colour"
+msgstr "קלײַבט אויס אַ קאָליר"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Hue"
+msgstr "טאָן"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Saturation"
+msgstr "זעטיקייט"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Brightness"
+msgstr "העלקייט"
+
+#: crates/rde-settings/ui/parts.slint
+msgid "Another colour"
+msgstr "אַן אַנדער קאָליר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
@@ -666,8 +1156,8 @@ msgid "Picture"
 msgstr "בילד"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "From your pictures folder. A plain colour needs less memory."
-msgstr "פֿון אײַער בילדער־פּאַפּקע. איין קאָליר דאַרף ווייניקער זכּרון."
+msgid "Some come with the desktop, others from your pictures folder. A plain colour needs less memory."
+msgstr "טייל קומען מיטן דעסקטאָפּ, אַנדערע פֿון אײַער בילדער־טעקע. אַ גלאַטער קאָליר דאַרף ווייניקער זכּרון."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Panel"
@@ -688,6 +1178,10 @@ msgstr "זייגער פֿון 24 שעה"
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps notifications in the list without showing them"
 msgstr "האַלט די מעלדונגען אין דער רשימה אָן צו ווײַזן זיי"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Button for the on-screen keyboard"
+msgstr "קנעפּל פֿאַר דער קלאַוויאַטור אויפֿן עקראַן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
@@ -724,10 +1218,6 @@ msgstr "אַקטיוו נאָכן אַרײַנלאָגירן"
 #: crates/rde-settings/ui/settings.slint
 msgid "Move up"
 msgstr "רוקן אַרויף"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Remove"
-msgstr "אַראָפּנעמען"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Layout"
@@ -990,10 +1480,6 @@ msgid "E-mail"
 msgstr "בליצפּאָסט"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Text"
-msgstr "טעקסט"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Pictures"
 msgstr "בילדער"
 
@@ -1016,6 +1502,58 @@ msgstr "פּאַפּקעס"
 #: crates/rde-settings/ui/settings.slint
 msgid "Nothing installed"
 msgstr "גאָרנישט אינסטאַלירט"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Users"
+msgstr "באַניצער"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "You"
+msgstr "איר"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Administrator"
+msgstr "אַדמיניסטראַטאָר"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Full name"
+msgstr "פֿולער נאָמען"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "May change the system, install programs and manage users"
+msgstr "מעג ענדערן די סיסטעם, אינסטאַלירן פּראָגראַמען און פֿאַרוואַלטן באַניצער"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Change your password"
+msgstr "ענדערן אײַער פּאַראָל"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "New password"
+msgstr "נײַער פּאַראָל"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The two passwords are different."
+msgstr "די צוויי פּאַראָלן זענען פֿאַרשיידן."
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Once more"
+msgstr "נאָך אַ מאָל"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Remove this user…"
+msgstr "אַראָפּנעמען דעם באַניצער…"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Add a user"
+msgstr "צוגעבן אַ באַניצער"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Login name"
+msgstr "אַרײַנלאָג־נאָמען"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Small letters without accents, and digits"
+msgstr "קליינע לאַטײַנישע אותיות און ציפֿערן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "About this computer"
@@ -1066,8 +1604,48 @@ msgid "Not changed: permission was not given"
 msgstr "נישט געביטן: מען האָט נישט געגעבן קיין רשות"
 
 #: crates/rde-settings/ui/settings.slint
+msgid "This login name is taken"
+msgstr "דער אַרײַנלאָג־נאָמען איז שוין פֿאַרנומען"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This user no longer exists"
+msgstr "דער באַניצער עקזיסטירט שוין נישט"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "One administrator has to remain"
+msgstr "איין אַדמיניסטראַטאָר מוז בלײַבן"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "You cannot remove yourself"
+msgstr "איר קענט זיך נישט אַליין אַראָפּנעמען"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This user is logged in"
+msgstr "דער באַניצער איז אַרײַנגעלאָגט"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "There is a problem with the folder of this user in /home"
+msgstr "עס איז דאָ אַ פּראָבלעם מיט דער טעקע פֿון דעם באַניצער אין /home"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This password is not possible"
+msgstr "דער פּאַראָל איז נישט מעגלעך"
+
+#: crates/rde-settings/ui/settings.slint
 msgid "The change did not work"
 msgstr "די ענדערונג איז נישט געראָטן"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "What should happen to the files in the folder of this user?"
+msgstr "וואָס זאָל מען טאָן מיט די טעקעס פֿון דעם באַניצער?"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Keep the files"
+msgstr "איבערלאָזן די טעקעס"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Delete the files forever"
+msgstr "אויסמעקן די טעקעס אויף אייביק"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep this display setting?"
@@ -1099,10 +1677,62 @@ msgstr "פֿאַרמאַכן דעם טאַב"
 msgid "New tab"
 msgstr "נײַער טאַב"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "Larger text"
-msgstr "גרעסערער טעקסט"
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Tab"
+msgstr "Tab"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "Smaller text"
-msgstr "קלענערער טעקסט"
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Shift"
+msgstr "Shift"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Backspace"
+msgstr "מעקן צוריק"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Enter"
+msgstr "Enter"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Esc"
+msgstr "Esc"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Alt"
+msgstr "Alt"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Space"
+msgstr "ליידיק אָרט"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "AltGr"
+msgstr "AltGr"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Left"
+msgstr "לינקס"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Up"
+msgstr "אַרויף"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Down"
+msgstr "אַראָפּ"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Right"
+msgstr "רעכטס"
+
+#: crates/rde-ui/ui/keyboard.slint
+msgid "Hide the keyboard"
+msgstr "באַהאַלטן די קלאַוויאַטור"

@@ -1,6 +1,7 @@
 //! Facts about the computer, and changes that need an administrator.
 
 use std::fs;
+use std::io::Write;
 use std::process::{Command, Stdio};
 
 const ADMIN: &str = "/usr/libexec/rde-admin";
@@ -27,6 +28,43 @@ pub fn admin(command: &str, value: &str) -> Outcome {
             rde_common::log!("pkexec: {error}");
             Outcome::Failed
         }
+    }
+}
+
+/// Passwords go through standard input, because everybody can read arguments. `Err` tells
+/// why the tool did not want to.
+pub fn users(arguments: &[String], password: &str) -> Result<Outcome, rde_users::Refusal> {
+    let run = || {
+        let mut child = Command::new("pkexec")
+            .arg("/usr/libexec/rde-users")
+            // The word decides which question polkit asks.
+            .args((arguments != ["own-password"]).then_some("manage"))
+            .args(arguments)
+            .stdin(Stdio::piped())
+            .spawn()?;
+        if let Some(mut stdin) = child.stdin.take() {
+            // Closed already if the question for permission was dismissed.
+            let _ = stdin.write_all(password.as_bytes());
+        }
+        child.wait()
+    };
+    let status = match run() {
+        Ok(status) => status,
+        Err(error) => {
+            rde_common::log!("pkexec: {error}");
+            return Ok(Outcome::Failed);
+        }
+    };
+    match status.code() {
+        Some(0) => Ok(Outcome::Done),
+        Some(126 | 127) => Ok(Outcome::Refused),
+        code => match code.and_then(rde_users::Refusal::from_code) {
+            Some(refusal) => Err(refusal),
+            None => {
+                rde_common::log!("rde-users: {status}");
+                Ok(Outcome::Failed)
+            }
+        },
     }
 }
 

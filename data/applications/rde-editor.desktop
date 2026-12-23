@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Text editor
+Name[es]=Editor de texto
+Name[fr]=Éditeur de texte
+Name[de]=Texteditor
+Name[pt_BR]=Editor de texto
+Name[ru]=Текстовый редактор
+Name[zh_CN]=文本编辑器
+Name[ja]=テキストエディター
+Name[he]=עורך טקסט
+Name[yi]=טעקסט־רעדאַקטאָר
+Comment=Read and write plain text
+Comment[es]=Leer y escribir texto sin formato
+Comment[fr]=Lire et écrire du texte brut
+Comment[de]=Einfachen Text lesen und schreiben
+Comment[pt_BR]=Ler e escrever texto simples
+Comment[ru]=Чтение и правка простого текста
+Comment[zh_CN]=阅读和编写纯文本
+Comment[ja]=プレーンテキストの読み書き
+Comment[he]=קריאה וכתיבה של טקסט פשוט
+Comment[yi]=לייענען און שרײַבן פּשוטן טעקסט
+Exec=rde-editor %f
+Icon=rde-editor
+Categories=Utility;TextEditor;
+StartupNotify=false
+MimeType=text/plain;text/markdown;text/x-log;text/csv;text/css;text/xml;text/x-csrc;text/x-chdr;text/x-python;text/x-patch;text/rust;application/x-shellscript;application/json;application/toml;application/yaml;application/xml;application/javascript;

@@ -25,7 +25,7 @@ jobs:
       - name: Translations are complete
         run: tools/translations.py --check
       - name: Shell scripts
-        run: shellcheck tools/dev tools/headless packaging/build data/rde-setup iso/build iso/inside iso/run iso/configure iso/initramfs iso/init
+        run: shellcheck tools/dev tools/headless packaging/build data/rde-setup data/openrc/rde-splash iso/build iso/inside iso/run iso/configure iso/initramfs iso/init
       - name: Format
         run: tools/dev cargo fmt --check
       - name: Lints

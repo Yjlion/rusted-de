@@ -23,6 +23,23 @@ pub enum Edge {
     Top,
 }
 
+/// What everybody sees who has not chosen a picture.
+pub const WALLPAPER: &str = "/usr/share/backgrounds/rusted-de/Dusk.jpg";
+
+/// A missing entry means the default, so "no picture" has to be written down.
+mod empty_is_none {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use std::path::PathBuf;
+
+    pub fn serialize<S: Serializer>(path: &Option<PathBuf>, to: S) -> Result<S::Ok, S::Error> {
+        path.clone().unwrap_or_default().serialize(to)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<PathBuf>, D::Error> {
+        Ok(Some(PathBuf::deserialize(from)?).filter(|path| !path.as_os_str().is_empty()))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Appearance {
@@ -33,7 +50,8 @@ pub struct Appearance {
     pub font_size: u32,
     /// `#rrggbb`
     pub background: String,
-    /// Optional picture, drawn by `swaybg`.
+    /// Picture on the background. Empty in the file: none.
+    #[serde(with = "empty_is_none")]
     pub wallpaper: Option<PathBuf>,
 }
 
@@ -44,7 +62,7 @@ impl Default for Appearance {
             accent: "#c8553d".into(),
             font_size: 14,
             background: "#2f4550".into(),
-            wallpaper: None,
+            wallpaper: Some(WALLPAPER.into()),
         }
     }
 }
@@ -56,6 +74,8 @@ pub struct Panel {
     pub height: u32,
     pub clock_24h: bool,
     pub do_not_disturb: bool,
+    /// Button that shows the keyboard on the screen.
+    pub keyboard_button: bool,
     /// Desktop entry ids shown as launchers next to the menu.
     pub favorites: Vec<String>,
 }
@@ -67,6 +87,7 @@ impl Default for Panel {
             height: 34,
             clock_24h: true,
             do_not_disturb: false,
+            keyboard_button: false,
             favorites: vec!["rde-files".into(), "rde-terminal".into()],
         }
     }
@@ -279,6 +300,16 @@ mod tests {
         config.panel.position = Edge::Top;
         config.appearance.wallpaper = Some("/a b/ü.png".into());
         assert_eq!(Config::parse(&toml::to_string_pretty(&config).unwrap()), config);
+    }
+
+    #[test]
+    fn no_wallpaper_is_remembered() {
+        assert_eq!(Config::parse("").appearance.wallpaper, Some(WALLPAPER.into()));
+        let mut config = Config::default();
+        config.appearance.wallpaper = None;
+        let text = toml::to_string_pretty(&config).unwrap();
+        assert!(text.contains("wallpaper = \"\""));
+        assert_eq!(Config::parse(&text), config);
     }
 
     #[test]

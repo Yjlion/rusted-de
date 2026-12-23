@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Image viewer
+Name[es]=Visor de imágenes
+Name[fr]=Visionneuse d’images
+Name[de]=Bildbetrachter
+Name[pt_BR]=Visualizador de imagens
+Name[ru]=Просмотр изображений
+Name[zh_CN]=图片查看器
+Name[ja]=画像ビューアー
+Name[he]=מציג תמונות
+Name[yi]=בילדער־ווײַזער
+Comment=Look at pictures
+Comment[es]=Ver imágenes
+Comment[fr]=Regarder des images
+Comment[de]=Bilder ansehen
+Comment[pt_BR]=Ver imagens
+Comment[ru]=Просмотр картинок
+Comment[zh_CN]=查看图片
+Comment[ja]=画像を見る
+Comment[he]=צפייה בתמונות
+Comment[yi]=אָנקוקן בילדער
+Exec=rde-viewer %f
+Icon=rde-viewer
+Categories=Graphics;Viewer;
+StartupNotify=false
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/svg+xml;

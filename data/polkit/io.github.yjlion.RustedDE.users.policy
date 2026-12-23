@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN" "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>Rusted DE</vendor>
+  <vendor_url>https://yjlion.github.io/rusted-de/</vendor_url>
+  <!-- pkexec takes the first action that fits, so every one names its first argument. -->
+  <action id="io.github.yjlion.RustedDE.users">
+    <description>Manage users</description>
+    <description xml:lang="es">Administrar usuarios</description>
+    <description xml:lang="fr">Gérer les utilisateurs</description>
+    <description xml:lang="de">Benutzer verwalten</description>
+    <description xml:lang="pt-BR">Gerenciar usuários</description>
+    <description xml:lang="ru">Управление пользователями</description>
+    <description xml:lang="zh-CN">管理用户</description>
+    <description xml:lang="ja">ユーザーの管理</description>
+    <description xml:lang="he">ניהול משתמשים</description>
+    <description xml:lang="yi">פֿאַרוואַלטן באַניצער</description>
+    <message>An administrator’s password is needed to manage users</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para gestionar los usuarios</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour gérer les utilisateurs</message>
+    <message xml:lang="de">Zum Verwalten der Benutzer wird das Passwort eines Administrators benötigt</message>
+    <message xml:lang="pt-BR">A senha de um administrador é necessária para gerenciar os usuários</message>
+    <message xml:lang="ru">Для управления пользователями нужен пароль администратора</message>
+    <message xml:lang="zh-CN">管理用户需要管理员的密码</message>
+    <message xml:lang="ja">ユーザーを管理するには管理者のパスワードが必要です</message>
+    <message xml:lang="he">נדרשת סיסמה של מנהל מערכת כדי לנהל משתמשים</message>
+    <message xml:lang="yi">מען דאַרף אַ פּאַראָל פֿון אַן אַדמיניסטראַטאָר צו פֿאַרוואַלטן באַניצער</message>
+    <icon_name>system-users</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-users</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">manage</annotate>
+  </action>
+  <action id="io.github.yjlion.RustedDE.own-password">
+    <description>Change your own password</description>
+    <description xml:lang="es">Cambiar su propia contraseña</description>
+    <description xml:lang="fr">Changer son propre mot de passe</description>
+    <description xml:lang="de">Das eigene Passwort ändern</description>
+    <description xml:lang="pt-BR">Alterar a própria senha</description>
+    <description xml:lang="ru">Изменение своего пароля</description>
+    <description xml:lang="zh-CN">更改自己的密码</description>
+    <description xml:lang="ja">自分のパスワードの変更</description>
+    <description xml:lang="he">שינוי הסיסמה שלך</description>
+    <description xml:lang="yi">ענדערן דעם אייגענעם פּאַראָל</description>
+    <message>Your present password is needed to change it</message>
+    <message xml:lang="es">Se necesita su contraseña actual para cambiarla</message>
+    <message xml:lang="fr">Votre mot de passe actuel est nécessaire pour le changer</message>
+    <message xml:lang="de">Zum Ändern wird Ihr bisheriges Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha atual é necessária para alterá-la</message>
+    <message xml:lang="ru">Чтобы изменить пароль, нужен текущий пароль</message>
+    <message xml:lang="zh-CN">更改密码需要您当前的密码</message>
+    <message xml:lang="ja">変更するには現在のパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה הנוכחית שלך כדי לשנות אותה</message>
+    <message xml:lang="yi">מען דאַרף אײַער איצטיקן פּאַראָל כּדי אים צו ענדערן</message>
+    <icon_name>system-users</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-users</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">own-password</annotate>
+  </action>
+</policyconfig>

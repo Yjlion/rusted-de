@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Software
+Name[es]=Programas
+Name[fr]=Logiciels
+Name[de]=Software
+Name[pt_BR]=Programas
+Name[ru]=Программы
+Name[zh_CN]=软件
+Name[ja]=ソフトウェア
+Name[he]=תוכנות
+Name[yi]=פּראָגראַמען
+Comment=Install, update and remove programs
+Comment[es]=Instalar, actualizar y quitar programas
+Comment[fr]=Installer, mettre à jour et supprimer des programmes
+Comment[de]=Programme installieren, aktualisieren und entfernen
+Comment[pt_BR]=Instalar, atualizar e remover programas
+Comment[ru]=Установка, обновление и удаление программ
+Comment[zh_CN]=安装、更新和删除程序
+Comment[ja]=プログラムのインストール、更新、削除
+Comment[he]=התקנה, עדכון והסרה של תוכנות
+Comment[yi]=אינסטאַלירן, דערהײַנטיקן און אַראָפּנעמען פּראָגראַמען
+Exec=rde-software
+Icon=rde-software
+Categories=System;PackageManager;
+StartupNotify=false

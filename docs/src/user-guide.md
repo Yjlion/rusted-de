@@ -9,6 +9,8 @@ Hebrew and Yiddish everything is mirrored.
 - **Menu**: type to search, Enter starts the first result. The power buttons are here.
 - **Clock**: opens a calendar.
 - **Volume**: click for the slider, or turn the mouse wheel over the icon.
+- **Keyboard**: opens and closes the on-screen keyboard. Switch this button on in
+  Settings, Panel.
 - **Bell**: past notifications and the "Do not disturb" switch.
 
 Which programs sit on the panel is set in Settings, Panel.
@@ -21,6 +23,7 @@ Which programs sit on the panel is set in Settings, Panel.
 | Super+Enter | Terminal |
 | Super+E | Files |
 | Super+I | Settings |
+| Super+. | Characters |
 | Super+Space | Next keyboard layout |
 | Alt+Tab | Next window |
 | Alt+F4 | Close the window |
@@ -63,11 +66,85 @@ Typing letters jumps to the first name that starts with them.
 
 Hold Shift to select text while a program such as `htop` uses the mouse.
 
+## Calculator
+
+Type a whole calculation such as `3*(4+5)^2` and press Enter. `%` after a number means a
+part of what stands before it: `80+25%` is 100. A click on an older result uses it again.
+
+## Text editor
+
+| Keys | Action |
+|---|---|
+| Ctrl+N, Ctrl+O | New window, open |
+| Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+F, Ctrl+H | Find, find and replace |
+| Ctrl++, Ctrl+-, Ctrl+0 | Text size |
+
+It is made for notes and settings: text in UTF-8, up to 200 KB. Old
+computers already get slow with files of 100 KB; for those, use an editor in the terminal. If another program changes the file meanwhile, the editor says so. Hebrew and Arabic lines read correctly, but start at the
+left edge.
+
+## Image viewer
+
+| Keys | Action |
+|---|---|
+| Left, Right | Previous, next picture in the folder |
+| +, -, 0 | Larger, smaller, fit into the window |
+| R | Rotate the view; the file stays as it is |
+| F11 | Full screen |
+
+It shows PNG, JPEG, GIF (without movement), WebP, BMP and SVG.
+
+## Characters
+
+A click types the character into the window you used before, a right click copies it. The
+names to search for are English. Coloured emoji are missing.
+
+## On-screen keyboard
+
+For touch screens and broken keyboards. It has the layouts chosen in Settings. Shift,
+AltGr, Ctrl and Alt hold for the next key; pressed twice they stay. Starting the program
+again closes it. The login screen has the same keyboard, behind the button in its bottom
+bar. There, accent keys that wait for the next letter type the accent itself.
+
+Touch input has not been tried on a real touch screen yet.
+
+## Software
+
+Finds, installs, updates and removes programs from two places:
+
+- **Alpine packages** are small and belong to the whole computer. Before a change you see
+  what else comes along or goes. What the system or the desktop needs cannot be removed
+  here.
+- **Flatpak programs** from Flathub are larger and bring their own libraries. Software
+  asks before it adds Flathub. "Only for me" needs no password and lands in your home
+  folder; "for all users" belongs to the whole computer.
+
+Alpine's own rule for Flatpak lets members of the group `wheel` install and remove
+Flatpak programs for all users **without a password**. Others are asked for the password
+of an administrator; the libraries of a program they remove stay until an administrator
+removes one. A polkit rule for the actions `org.freedesktop.Flatpak.*` changes that.
+
+On the live CD, everything installed is gone after a restart, and it needs memory.
+
 ## Settings
 
 Changes work at once. Time zone, clock, computer name and the login screen belong to
 the whole computer, so they ask for a password. A new screen resolution returns to
 the old one after 15 seconds unless you confirm it.
+
+### Users
+
+An administrator is a member of the group `wheel`. One always has to remain, and nobody
+can remove their own account or somebody who is logged in. If you keep the files of a
+removed user, they stay in `/home` and only `root` can open them, so that the next new user
+does not get them by accident.
+
+### Colours of other programs
+
+The accent colour, dark mode, icons and pointer also apply to programs made with GTK 3
+and 4 after their next start. Programs with a style of their own ignore them.
 
 ### Wi-Fi
 

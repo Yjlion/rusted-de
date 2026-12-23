@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN" "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>Rusted DE</vendor>
+  <vendor_url>https://yjlion.github.io/rusted-de/</vendor_url>
+  <!-- pkexec takes the first action that fits, so every one names its first argument. -->
+  <action id="io.github.yjlion.RustedDE.packages">
+    <description>Install and remove software</description>
+    <description xml:lang="es">Instalar y quitar programas</description>
+    <description xml:lang="fr">Installer et supprimer des logiciels</description>
+    <description xml:lang="de">Programme installieren und entfernen</description>
+    <description xml:lang="pt-BR">Instalar e remover programas</description>
+    <description xml:lang="ru">Установка и удаление программ</description>
+    <description xml:lang="zh-CN">安装和删除软件</description>
+    <description xml:lang="ja">ソフトウェアのインストールと削除</description>
+    <description xml:lang="he">התקנה והסרה של תוכנות</description>
+    <description xml:lang="yi">אינסטאַלירן און אַראָפּנעמען פּראָגראַמען</description>
+    <message>Your password is needed to install or remove software</message>
+    <message xml:lang="es">Se necesita su contraseña para instalar o quitar programas</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour installer ou supprimer des logiciels</message>
+    <message xml:lang="de">Zum Installieren oder Entfernen von Programmen wird Ihr Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha é necessária para instalar ou remover programas</message>
+    <message xml:lang="ru">Для установки или удаления программ нужен ваш пароль</message>
+    <message xml:lang="zh-CN">安装或删除软件需要您的密码</message>
+    <message xml:lang="ja">ソフトウェアをインストールまたは削除するにはパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי להתקין או להסיר תוכנות</message>
+    <message xml:lang="yi">מען דאַרף אײַער פּאַראָל צו אינסטאַלירן אָדער אַראָפּנעמען פּראָגראַמען</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-packages</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">change</annotate>
+  </action>
+  <action id="io.github.yjlion.RustedDE.refresh">
+    <description>Look for new software versions</description>
+    <description xml:lang="es">Buscar versiones nuevas de los programas</description>
+    <description xml:lang="fr">Rechercher de nouvelles versions des logiciels</description>
+    <description xml:lang="de">Nach neuen Programmversionen suchen</description>
+    <description xml:lang="pt-BR">Procurar novas versões dos programas</description>
+    <description xml:lang="ru">Поиск новых версий программ</description>
+    <description xml:lang="zh-CN">检查软件的新版本</description>
+    <description xml:lang="ja">ソフトウェアの新しい版の確認</description>
+    <description xml:lang="he">חיפוש גרסאות חדשות של תוכנות</description>
+    <description xml:lang="yi">זוכן נײַע ווערסיעס פֿון פּראָגראַמען</description>
+    <message>Your password is needed to look for new software versions</message>
+    <message xml:lang="es">Se necesita su contraseña para buscar versiones nuevas</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour rechercher de nouvelles versions</message>
+    <message xml:lang="de">Zum Suchen nach neuen Versionen wird Ihr Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha é necessária para procurar novas versões</message>
+    <message xml:lang="ru">Для поиска новых версий нужен ваш пароль</message>
+    <message xml:lang="zh-CN">检查新版本需要您的密码</message>
+    <message xml:lang="ja">新しい版を確認するにはパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי לחפש גרסאות חדשות</message>
+    <message xml:lang="yi">מען דאַרף אײַער פּאַראָל צו זוכן נײַע ווערסיעס</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-packages</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">refresh</annotate>
+  </action>
+</policyconfig>

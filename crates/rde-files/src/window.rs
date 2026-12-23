@@ -1,5 +1,6 @@
 use crate::drives::{self, Drive};
 use crate::folder::Watcher;
+use crate::icons::Icons;
 use crate::listing::{self, Entry, Sort};
 use crate::ops::{self, Answer, Job, Reply, Report, Worker};
 use crate::shelf::Shelf;
@@ -8,7 +9,7 @@ use crate::trash;
 use rde_common::config::Config;
 use rde_common::desktop::{self, App as Program};
 use rde_common::mime::{self, Types};
-use rde_common::{apply_theme, keys, locale, log, time, xdg};
+use rde_common::{apply_theme, keys, locale, log, look, time, xdg};
 use slint::platform::Key;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
@@ -77,6 +78,7 @@ struct App {
     state: RefCell<State>,
     rows: Rc<VecModel<Row>>,
     thumbnails: Thumbnails,
+    icons: Icons,
     watcher: Option<Watcher>,
     /// Dialogs that wait until the current one is closed.
     waiting: RefCell<VecDeque<Later>>,
@@ -118,6 +120,7 @@ pub fn run(argument: Option<OsString>) -> Result<(), Box<dyn Error>> {
         state: RefCell::new(state),
         rows,
         thumbnails: Thumbnails::default(),
+        icons: Icons::load(),
         watcher,
         waiting: RefCell::default(),
         visible: Cell::new((0, 0)),
@@ -134,6 +137,14 @@ pub fn run(argument: Option<OsString>) -> Result<(), Box<dyn Error>> {
     });
     let config_dir = Config::path().parent().map(Path::to_path_buf).unwrap_or_default();
     rde_common::config::watch(config_dir, "config.toml", || post(App::config_changed));
+    // Folders get a new colour together with the desktop.
+    let folders = xdg::data_home().join("icons").join(look::ICONS).join("scalable/places");
+    rde_common::config::watch(folders, "folder.svg", || {
+        post(|app| {
+            app.icons.forget();
+            app.show();
+        })
+    });
     app.window.run()?;
     app.stop();
     Ok(())
@@ -493,6 +504,7 @@ impl App {
                 listing::Kind::Text => Kind::Text,
                 listing::Kind::Program => Kind::Program,
             },
+            icon: self.icons.of(entry),
             link: entry.link,
             size: if entry.is_dir() { "".into() } else { listing::format_size(entry.size).into() },
             modified: slint::format!("{} {clock}", modified.date()),
@@ -811,7 +823,7 @@ impl App {
         let sides: Vec<Side> = {
             let state = &mut *self.state.borrow_mut();
             let mut places = vec![(Place::Home, xdg::home())];
-            places.extend(user_dirs().into_iter().map(|dir| (Place::Folder, dir)));
+            places.extend(xdg::user_dirs().into_iter().map(|dir| (Place::Folder, dir)));
             places.push((Place::Trash, trash::files_dir()));
             places.push((Place::Computer, "/".into()));
             let fixed = places.len();
@@ -1339,36 +1351,6 @@ fn crumbs(dir: &Path) -> Vec<SharedString> {
     names
 }
 
-/// Folders from `user-dirs.dirs` that exist; the names there are already in the
-/// user's language.
-fn user_dirs() -> Vec<PathBuf> {
-    let text = std::fs::read_to_string(xdg::config_home().join("user-dirs.dirs"));
-    let mut dirs = parse_user_dirs(&text.unwrap_or_default(), &xdg::home());
-    if dirs.is_empty() {
-        let names = ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos"];
-        dirs = names.map(|name| xdg::home().join(name)).into();
-    }
-    dirs.retain(|dir| dir.is_dir());
-    dirs
-}
-
-fn parse_user_dirs(text: &str, home: &Path) -> Vec<PathBuf> {
-    const SHOWN: [&str; 6] = ["DESKTOP", "DOCUMENTS", "DOWNLOAD", "MUSIC", "PICTURES", "VIDEOS"];
-    let find = |name: &str| {
-        let line = text.lines().find_map(|line| {
-            line.trim().strip_prefix("XDG_")?.strip_prefix(name)?.strip_prefix("_DIR=")
-        })?;
-        let value = line.trim().trim_matches('"');
-        let path = match value.strip_prefix("$HOME") {
-            Some(rest) => home.join(rest.trim_start_matches('/')),
-            None => value.into(),
-        };
-        // A folder set to the home directory itself is switched off.
-        (path.is_absolute() && path != home).then_some(path)
-    };
-    SHOWN.iter().filter_map(|name| find(name)).collect()
-}
-
 fn permissions(mode: u32) -> String {
     (0..9).map(|i| if mode & (0o400 >> i) != 0 { ['r', 'w', 'x'][i % 3] } else { '-' }).collect()
 }
@@ -1393,14 +1375,6 @@ mod tests {
         assert_eq!(normalize(Path::new("/a/./b/../c/")), Path::new("/a/c"));
         assert_eq!(normalize(Path::new("/..")), Path::new("/"));
         assert_eq!(crumbs(Path::new("/a/b")), ["/", "a", "b"]);
-    }
-
-    #[test]
-    fn user_directories() {
-        let text = "# x\nXDG_DOWNLOAD_DIR=\"$HOME/Téléchargements\"\nXDG_MUSIC_DIR=\"$HOME/\"\n\
-                    XDG_VIDEOS_DIR=\"/data/v\"\n";
-        let dirs = parse_user_dirs(text, Path::new("/home/x"));
-        assert_eq!(dirs, [Path::new("/home/x/Téléchargements"), Path::new("/data/v")]);
     }
 
     #[test]

@@ -144,6 +144,21 @@ class Machine:
         self.command("screendump", filename=str(path), format="png")
         return path
 
+    def pixels(self):
+        """The screen as (width, height, RGB bytes)."""
+        path = Path(self.dir.name) / "screen.ppm"
+        self.command("screendump", filename=str(path))
+        kind, size, _, data = path.read_bytes().split(b"\n", 3)
+        assert kind == b"P6", kind
+        width, height = map(int, size.split())
+        return width, height, data
+
+    def pixel(self, x, y):
+        """Colour of a point, given as parts of the width and height."""
+        width, height, data = self.pixels()
+        at = 3 * (int(y * (height - 1)) * width + int(x * (width - 1)))
+        return tuple(data[at:at + 3])
+
     # Serial shell
 
     def read(self):

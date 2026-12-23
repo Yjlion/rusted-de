@@ -1,0 +1,9 @@
+[package]
+name = "rde-picture"
+description = "Decodes pictures from files that may be broken or huge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }

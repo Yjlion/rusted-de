@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=On-screen keyboard
+Name[es]=Teclado en pantalla
+Name[fr]=Clavier à l’écran
+Name[de]=Bildschirmtastatur
+Name[pt_BR]=Teclado na tela
+Name[ru]=Экранная клавиатура
+Name[zh_CN]=屏幕键盘
+Name[ja]=画面キーボード
+Name[he]=מקלדת על המסך
+Name[yi]=קלאַוויאַטור אויפֿן עקראַן
+Comment=Type with the mouse or on a touch screen
+Comment[es]=Escribir con el ratón o en una pantalla táctil
+Comment[fr]=Saisir avec la souris ou sur un écran tactile
+Comment[de]=Mit der Maus oder auf dem Touchscreen tippen
+Comment[pt_BR]=Digitar com o mouse ou numa tela sensível ao toque
+Comment[ru]=Ввод мышью или на сенсорном экране
+Comment[zh_CN]=用鼠标或在触摸屏上输入
+Comment[ja]=マウスやタッチ画面で入力
+Comment[he]=הקלדה בעכבר או במסך מגע
+Comment[yi]=שרײַבן מיט דער מויז אָדער אויף אַ ריר־עקראַן
+Exec=rde-keyboard
+Icon=rde-keyboard
+Categories=Utility;Accessibility;
+StartupNotify=false

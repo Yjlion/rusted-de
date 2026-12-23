@@ -1,0 +1,10 @@
+[package]
+name = "rde-users"
+description = "Adds, changes and removes users on behalf of the settings program, through pkexec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+rustix.workspace = true

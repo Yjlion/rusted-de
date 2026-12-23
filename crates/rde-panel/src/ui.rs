@@ -3,14 +3,14 @@ use crate::notify::{self, Notification, Request};
 use crate::system::{self, Volume};
 use rde_common::config::{self, Config, Edge};
 use rde_common::desktop::{self, App};
-use rde_common::{apply_theme, labwc, locale, log, time};
+use rde_common::{apply_theme, labwc, locale, log, look, time};
 use rde_layer::{
-    Anchor, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel, ToplevelAction,
+    Anchor, Background, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel, ToplevelAction,
 };
 use slint::{ComponentHandle, Image, ModelRc, SharedPixelBuffer, SharedString, Timer, VecModel};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
-use std::process::Child;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 use zbus::blocking::Connection;
@@ -34,11 +34,14 @@ struct Entry {
     image: Option<Image>,
 }
 
+/// Colour and picture behind the windows.
+type Wanted = (String, Option<PathBuf>);
+
 struct Panel {
     config: RefCell<Config>,
     bar: RefCell<Option<Bar>>,
-    wallpaper: RefCell<Option<Solid>>,
-    swaybg: RefCell<Option<Child>>,
+    /// What the background shows, and the surfaces that do.
+    wallpaper: RefCell<Option<(Wanted, Background)>>,
     popup: RefCell<Option<Popup>>,
     favorites: RefCell<Vec<App>>,
     windows: RefCell<Vec<Toplevel>>,
@@ -87,7 +90,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         config: RefCell::new(Config::load()),
         bar: RefCell::default(),
         wallpaper: RefCell::default(),
-        swaybg: RefCell::default(),
         popup: RefCell::default(),
         favorites: RefCell::default(),
         windows: RefCell::default(),
@@ -102,6 +104,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         osd_timer: Timer::default(),
     });
     PANEL.set(Some(panel.clone()));
+    look::apply(&panel.config.borrow());
     panel.build()?;
     rde_layer::on_toplevels(|windows| {
         if let Some(panel) = self::panel() {
@@ -121,9 +124,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         }
     }
     slint::run_event_loop_until_quit()?;
-    if let Some(mut child) = panel.swaybg.take() {
-        let _ = child.kill();
-    }
     Ok(())
 }
 
@@ -196,6 +196,12 @@ impl Panel {
         bar.on_task_menu(|id, x| later(move |p| p.open_task_menu(id, x)));
         bar.on_volume_step(|step| later(move |p| p.step_volume(step > 0)));
         bar.on_next_layout(|| later(|p| p.next_layout()));
+        bar.set_keyboard(config.panel.keyboard_button);
+        bar.on_toggle_keyboard(|| {
+            if let Err(error) = desktop::spawn(&["rde-keyboard"]) {
+                log!("rde-keyboard: {error}");
+            }
+        });
         bar.on_launch(|index| {
             if let Some(panel) = panel()
                 && let Some(app) = panel.favorites.borrow().get(index as usize)
@@ -240,28 +246,24 @@ impl Panel {
     }
 
     fn set_wallpaper(&self, config: &Config) {
-        let color = config::parse_color(&config.appearance.background).unwrap_or([47, 69, 80]);
-        let options = LayerOptions {
-            namespace: "rde-background",
-            layer: Layer::Background,
-            anchor: Anchor::all(),
-            exclusive_zone: -1,
-            ..Default::default()
-        };
-        let [r, g, b] = color;
-        *self.wallpaper.borrow_mut() = rde_layer::solid(options, [r, g, b, 255], |_| {});
-        if let Some(mut child) = self.swaybg.take() {
-            let _ = child.kill();
-            let _ = child.wait();
+        let look = &config.appearance;
+        let wanted = (look.background.clone(), look.wallpaper.clone());
+        if self.wallpaper.borrow().as_ref().is_some_and(|(shown, _)| *shown == wanted) {
+            return;
         }
-        if let Some(picture) = config.appearance.wallpaper.as_ref().filter(|p| p.is_file()) {
-            let child = std::process::Command::new("swaybg")
-                .args(["-m", "fill", "-i"])
-                .arg(picture)
-                .spawn()
-                .map_err(|error| log!("swaybg: {error}"));
-            *self.swaybg.borrow_mut() = child.ok();
-        }
+        let color = config::parse_color(&look.background).unwrap_or([47, 69, 80]);
+        let paint = look.wallpaper.clone().map(|path| {
+            move |width, height| match rde_picture::fill(&path, width, height) {
+                Ok(bytes) => Some((width, height, bytes)),
+                Err(problem) => {
+                    log!("no picture on the background, {}: {problem:?}", path.display());
+                    None
+                }
+            }
+        });
+        // The old one goes last, so that nothing else shines through.
+        let new = rde_layer::background(color, paint);
+        *self.wallpaper.borrow_mut() = Some((wanted, new));
     }
 
     fn reload(self: &Rc<Self>) {
@@ -277,6 +279,7 @@ impl Panel {
         if let Err(error) = labwc::apply(&new, self.layout.get()) {
             log!("cannot reload the compositor: {error}");
         }
+        look::apply(&new);
         self.close_popup();
         if let Err(error) = self.build() {
             log!("cannot rebuild the panel: {error}");

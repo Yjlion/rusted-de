@@ -34,6 +34,8 @@ printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingSe
 	>"$rootfs/etc/iwd/main.conf"
 printf '\ndenyinterfaces wlan* wl*\n' >>"$rootfs/etc/dhcpcd.conf"
 
-for dir in Desktop Documents Downloads Music Pictures Videos; do
-	run install -d -o live -g live "/home/live/$dir"
-done
+# The picture while starting; the kernel options say whether it is shown.
+printf '[Daemon]\nTheme=rusted-de\n' >"$rootfs/etc/plymouth/plymouthd.conf"
+service sysinit rde-splash
+service default rde-splash.vt rde-splash.end
+service shutdown rde-splash.halt

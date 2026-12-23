@@ -3,9 +3,10 @@ use crate::keyboards;
 use crate::network::{self, Event, Failure, Request, State as WifiState};
 use crate::sound::{self, Devices};
 use crate::system::{self, Outcome};
-use rde_common::config::{Config, Edge, Theme as Shade};
+use rde_common::config::{Config, Edge, Theme as Shade, parse_color};
 use rde_common::desktop::{self, App as Program};
 use rde_common::{apply_theme, battery, locale, log, mime, time, xdg};
+use rde_users::{Refusal, valid_name};
 use slint::{ComponentHandle, Model as _, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
@@ -13,6 +14,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc::Sender;
 use std::time::Duration;
+
+const BACKGROUNDS: &str = "/usr/share/backgrounds";
 
 slint::include_modules!();
 
@@ -28,6 +31,7 @@ pub fn page(name: &str) -> Option<Page> {
         "time" => Page::Time,
         "power" => Page::Power,
         "programs" => Page::Programs,
+        "users" => Page::Users,
         "about" => Page::About,
         _ => return None,
     })
@@ -262,6 +266,35 @@ impl App {
         model.on_pick_handler(|kind, choice| {
             with(|app| app.pick_handler(kind as usize, choice as usize))
         });
+        model.on_color_of(|code| {
+            let [r, g, b] = parse_color(&code).unwrap_or_default();
+            slint::Color::from_rgb_u8(r, g, b)
+        });
+        model.on_code_of(|color| {
+            format!("#{:02x}{:02x}{:02x}", color.red(), color.green(), color.blue()).into()
+        });
+        model.on_valid_color(|code| parse_color(&code).is_some());
+        model.on_login_for(|name| login_for(&name).into());
+        model.on_valid_login(|name| valid_name(&name));
+        model.on_add_user(|name, full_name, password, admin| {
+            let role = if admin { "admin" } else { "normal" };
+            with(|app| app.users(&["add", &name, role, full_name.trim()], &password));
+        });
+        model.on_rename_user(|name, full_name| {
+            with(|app| app.users(&["full-name", &name, full_name.trim()], ""))
+        });
+        model.on_set_admin(|name, admin| {
+            let role = if admin { "admin" } else { "normal" };
+            with(|app| app.users(&["role", &name, role], ""));
+        });
+        model.on_set_password(|name, password| {
+            with(|app| app.users(&["password", &name], &password))
+        });
+        model.on_set_own_password(|password| with(|app| app.users(&["own-password"], &password)));
+        model.on_remove_user(|name, delete| {
+            let files = if delete { "delete" } else { "keep" };
+            with(|app| app.users(&["remove", &name, files], ""));
+        });
         model.on_set_hostname(|name| with(|app| app.admin("hostname", name.into())));
         model.on_use_at_login(|what| {
             with(|app| {
@@ -312,10 +345,12 @@ impl App {
         model.set_accent(look.accent.as_str().into());
         model.set_background(look.background.as_str().into());
         model.set_font_size(look.font_size as i32);
-        let names = self
-            .pictures
-            .iter()
-            .map(|path| path.file_name().unwrap_or_default().to_string_lossy().as_ref().into());
+        let names = self.pictures.iter().map(|path| {
+            // Those that come with a system have names, not just file names.
+            let name =
+                if path.starts_with(BACKGROUNDS) { path.file_stem() } else { path.file_name() };
+            name.unwrap_or_default().to_string_lossy().as_ref().into()
+        });
         model.set_pictures(crate::window::model(
             std::iter::once(self.window.invoke_text_none()).chain(names),
         ));
@@ -326,6 +361,7 @@ impl App {
         model.set_panel_height(config.panel.height as i32);
         model.set_clock_24h(config.panel.clock_24h);
         model.set_quiet(config.panel.do_not_disturb);
+        model.set_keyboard_button(config.panel.keyboard_button);
         let pinned = self.programs.borrow();
         model.set_pinned(crate::window::model(pinned.iter().map(|program| Pinned {
             name: program.name.as_str().into(),
@@ -374,6 +410,7 @@ impl App {
             panel.height = model.get_panel_height().clamp(20, 100) as u32;
             panel.clock_24h = model.get_clock_24h();
             panel.do_not_disturb = model.get_quiet();
+            panel.keyboard_button = model.get_keyboard_button();
             config.language = language.into();
             let input = &mut config.input;
             input.repeat_delay = model.get_repeat_delay().clamp(100, 2000) as u32;
@@ -419,6 +456,7 @@ impl App {
                 self.load_programs();
                 self.load_handlers();
             }
+            Page::Users => self.load_users(),
             Page::About => self.load_about(),
             Page::Appearance | Page::Language => {}
         }
@@ -797,6 +835,47 @@ impl App {
         });
     }
 
+    fn load_users(&self) {
+        let own = rustix::process::getuid().as_raw();
+        self.model().set_people(model(rde_users::list().into_iter().map(|user| Person {
+            name: user.name.into(),
+            full_name: user.full_name.into(),
+            admin: user.admin,
+            you: user.uid == own,
+        })));
+    }
+
+    fn users(&self, arguments: &[&str], password: &str) {
+        if self.model().get_task() == Task::Busy {
+            return;
+        }
+        self.message.stop();
+        self.model().set_task(Task::Busy);
+        let arguments: Vec<String> = arguments.iter().map(|a| a.to_string()).collect();
+        let password = password.to_string();
+        std::thread::spawn(move || {
+            let outcome = system::users(&arguments, &password);
+            post(move |app| {
+                app.show_task(match outcome {
+                    Ok(Outcome::Done) => Task::Done,
+                    Ok(Outcome::Refused) => Task::Refused,
+                    Ok(Outcome::Failed) => Task::Failed,
+                    Err(refusal) => match refusal {
+                        Refusal::Exists => Task::UsersExists,
+                        Refusal::Unknown => Task::UsersUnknown,
+                        Refusal::LastAdmin => Task::UsersLastAdmin,
+                        Refusal::Yourself => Task::UsersYourself,
+                        Refusal::LoggedIn => Task::UsersLoggedIn,
+                        Refusal::Home => Task::UsersHome,
+                        Refusal::BadPassword => Task::UsersBadPassword,
+                    },
+                });
+                // Also puts a switch back that could not be moved.
+                app.load_users();
+            });
+        });
+    }
+
     fn show_task(&self, task: Task) {
         self.model().set_task(task);
         self.message.start(TimerMode::SingleShot, Duration::from_secs(5), || {
@@ -820,15 +899,52 @@ fn parse_clock(date: &str, clock: &str) -> Option<i64> {
     time::to_unix(year as i32, month, day, hour, minute)
 }
 
+/// `Zoë Müller` becomes `zoe`; empty if there is nothing to go by.
+fn login_for(full_name: &str) -> String {
+    const ACCENTS: [(&str, &str); 9] = [
+        ("àáâãåāă", "a"),
+        ("çćč", "c"),
+        ("èéêëēě", "e"),
+        ("ìíîïī", "i"),
+        ("ñńň", "n"),
+        ("òóôõøō", "o"),
+        ("ùúûū", "u"),
+        ("ýÿ", "y"),
+        ("šś", "s"),
+    ];
+    let first = full_name.split_whitespace().next().unwrap_or_default().to_lowercase();
+    let mut name = String::new();
+    for c in first.chars() {
+        match c {
+            'ä' => name.push_str("ae"),
+            'ö' => name.push_str("oe"),
+            'ü' => name.push_str("ue"),
+            'ß' => name.push_str("ss"),
+            _ => match ACCENTS.iter().find(|(letters, _)| letters.contains(c)) {
+                Some((_, plain)) => name.push_str(plain),
+                None => name.push(c),
+            },
+        }
+    }
+    name.retain(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    name.truncate(32);
+    if valid_name(&name) { name } else { String::new() }
+}
+
 fn find_pictures() -> Vec<PathBuf> {
-    let user = xdg::home().join("Pictures");
-    [Path::new("/usr/share/backgrounds"), &user]
-        .iter()
-        .filter_map(|dir| std::fs::read_dir(dir).ok())
-        .flat_map(|dir| dir.flatten().map(|e| e.path()))
+    let entries = |dir: &Path| -> Vec<PathBuf> {
+        let dir = std::fs::read_dir(dir);
+        dir.into_iter().flatten().flatten().map(|entry| entry.path()).collect()
+    };
+    let system = entries(Path::new(BACKGROUNDS));
+    // Packages with wallpapers bring a folder of their own.
+    let packages = system.iter().filter(|path| path.is_dir()).flat_map(|dir| entries(dir));
+    packages
+        .chain(system.iter().cloned())
+        .chain(entries(&xdg::user_dir("PICTURES")))
         .filter(|path| {
             let extension = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
-            ["jpg", "jpeg", "png"].contains(&extension.as_str())
+            ["jpg", "jpeg", "png", "webp"].contains(&extension.as_str())
         })
         .take(200)
         .collect()
@@ -837,6 +953,20 @@ fn find_pictures() -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn login_names() {
+        for (full, login) in [
+            ("Zoë Müller", "zoe"),
+            ("Jörg", "joerg"),
+            ("Anna-Lena X", "anna-lena"),
+            ("Анна", ""),
+            ("7of9", ""),
+            ("", ""),
+        ] {
+            assert_eq!(login_for(full), login, "{full}");
+        }
+    }
 
     #[test]
     fn clock_input() {
