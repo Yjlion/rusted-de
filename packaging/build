@@ -1,0 +1,42 @@
+#!/bin/sh
+# Builds the packages and a signed repository into out/repo. Runs inside the build
+# container, as a normal user:
+#   tools/dev packaging/build
+# CARGO_TARGET_DIR is reused if set. RDE_NO_CHECK=1 leaves out the tests.
+# Signs with the key in $RDE_KEY (default: a throwaway key made on the spot).
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=/tmp/build
+repo=$root/out/repo
+key=${RDE_KEY:-}
+[ ! -e $work ] || { echo "$work exists; is another build running?" >&2; exit 1; }
+mkdir -p "$work/key" "$work/pkg/rusted-de"
+cd "$root"
+git config --global --add safe.directory "$root"
+
+if [ -z "$key" ]; then
+	key=$work/key/throwaway.rsa
+	openssl genrsa -out "$key" 4096 2>/dev/null
+	openssl rsa -in "$key" -pubout -out "$key.pub" 2>/dev/null
+fi
+export PACKAGER_PRIVKEY=$key REPODEST=$work/repo SRCDEST=$work/src PACKAGER="Rusted DE"
+
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+recipe=$work/pkg/rusted-de/APKBUILD
+# Counting commits makes every later build an upgrade.
+sed "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=$(git rev-list --count HEAD)/" packaging/APKBUILD >"$recipe"
+git archive --format=tar.gz --prefix="rusted-de-$version/" -o "$work/pkg/rusted-de/rusted-de-$version.tar.gz" HEAD
+
+# The tests have their own step in CI.
+[ -z "${RDE_NO_CHECK:-}" ] || sed -i 's/^options="/&!check /' "$recipe"
+
+cd "$work/pkg/rusted-de"
+abuild -d checksum
+abuild -d >&2
+
+mkdir -p "$repo/x86_64"
+# Only packages of this build belong into the repository.
+rm -f "$repo"/x86_64/*.apk "$repo"/x86_64/APKINDEX.tar.gz "$repo"/*.rsa.pub
+cp "$work"/repo/*/x86_64/* "$repo/x86_64/"
+cp "$key.pub" "$repo/"
+ls -l "$repo/x86_64"

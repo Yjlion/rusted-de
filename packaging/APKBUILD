@@ -1,0 +1,139 @@
+# Maintainer: Yjlion <32956705+Yjlion@users.noreply.github.com>
+# Built by packaging/build, which makes the source archive and sets pkgrel.
+pkgname=rusted-de
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Lightweight desktop environment for old computers"
+url="https://yjlion.github.io/rusted-de/"
+arch="x86_64"
+license="GPL-3.0-only"
+depends="
+	rde-files=$pkgver-r$pkgrel
+	rde-greeter=$pkgver-r$pkgrel
+	rde-panel=$pkgver-r$pkgrel
+	rde-polkit-agent=$pkgver-r$pkgrel
+	rde-session=$pkgver-r$pkgrel
+	rde-settings=$pkgver-r$pkgrel
+	rde-terminal=$pkgver-r$pkgrel
+	"
+makedepends="
+	cargo
+	fontconfig-dev
+	freetype-dev
+	libxkbcommon-dev
+	wayland-dev
+	"
+subpackages="
+	rde-files:_files
+	rde-greeter:_greeter
+	rde-panel:_panel
+	rde-polkit-agent:_agent
+	rde-session:_session
+	rde-settings:_settings
+	rde-terminal:_terminal
+	$pkgname-fonts-cjk:_cjk:noarch
+	$pkgname-doc
+	"
+source="$pkgname-$pkgver.tar.gz"
+options="net" # cargo fetch
+_target="${CARGO_TARGET_DIR:-$srcdir/$pkgname-$pkgver/target}"
+
+prepare() {
+	default_prepare
+	cargo fetch --target="$CTARGET" --locked
+}
+
+build() {
+	cargo build --release --frozen
+}
+
+check() {
+	cargo test --release --frozen
+}
+
+package() {
+	install -Dm644 -t "$pkgdir"/usr/share/licenses/$pkgname LICENSE
+	mkdir -p "$pkgdir"/usr/share/doc/$pkgname
+	cp -r docs/src/* "$pkgdir"/usr/share/doc/$pkgname/
+}
+
+_program() {
+	install -Dm755 -t "$subpkgdir"/usr/bin "$_target"/release/"$1"
+}
+
+_entry() {
+	install -Dm644 -t "$subpkgdir"/usr/share/applications \
+		"$builddir"/data/applications/"$1".desktop
+}
+
+_session() {
+	pkgdesc="Rusted DE: starts and stops the desktop, and rde-setup"
+	depends="
+		cage
+		dbus
+		elogind
+		eudev
+		font-dejavu
+		labwc
+		pipewire
+		pipewire-alsa
+		pipewire-pulse
+		udev-init-scripts
+		wireplumber
+		xkeyboard-config
+		"
+	_program rde-session
+	cd "$builddir"/data
+	install -Dm755 -t "$subpkgdir"/usr/sbin rde-setup
+	install -Dm644 -t "$subpkgdir"/usr/share/wayland-sessions sessions/rusted-de.desktop
+	install -Dm644 greetd/config.toml "$subpkgdir"/usr/share/rusted-de/greetd.toml
+	install -Dm644 pam/rusted-de "$subpkgdir"/etc/pam.d/rusted-de
+	# rde-setup needs it for the login screen, with or without the settings.
+	install -Dm755 -t "$subpkgdir"/usr/libexec "$_target"/release/rde-admin
+	install -Dm644 -t "$subpkgdir"/usr/share/polkit-1/actions polkit/*.policy
+}
+
+_greeter() {
+	pkgdesc="Rusted DE: login screen for greetd"
+	depends="cage greetd rde-session=$pkgver-r$pkgrel"
+	_program rde-greeter
+}
+
+_panel() {
+	pkgdesc="Rusted DE: panel, menu and notifications"
+	depends="wlr-randr wireplumber"
+	_program rde-panel
+}
+
+_agent() {
+	pkgdesc="Rusted DE: asks for passwords on behalf of polkit"
+	depends="polkit-elogind"
+	_program rde-polkit-agent
+}
+
+_files() {
+	pkgdesc="Rusted DE: file manager"
+	depends="shared-mime-info"
+	_program rde-files
+	_entry rde-files
+}
+
+_settings() {
+	pkgdesc="Rusted DE: settings"
+	depends="polkit-elogind rde-session=$pkgver-r$pkgrel tzdata wireplumber wlr-randr"
+	_program rde-settings
+	_entry rde-settings
+}
+
+_terminal() {
+	pkgdesc="Rusted DE: terminal emulator"
+	depends="fontconfig font-dejavu"
+	_program rde-terminal
+	_entry rde-terminal
+}
+
+_cjk() {
+	pkgdesc="Rusted DE: font for Chinese and Japanese"
+	depends="font-wqy-zenhei"
+	mkdir -p "$subpkgdir"
+}
