@@ -2,6 +2,7 @@
 
 mod drives;
 mod folder;
+mod icons;
 mod listing;
 mod ops;
 mod shelf;

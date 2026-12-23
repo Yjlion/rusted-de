@@ -13,6 +13,7 @@ export enum Action { open, open-with, cut, copy, paste, rename, trash, delete, r
 export struct Row {
     name: string,
     kind: Kind,
+    icon: image,
     link: bool,
     size: string,
     modified: string,
@@ -26,6 +27,18 @@ export struct Side {
     name: string,
     current: bool,
     mounted: bool,
+}
+
+// From the icon theme, or a line drawing without one.
+component FileIcon inherits Rectangle {
+    in property <image> icon;
+    in property <string> fallback;
+    in property <color> ink;
+    in property <length> size;
+    width: size;
+    height: size;
+    if root.icon.width > 0: Image { width: 100%; height: 100%; source: root.icon; image-fit: contain; }
+    if root.icon.width == 0: Icon { icon: root.fallback; size: root.size; ink: root.ink; }
 }
 
 component Column inherits Rectangle {
@@ -344,7 +357,7 @@ export component FilesWindow inherits Window {
                                         VerticalLayout {
                                             layout-order: Theme.rtl ? 5 : 1;
                                             alignment: center;
-                                            Icon { icon: root.icon-of(data.kind); ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; }
+                                            FileIcon { icon: data.icon; fallback: root.icon-of(data.kind); ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; size: Theme.font-size * 1.5; }
                                         }
                                         Label { layout-order: Theme.rtl ? 4 : 2; text: data.name; color: ink; horizontal-stretch: 1; min-width: 0; }
                                         if data.link: VerticalLayout {
@@ -362,7 +375,7 @@ export component FilesWindow inherits Window {
                                         Rectangle {
                                             vertical-stretch: 1;
                                             if data.thumbnail.width > 0: Image { width: 100%; height: 100%; source: data.thumbnail; image-fit: contain; }
-                                            if data.thumbnail.width == 0: Icon { icon: root.icon-of(data.kind); size: Theme.font-size * 3.6; ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; }
+                                            if data.thumbnail.width == 0: FileIcon { icon: data.icon; fallback: root.icon-of(data.kind); size: Theme.font-size * 3.6; ink: data.kind == Kind.folder && !data.selected ? Theme.accent : quiet; }
                                         }
                                         Text {
                                             height: Theme.font-size * 2.6;

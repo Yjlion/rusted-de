@@ -5,6 +5,9 @@ use crate::{locale, xdg};
 use std::io;
 use std::path::PathBuf;
 
+/// Our cursor theme.
+pub const CURSORS: &str = "RDE";
+
 pub fn dir() -> PathBuf {
     xdg::config_home().join("rusted-de/labwc")
 }
@@ -24,6 +27,7 @@ pub fn rc_xml(config: &Config) -> String {
         ("W-Return", "rde-terminal"),
         ("W-e", "rde-files"),
         ("W-i", "rde-settings"),
+        ("W-period", "rde-characters"),
         ("W-space", "rde-panel next-layout"),
         ("XF86AudioRaiseVolume", "rde-panel volume-up"),
         ("XF86AudioLowerVolume", "rde-panel volume-down"),
@@ -92,7 +96,10 @@ pub fn environment(config: &Config, layout: usize) -> String {
     let mut lines = vec![
         "XDG_CURRENT_DESKTOP=RDE:wlroots".to_string(),
         "XDG_SESSION_TYPE=wayland".into(),
+        format!("XCURSOR_THEME={CURSORS}"),
         "XCURSOR_SIZE=24".into(),
+        // Programs from Flatpak are found through these folders.
+        format!("XDG_DATA_DIRS={}", xdg::data_dirs_with_flatpak()),
         "MOZ_ENABLE_WAYLAND=1".into(),
         "QT_QPA_PLATFORM=wayland;xcb".into(),
         format!("LANG={}", locale::current(config).posix),

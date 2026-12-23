@@ -1,5 +1,6 @@
 //! Desktop entries: finding, parsing and starting applications.
 
+use crate::look;
 use crate::{locale::Language, xdg};
 use std::collections::{BTreeMap, HashSet};
 use std::os::unix::process::CommandExt;
@@ -240,8 +241,17 @@ pub fn spawn<S: AsRef<std::ffi::OsStr>>(args: &[S]) -> io::Result<()> {
     Ok(())
 }
 
-/// Looks up an icon file, preferring the size closest above `size`.
+/// Icon themes in the order they are searched. The first holds folders in the accent
+/// colour, the second is ours.
+const THEMES: [&str; 4] = [look::ICONS, "RDE", "hicolor", "Adwaita"];
+
+/// Looks up the icon of a program, preferring the size closest above `size`.
 pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
+    find_icon_in("apps", name, size)
+}
+
+/// `group` is a folder of the icon theme such as `places` or `mimetypes`.
+pub fn find_icon_in(group: &str, name: &str, size: u32) -> Option<PathBuf> {
     if name.is_empty() {
         return None;
     }
@@ -250,9 +260,9 @@ pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
         return path.exists().then(|| path.into());
     }
     let sizes = [size, 24, 32, 48, 64, 128, 256, 16];
-    for base in xdg::data_dirs() {
-        for theme in ["hicolor", "Adwaita"] {
-            let theme = base.join("icons").join(theme);
+    let bases = xdg::data_dirs();
+    for theme in THEMES {
+        for theme in bases.iter().map(|base| base.join("icons").join(theme)) {
             if !theme.is_dir() {
                 continue;
             }
@@ -260,13 +270,15 @@ pub fn find_icon(name: &str, size: u32) -> Option<PathBuf> {
                 .chain(sizes.iter().map(|s| format!("{s}x{s}")));
             for directory in directories {
                 for extension in ["svg", "png"] {
-                    let file = theme.join(&directory).join(format!("apps/{name}.{extension}"));
+                    let file = theme.join(&directory).join(format!("{group}/{name}.{extension}"));
                     if file.exists() {
                         return Some(file);
                     }
                 }
             }
         }
+    }
+    for base in bases {
         for extension in ["svg", "png"] {
             let file = base.join(format!("pixmaps/{name}.{extension}"));
             if file.exists() {

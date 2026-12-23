@@ -1,0 +1,10 @@
+[package]
+name = "rde-keys"
+description = "Reads what is printed on the keys of a keyboard layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+xkbcommon = { version = "0.9", default-features = false }

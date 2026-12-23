@@ -19,6 +19,7 @@ pub fn run() -> io::Result<()> {
         let mut command = Command::new("cage");
         command.args(["-s", "--", "rde-greeter"]);
         command.env("LANG", language.posix);
+        command.env("XCURSOR_THEME", labwc::CURSORS);
         command.envs(labwc::xkb_environment(layout));
         crate::choose_renderer(&config, &mut command);
         let status = command.status()?;

@@ -121,7 +121,7 @@ impl LayerWindow {
         }
         let surface = state.compositor.create_surface(&shared.qh);
         let layer =
-            self.options.borrow().create(&state, &shared.qh, surface, self.requested_size());
+            self.options.borrow().create(&state, &shared.qh, surface, self.requested_size(), None);
         *self.mapped.borrow_mut() =
             Some(Mapped { layer, buffers: None, configured: false, waiting_for_frame: false });
     }

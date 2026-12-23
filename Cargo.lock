@@ -3254,8 +3254,8 @@ name = "rde-files"
 version = "0.1.0"
 dependencies = [
  "i-slint-core",
- "image",
  "rde-common",
+ "rde-picture",
  "rde-ui",
  "rustix 1.1.7",
  "slint",
@@ -3274,6 +3274,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-keys"
+version = "0.1.0"
+dependencies = [
+ "rde-common",
+ "xkbcommon 0.9.0",
+]
+
+[[package]]
 name = "rde-layer"
 version = "0.1.0"
 dependencies = [
@@ -3282,6 +3290,7 @@ dependencies = [
  "smithay-client-toolkit 0.21.1",
  "wayland-client",
  "wayland-protocols",
+ "wayland-protocols-misc",
  "wayland-protocols-wlr",
 ]
 
@@ -3292,9 +3301,17 @@ dependencies = [
  "i-slint-core",
  "rde-common",
  "rde-layer",
+ "rde-picture",
  "rde-ui",
  "slint",
  "zbus",
+]
+
+[[package]]
+name = "rde-picture"
+version = "0.1.0"
+dependencies = [
+ "image",
 ]
 
 [[package]]
