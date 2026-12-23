@@ -103,6 +103,42 @@ pub fn follow_zone() {
     *last = Some(now);
 }
 
+/// Calls back at every full minute, and at once when the computer wakes up or somebody
+/// sets the clock: the timers of a program stand still while the computer sleeps.
+pub fn every_minute(changed: impl Fn() + Send + 'static) {
+    use rustix::time::{
+        Itimerspec, TimerfdClockId, TimerfdFlags, TimerfdTimerFlags, Timespec, timerfd_create,
+        timerfd_settime,
+    };
+    let run = move || -> rustix::io::Result<()> {
+        let timer = timerfd_create(TimerfdClockId::Realtime, TimerfdFlags::CLOEXEC)?;
+        let flags = TimerfdTimerFlags::ABSTIME | TimerfdTimerFlags::CANCEL_ON_SET;
+        loop {
+            let next = Timespec { tv_sec: next_minute(unix_now()), tv_nsec: 0 };
+            let once = Timespec { tv_sec: 0, tv_nsec: 0 };
+            timerfd_settime(&timer, flags, &Itimerspec { it_interval: once, it_value: next })?;
+            match rustix::io::read(&timer, &mut [0; 8]) {
+                // Somebody has set the clock.
+                Ok(_) | Err(rustix::io::Errno::CANCELED) => changed(),
+                Err(rustix::io::Errno::INTR) => {}
+                Err(error) => return Err(error),
+            }
+        }
+    };
+    let spawned = std::thread::Builder::new().stack_size(64 * 1024).spawn(move || {
+        if let Err(error) = run() {
+            crate::log!("the clock stands still: {error}");
+        }
+    });
+    if let Err(error) = spawned {
+        crate::log!("the clock stands still: {error}");
+    }
+}
+
+fn next_minute(unix: i64) -> i64 {
+    unix - unix.rem_euclid(60) + 60
+}
+
 pub fn days_in_month(year: i32, month: u32) -> u32 {
     match month {
         2 if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 => 29,
@@ -126,6 +162,13 @@ pub fn weekday(year: i32, month: u32, day: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn full_minutes() {
+        assert_eq!(next_minute(0), 60);
+        assert_eq!(next_minute(59), 60);
+        assert_eq!(next_minute(60), 120);
+    }
 
     #[test]
     fn calendar() {

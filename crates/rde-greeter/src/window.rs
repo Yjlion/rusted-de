@@ -5,14 +5,13 @@ use rde_common::greeter::{CHANGED_LAYOUT, State};
 use rde_common::{Config, apply_theme, locale, log, time};
 use rde_keys::Layout;
 use slint::platform::WindowEvent;
-use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::io;
 use std::process::Command;
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::Duration;
 
 slint::include_modules!();
 
@@ -46,7 +45,6 @@ struct App {
     sessions: Vec<Session>,
     steps: Sender<Step>,
     exit_code: Cell<i32>,
-    clock: Timer,
 }
 
 thread_local! {
@@ -85,12 +83,14 @@ pub fn run() -> Result<i32, Box<dyn Error>> {
         state: RefCell::new(state),
         steps,
         exit_code: Cell::new(0),
-        clock: Timer::default(),
     });
     APP.set(Some(app.clone()));
     app.connect();
     app.fill();
     app.show_time();
+    time::every_minute(|| {
+        let _ = slint::invoke_from_event_loop(|| with(App::show_time));
+    });
     app.window.window().set_fullscreen(true);
     app.window.show()?;
     app.pick_user(app.window.get_user());
@@ -209,13 +209,10 @@ impl App {
         })));
     }
 
-    /// Wakes up once a minute.
     fn show_time(&self) {
         let now = time::now();
         self.window.set_time(now.clock(self.config.borrow().panel.clock_24h).into());
         self.window.set_date(now.date().into());
-        let wait = Duration::from_secs(u64::from(60 - now.second.min(59)));
-        self.clock.start(TimerMode::SingleShot, wait, || with(App::show_time));
     }
 
     fn pick_user(&self, index: i32) {

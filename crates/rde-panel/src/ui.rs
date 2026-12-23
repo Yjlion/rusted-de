@@ -55,7 +55,6 @@ struct Panel {
     shown: RefCell<Vec<Entry>>,
     history: RefCell<Vec<Entry>>,
     unread: Cell<usize>,
-    clock_timer: Timer,
     osd_timer: Timer,
 }
 
@@ -103,7 +102,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         shown: RefCell::default(),
         history: RefCell::default(),
         unread: Cell::new(0),
-        clock_timer: Timer::default(),
         osd_timer: Timer::default(),
     });
     PANEL.set(Some(panel.clone()));
@@ -117,6 +115,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     if let Some(dir) = Config::path().parent() {
         config::watch(dir.into(), "config.toml", || on_ui_thread(|panel| panel.reload()));
     }
+    time::every_minute(|| on_ui_thread(|panel| panel.tick()));
     // Ticking looks at the time zone again.
     config::watch("/etc".into(), "localtime", || on_ui_thread(|panel| panel.tick()));
     panel.config.borrow().display.outputs.iter().for_each(|line| system::arrange_screen(line));
@@ -298,7 +297,7 @@ impl Panel {
         }
     }
 
-    /// Updates clock and battery, then sleeps until the next full minute.
+    /// Updates clock and battery.
     fn tick(&self) {
         time::follow_zone();
         let now = time::now();
@@ -307,12 +306,6 @@ impl Panel {
             let battery = rde_common::battery::battery();
             bar.set_battery(battery.map_or(-1, |b| b.percent));
             bar.set_charging(battery.is_some_and(|b| b.charging));
-        });
-        let wait = Duration::from_secs(60 - u64::from(now.second.min(59)));
-        self.clock_timer.start(slint::TimerMode::SingleShot, wait, || {
-            if let Some(panel) = panel() {
-                panel.tick();
-            }
         });
     }
 
