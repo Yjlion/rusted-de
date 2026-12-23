@@ -3,9 +3,10 @@
 # published key.
 set -eu
 cd "$(dirname "$0")/.."
-docker run --rm --label rusted-de -v "$PWD/out/site:/site:ro" alpine:3.25 sh -euc '
+arch=${RDE_ARCH:-x86_64}
+docker run --rm --label rusted-de --platform "$(tools/platform "$arch")" -v "$PWD/out/site:/site:ro" alpine:3.25 sh -euc '
 	cp /site/keys/rusted-de.rsa.pub /etc/apk/keys/
 	echo /site/alpine/v3.25 >>/etc/apk/repositories
 	apk add --no-cache --no-progress rusted-de rusted-de-doc
 	for program in /usr/bin/rde-* /usr/libexec/rde-admin; do ldd "$program" >/dev/null; done
-	apk verify /site/alpine/v3.25/x86_64/*.apk'
+	apk verify /site/alpine/v3.25/$(apk --print-arch)/*.apk'

@@ -1,9 +1,12 @@
 #!/bin/sh
 # Builds the live CD from the packages in out/repo:
 #   tools/dev packaging/build && iso/build
+# RDE_ARCH=x86 makes one for 32-bit computers from the packages for them.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-[ -d "$root/out/repo/x86_64" ] || { echo "no packages; run: tools/dev packaging/build" >&2; exit 1; }
-docker build -q -t rusted-de-iso "$root/iso" >&2
-exec docker run --rm --init --label rusted-de -v "$root:/src" \
-	-e OWNER="$(id -u):$(id -g)" rusted-de-iso /src/iso/inside
+arch=${RDE_ARCH:-x86_64}
+platform=$("$root/tools/platform" "$arch")
+[ -d "$root/out/repo/$arch" ] || { echo "no packages; run: tools/dev packaging/build" >&2; exit 1; }
+docker build -q --platform "$platform" -t "rusted-de-iso-$arch" "$root/iso" >&2
+exec docker run --rm --init --label rusted-de --platform "$platform" -v "$root:/src" \
+	-e OWNER="$(id -u):$(id -g)" "rusted-de-iso-$arch" /src/iso/inside

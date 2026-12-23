@@ -1,0 +1,10 @@
+#!/bin/sh
+# What Docker calls an architecture of Alpine: tools/platform x86_64
+case ${1:?} in
+	x86_64) echo linux/amd64 ;;
+	x86) echo linux/386 ;;
+	aarch64) echo linux/arm64 ;;
+	armv7) echo linux/arm/v7 ;;
+	armhf) echo linux/arm/v6 ;;
+	*) echo "unknown architecture $1" >&2; exit 1 ;;
+esac

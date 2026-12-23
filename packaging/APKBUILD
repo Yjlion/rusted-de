@@ -6,6 +6,9 @@ pkgrel=0
 pkgdesc="Lightweight desktop environment for old computers"
 url="https://yjlion.github.io/rusted-de/"
 arch="x86_64"
+# Prepared but not tested: 32-bit PCs, Raspberry Pi 3 to 5 and Zero 2, Raspberry Pi 2,
+# Raspberry Pi 1 and Zero. See "Other computers" in docs/src/building.md.
+#arch="x86_64 x86 aarch64 armv7 armhf"
 license="GPL-3.0-only"
 depends="
 	rde-apps=$pkgver-r$pkgrel
