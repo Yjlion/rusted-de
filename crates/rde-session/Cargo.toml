@@ -1,0 +1,10 @@
+[package]
+name = "rde-session"
+description = "Starts the desktop and stops it again; also starts the login screen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+rustix.workspace = true

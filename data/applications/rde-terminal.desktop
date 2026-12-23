@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Name[es]=Terminal
+Name[fr]=Terminal
+Name[de]=Terminal
+Name[pt_BR]=Terminal
+Name[ru]=Терминал
+Name[zh_CN]=终端
+Name[ja]=端末
+Name[he]=מסוף
+Name[yi]=טערמינאַל
+Comment=Command line
+Comment[es]=Línea de órdenes
+Comment[fr]=Ligne de commande
+Comment[de]=Befehlszeile
+Comment[pt_BR]=Linha de comando
+Comment[ru]=Командная строка
+Comment[zh_CN]=命令行
+Comment[ja]=コマンドライン
+Comment[he]=שורת הפקודה
+Comment[yi]=באַפֿעל־שורה
+Exec=rde-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+StartupNotify=false

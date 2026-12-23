@@ -1,0 +1,108 @@
+#!/bin/sh
+# Makes Rusted DE the desktop of this computer. Installing the packages changes
+# nothing by itself; this script does, and `--undo` takes it back.
+set -eu
+
+greetd=/etc/greetd/config.toml
+backup=$greetd.before-rusted-de
+share=/usr/share/rusted-de
+
+usage() {
+	cat <<-EOF
+	Usage: rde-setup [OPTION]... [USER]...
+	Turns on the login screen and the services the desktop needs, and lets the
+	USERs use sound and Wi-Fi. Without USER: everybody with a home in /home.
+
+	  --language CODE       language of the login screen: en es fr de pt_BR ru
+	                        zh_CN ja he yi
+	  --keyboard LAYOUT,..  keyboard layouts, such as de or us,il
+	  --wifi                use iwd for Wi-Fi (installs it if needed)
+	  --no-start            do not start the login screen now
+	  --undo                back to the text login
+	EOF
+}
+
+say() { printf '%s\n' "rde-setup: $*"; }
+fail() { say "$*" >&2; exit 1; }
+
+language='' keyboard='' wifi='' start=yes undo='' users=''
+while [ $# -gt 0 ]; do
+	case $1 in
+	--language) [ $# -gt 1 ] || fail "$1 needs a value"; language=$2; shift ;;
+	--keyboard) [ $# -gt 1 ] || fail "$1 needs a value"; keyboard=$2; shift ;;
+	--wifi) wifi=yes ;;
+	--no-start) start='' ;;
+	--undo) undo=yes ;;
+	-h | --help) usage; exit ;;
+	-*) usage >&2; exit 2 ;;
+	*) users="$users $1" ;;
+	esac
+	shift
+done
+[ "$(id -u)" = 0 ] || fail "please run this as root, for example: doas rde-setup"
+
+if [ "$undo" ]; then
+	rc-update -q del greetd default 2>/dev/null || true
+	if [ -e "$backup" ]; then mv "$backup" "$greetd"; fi
+	say "the login screen is off after the next restart"
+	exit
+fi
+
+for user in $users; do
+	id "$user" >/dev/null 2>&1 || fail "there is no user $user"
+done
+[ "$users" ] || users=$(awk -F: '$3 >= 1000 && $3 < 60000 && $6 ~ "^/home/" { print $1 }' /etc/passwd)
+[ "$users" ] || fail "no user found; create one first with: adduser NAME"
+
+[ -z "$language" ] || /usr/libexec/rde-admin login-language "$language"
+[ -z "$keyboard" ] || /usr/libexec/rde-admin login-keyboard "$keyboard"
+
+# Device names and access to them: replaces mdev by udev.
+if [ -x /sbin/setup-devd ] && ! rc-update show sysinit | grep -q udev; then
+	setup-devd udev
+fi
+
+if [ "$wifi" ]; then
+	apk info -e iwd openresolv >/dev/null || apk add iwd openresolv
+	# wpa_supplicant would fight over the adapter.
+	rc-update -q del wpa_supplicant boot 2>/dev/null || true
+	rc-update -q del wpa_supplicant default 2>/dev/null || true
+	if ! grep -qs '^EnableNetworkConfiguration=true' /etc/iwd/main.conf; then
+		mkdir -p /etc/iwd
+		[ ! -e /etc/iwd/main.conf ] || cp /etc/iwd/main.conf /etc/iwd/main.conf.before-rusted-de
+		printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n' >/etc/iwd/main.conf
+	fi
+	rc-update -q add iwd default
+fi
+
+for user in $users; do
+	for group in audio video netdev; do
+		! getent group "$group" >/dev/null || addgroup "$user" "$group" >/dev/null
+	done
+	say "$user can use the desktop"
+done
+
+if ! cmp -s "$share/greetd.toml" "$greetd"; then
+	[ ! -e "$greetd" ] || [ -e "$backup" ] || cp "$greetd" "$backup"
+	install -Dm644 "$share/greetd.toml" "$greetd"
+fi
+
+for other in sddm gdm lightdm lxdm; do
+	if rc-update show default 2>/dev/null | grep -q "^ *$other "; then
+		rc-update -q del "$other" default
+		say "$other is off; to use it again: rc-update add $other"
+	fi
+done
+for service in dbus elogind polkit greetd; do
+	rc-update -q add "$service" default
+done
+
+if [ "$start" ]; then
+	say "starting the login screen"
+	[ ! "$wifi" ] || rc-service iwd start
+	for service in dbus elogind polkit greetd; do
+		rc-service --ifstopped "$service" start
+	done
+else
+	say "done; the login screen appears after the next restart"
+fi

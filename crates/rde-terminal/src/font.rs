@@ -137,7 +137,7 @@ impl Fonts {
         let coverage = match image.content {
             Content::Mask => image.data,
             // Coloured glyphs are drawn in the text colour.
-            _ => image.data.chunks_exact(4).map(|p| p[3]).collect(),
+            _ => image.data.as_chunks::<4>().0.iter().map(|p| p[3]).collect(),
         };
         Some(Glyph {
             left: image.placement.left,

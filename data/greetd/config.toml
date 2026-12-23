@@ -1,0 +1,11 @@
+# Login screen of Rusted DE, installed by rde-setup.
+[terminal]
+vt = 7
+
+[general]
+service = "rusted-de"
+
+[default_session]
+command = "rde-session --greeter"
+user = "greetd"
+service = "rusted-de"

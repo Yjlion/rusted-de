@@ -111,19 +111,15 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     if let Some(dir) = Config::path().parent() {
         config::watch(dir.into(), "config.toml", || on_ui_thread(|panel| panel.reload()));
     }
-    config::watch("/etc".into(), "localtime", || {
-        on_ui_thread(|panel| {
-            // musl only re-reads the zone when TZ differs from last time.
-            // SAFETY: the other threads never touch the environment.
-            unsafe {
-                match std::env::var_os("TZ") {
-                    None => std::env::set_var("TZ", ":/etc/localtime"),
-                    Some(_) => std::env::remove_var("TZ"),
-                }
-            }
-            panel.tick();
-        });
-    });
+    // Ticking looks at the time zone again.
+    config::watch("/etc".into(), "localtime", || on_ui_thread(|panel| panel.tick()));
+    for output in &panel.config.borrow().display.outputs {
+        let command: Vec<&str> =
+            std::iter::once("wlr-randr").chain(output.split_whitespace()).collect();
+        if let Err(error) = desktop::spawn(&command) {
+            log!("wlr-randr: {error}");
+        }
+    }
     slint::run_event_loop_until_quit()?;
     if let Some(mut child) = panel.swaybg.take() {
         let _ = child.kill();

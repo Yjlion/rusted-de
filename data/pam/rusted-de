@@ -1,0 +1,9 @@
+#%PAM-1.0
+# Used by greetd for the login screen and for the desktop.
+auth       include   base-auth
+account    include   base-account
+password   include   base-password
+session    include   base-session-noninteractive
+# Registers the session and creates XDG_RUNTIME_DIR.
+session    required  pam_elogind.so
+-session   optional  pam_gnome_keyring.so auto_start

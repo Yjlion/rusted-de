@@ -122,8 +122,12 @@ fn build(
     let text =
         |name: &str| hints.get(name).and_then(|v| <&str>::try_from(v).ok()).map(String::from);
     let critical = hints.get("urgency").and_then(|v| u8::try_from(v).ok()) == Some(2);
-    let mut buttons: Vec<_> =
-        actions.chunks_exact(2).map(|pair| (pair[0].clone(), limited(&pair[1], 40))).collect();
+    let mut buttons: Vec<_> = actions
+        .as_chunks()
+        .0
+        .iter()
+        .map(|[key, label]| (key.clone(), limited(label, 40)))
+        .collect();
     let default_action =
         buttons.iter().position(|(key, _)| key == "default").map(|i| buttons.remove(i).0);
     buttons.truncate(MAX_ACTIONS);

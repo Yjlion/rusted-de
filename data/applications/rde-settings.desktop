@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[es]=Configuración
+Name[fr]=Réglages
+Name[de]=Einstellungen
+Name[pt_BR]=Configurações
+Name[ru]=Настройки
+Name[zh_CN]=设置
+Name[ja]=設定
+Name[he]=הגדרות
+Name[yi]=אײַנשטעלונגען
+Comment=Change how the desktop looks and works
+Comment[es]=Cambiar el aspecto y el funcionamiento del escritorio
+Comment[fr]=Modifier l’apparence et le fonctionnement du bureau
+Comment[de]=Aussehen und Verhalten der Arbeitsfläche ändern
+Comment[pt_BR]=Alterar a aparência e o funcionamento da área de trabalho
+Comment[ru]=Внешний вид и работа рабочего стола
+Comment[zh_CN]=更改桌面的外观和行为
+Comment[ja]=デスクトップの外観と動作を変更
+Comment[he]=שינוי המראה וההתנהגות של שולחן העבודה
+Comment[yi]=ענדערן ווי דער טישפּלאַץ זעט אויס און אַרבעט
+Exec=rde-settings
+Icon=preferences-system
+Categories=Settings;DesktopSettings;
+StartupNotify=false

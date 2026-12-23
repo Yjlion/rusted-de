@@ -274,12 +274,12 @@ impl WindowAdapter for LayerWindow {
         }
         let preferred = properties.layout_constraints().preferred;
         let size = (preferred.width.ceil().max(1.) as u32, preferred.height.ceil().max(1.) as u32);
-        if self.preferred.replace(size) != size {
-            if let Some(mapped) = &*self.mapped.borrow() {
-                let (w, h) = self.requested_size();
-                mapped.layer.set_size(w, h);
-                mapped.layer.commit();
-            }
+        if self.preferred.replace(size) != size
+            && let Some(mapped) = &*self.mapped.borrow()
+        {
+            let (w, h) = self.requested_size();
+            mapped.layer.set_size(w, h);
+            mapped.layer.commit();
         }
     }
 }

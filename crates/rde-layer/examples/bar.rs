@@ -3,6 +3,7 @@ use rde_layer::*;
 use slint::ComponentHandle;
 
 slint::slint! {
+    #[edition = "1.19"]
     export component Bar inherits Window {
         in property <string> info;
         background: #223;

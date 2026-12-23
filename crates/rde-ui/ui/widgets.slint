@@ -406,6 +406,8 @@ export component Scroller inherits Rectangle {
 }
 
 export component Dropdown inherits Rectangle {
+    // Opens above, for use at the bottom of the screen.
+    in property <bool> upwards;
     in property <[string]> options;
     in-out property <int> index;
     in property <string> hint;
@@ -460,7 +462,7 @@ export component Dropdown inherits Rectangle {
         scroll-event(event) => { reject }
     }
     popup := PopupWindow {
-        y: root.height + 2px;
+        y: root.upwards ? -self.height - 2px : root.height + 2px;
         width: root.width;
         height: min(root.options.length, 8) * Theme.control + 10px;
         Rectangle {

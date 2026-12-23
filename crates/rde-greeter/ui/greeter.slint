@@ -1,0 +1,137 @@
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Dropdown } from "@rde/widgets.slint";
+export { Theme }
+
+export enum Status { name, asking, checking, failed }
+
+export component GreeterWindow inherits Window {
+    in property <color> backdrop: #2f4550;
+    in property <string> time;
+    in property <string> date;
+    in property <[string]> users;
+    in-out property <int> user;
+    in property <[string]> sessions;
+    in-out property <int> session;
+    in property <[string]> languages;
+    in-out property <int> language;
+    in property <[string]> layouts;
+    in-out property <int> layout;
+    in property <Status> status: Status.checking;
+    // Question from PAM; empty for the ordinary password.
+    in property <string> prompt;
+    in property <bool> secret: true;
+    in property <string> note;
+    in-out property <bool> wrong;
+    callback pick-user(int);
+    callback name-entered(string);
+    callback answer(string);
+    callback pick-language(int);
+    callback pick-layout(int);
+    callback power(string);
+
+    public function reset() {
+        field.text = "";
+        field.focus();
+    }
+    function send() {
+        root.wrong = false;
+        if (root.status == Status.name) { root.name-entered(field.text); } else if (root.status == Status.asking) { root.answer(field.text); }
+    }
+
+    title: @tr("Log in");
+    background: backdrop;
+    default-font-size: Theme.font-size;
+    forward-focus: field;
+    preferred-width: 1024px;
+    preferred-height: 600px;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        Rectangle { vertical-stretch: 1; }
+        Text { text: root.time; color: #ffffff; font-size: Theme.font-size * 4; font-weight: 300; horizontal-alignment: center; }
+        Text { text: root.date; color: #ffffffc0; font-size: Theme.font-size * 1.1; horizontal-alignment: center; }
+        Rectangle { height: Theme.font-size * 2; }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: min(root.width - 20px, Theme.font-size * 24);
+                background: Theme.background;
+                border-radius: Theme.radius * 1.6;
+                VerticalLayout {
+                    padding: Theme.font-size * 1.4;
+                    spacing: Theme.font-size * 0.7;
+                    for name[i] in root.users: Rectangle {
+                        height: Theme.control * 1.2;
+                        border-radius: Theme.radius;
+                        background: i == root.user ? Theme.accent : person.has-hover ? Theme.hover : transparent;
+                        accessible-role: radio-button;
+                        accessible-label: name;
+                        accessible-checked: i == root.user;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 10px;
+                            VerticalLayout { layout-order: Theme.rtl ? 2 : 1; alignment: center; Icon { icon: Icons.user; ink: i == root.user ? Theme.on-accent : Theme.text; } }
+                            Label { layout-order: Theme.rtl ? 1 : 2; horizontal-stretch: 1; text: name; color: i == root.user ? Theme.on-accent : Theme.text; }
+                        }
+                        person := TouchArea { clicked => { root.user = i; root.wrong = false; root.pick-user(i); } }
+                    }
+                    field := TextField {
+                        password: root.status != Status.name && root.secret;
+                        force-ltr: root.status == Status.name;
+                        enabled: root.status == Status.name || root.status == Status.asking;
+                        placeholder: root.status == Status.name ? @tr("User name") : root.prompt == "" ? @tr("Password") : root.prompt;
+                        accepted => { root.send(); }
+                        key-pressed(event) => {
+                            if (event.text == Key.UpArrow && root.user > 0) { root.user -= 1; root.wrong = false; root.pick-user(root.user); return accept; }
+                            if (event.text == Key.DownArrow && root.user < root.users.length - 1) { root.user += 1; root.wrong = false; root.pick-user(root.user); return accept; }
+                            reject
+                        }
+                    }
+                    if root.wrong || root.note != "" || root.status == Status.failed: Paragraph {
+                        color: Theme.danger;
+                        text: root.note != "" ? root.note : root.wrong ? @tr("That was not right. Please try again.") : @tr("Logging in did not work.");
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: space-between;
+                        Button {
+                            layout-order: Theme.rtl ? 2 : 1;
+                            flat: true;
+                            text: root.user < root.users.length ? @tr("Someone else") : root.users.length > 0 ? @tr("Back") : "";
+                            visible: root.users.length > 0;
+                            clicked => { root.user = root.user < root.users.length ? root.users.length : 0; root.wrong = false; root.pick-user(root.user); }
+                        }
+                        Button {
+                            layout-order: Theme.rtl ? 1 : 2;
+                            primary: true;
+                            text: root.status == Status.checking ? @tr("Please wait…") : root.status == Status.name ? @tr("Next") : @tr("Log in");
+                            enabled: root.status == Status.name || root.status == Status.asking;
+                            clicked => { root.send(); }
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+        Rectangle {
+            vertical-stretch: 0;
+            height: Theme.control + 16px;
+            background: #00000030;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 8px;
+                // Upwards, because the bar is at the bottom.
+                Dropdown { layout-order: Theme.rtl ? -1 : 1; width: Theme.font-size * 13; upwards: true; hint: @tr("Language"); options: root.languages; index <=> root.language; selected(i) => { root.pick-language(i); } }
+                if root.layouts.length > 1: Dropdown { layout-order: Theme.rtl ? -2 : 2; width: Theme.font-size * 8; upwards: true; hint: @tr("Keyboard layout"); options: root.layouts; index <=> root.layout; selected(i) => { root.pick-layout(i); } }
+                if root.sessions.length > 1: Dropdown { layout-order: Theme.rtl ? -3 : 3; width: Theme.font-size * 11; upwards: true; hint: @tr("Session"); options: root.sessions; index <=> root.session; }
+                Rectangle { layout-order: Theme.rtl ? -4 : 4; horizontal-stretch: 1; }
+                Button { layout-order: Theme.rtl ? -5 : 5; icon: Icons.sleep; hint: @tr("Sleep"); clicked => { root.power("suspend"); } }
+                Button { layout-order: Theme.rtl ? -6 : 6; icon: Icons.restart; hint: @tr("Restart"); clicked => { root.power("reboot"); } }
+                Button { layout-order: Theme.rtl ? -7 : 7; icon: Icons.power; hint: @tr("Shut down"); clicked => { root.power("poweroff"); } }
+            }
+        }
+    }
+}

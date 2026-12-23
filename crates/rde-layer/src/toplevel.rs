@@ -82,8 +82,7 @@ impl Dispatch2<Handle, State> for HandleTag {
             handle::Event::AppId { app_id } => entry.pending.app_id = app_id,
             handle::Event::State { state: raw } => {
                 let has = |wanted: handle::State| {
-                    raw.chunks_exact(4)
-                        .any(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]]) == wanted as u32)
+                    raw.as_chunks().0.iter().any(|c| u32::from_ne_bytes(*c) == wanted as u32)
                 };
                 entry.pending.active = has(handle::State::Activated);
                 entry.pending.minimized = has(handle::State::Minimized);

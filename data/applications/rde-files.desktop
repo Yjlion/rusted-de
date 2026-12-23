@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[es]=Archivos
+Name[fr]=Fichiers
+Name[de]=Dateien
+Name[pt_BR]=Arquivos
+Name[ru]=Файлы
+Name[zh_CN]=文件
+Name[ja]=ファイル
+Name[he]=קבצים
+Name[yi]=טעקעס
+Comment=File manager
+Comment[es]=Gestor de archivos
+Comment[fr]=Gestionnaire de fichiers
+Comment[de]=Dateiverwaltung
+Comment[pt_BR]=Gerenciador de arquivos
+Comment[ru]=Файловый менеджер
+Comment[zh_CN]=文件管理器
+Comment[ja]=ファイルマネージャー
+Comment[he]=מנהל קבצים
+Comment[yi]=טעקע־פֿאַרוואַלטער
+Exec=rde-files %U
+Icon=system-file-manager
+Categories=System;FileTools;FileManager;
+StartupNotify=false
+MimeType=inode/directory;

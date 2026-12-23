@@ -184,7 +184,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Back"
 msgstr ""
 
@@ -325,12 +325,64 @@ msgstr ""
 msgid "Open terminal here"
 msgstr ""
 
-#: crates/rde-panel/ui/panel.slint
-msgid "Menu"
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Log in"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "User name"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+msgid "Password"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "That was not right. Please try again."
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Logging in did not work."
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Someone else"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Please wait…"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Next"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
+msgid "Language"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+msgid "Keyboard layout"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint
+msgid "Session"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Sleep"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Restart"
+msgstr ""
+
+#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Shut down"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
-msgid "Keyboard layout"
+msgid "Menu"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
@@ -391,18 +443,6 @@ msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Sleep"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Restart"
-msgstr ""
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Shut down"
 msgstr ""
 
 #: crates/rde-panel/ui/panel.slint
@@ -577,10 +617,6 @@ msgstr ""
 msgid "User: {}"
 msgstr ""
 
-#: crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
-msgid "Password"
-msgstr ""
-
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "That did not work. Please try again."
 msgstr ""
@@ -651,10 +687,6 @@ msgstr ""
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
-msgstr ""
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Language"
 msgstr ""
 
 #: crates/rde-settings/ui/settings.slint

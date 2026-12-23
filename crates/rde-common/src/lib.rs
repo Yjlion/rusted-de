@@ -1,6 +1,7 @@
 pub mod battery;
 pub mod config;
 pub mod desktop;
+pub mod greeter;
 pub mod keys;
 pub mod labwc;
 pub mod locale;

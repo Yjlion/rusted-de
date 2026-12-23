@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Rusted DE
+Comment=Lightweight desktop for old computers
+Exec=rde-session
+TryExec=rde-session
+DesktopNames=RDE

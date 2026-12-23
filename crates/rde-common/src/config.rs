@@ -121,19 +121,13 @@ pub struct Files {
     pub grid: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Display {
     /// Let the compositor use the graphics card instead of the CPU.
     pub gpu: bool,
     /// `wlr-randr` arguments applied at login, one entry per output.
     pub outputs: Vec<String>,
-}
-
-impl Default for Display {
-    fn default() -> Self {
-        Self { gpu: false, outputs: Vec::new() }
-    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -281,8 +275,7 @@ mod tests {
 
     #[test]
     fn round_trip() {
-        let mut config = Config::default();
-        config.language = "yi".into();
+        let mut config = Config { language: "yi".into(), ..Config::default() };
         config.panel.position = Edge::Top;
         config.appearance.wallpaper = Some("/a b/ü.png".into());
         assert_eq!(Config::parse(&toml::to_string_pretty(&config).unwrap()), config);

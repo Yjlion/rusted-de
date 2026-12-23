@@ -2,3 +2,5 @@
 /out
 *.rsa
 *.iso
+greetd.sock
+__pycache__/
