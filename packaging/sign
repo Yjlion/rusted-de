@@ -28,11 +28,14 @@ def first_member(data):
 
 
 def without_signature(data):
-    _, rest, content = first_member(data)
-    if not content.startswith(b".SIGN."):
-        return data
-    assert not first_member(rest)[2].startswith(b".SIGN."), "signed twice"
-    return rest
+    while True:
+        _, rest, content = first_member(data)
+        # abuild writes an extended header first, so the name is not simply at the start.
+        with tarfile.open(fileobj=io.BytesIO(content + bytes(1024))) as archive:
+            names = archive.getnames()
+        if not all(name.startswith(".SIGN.") for name in names):
+            return data
+        data = rest
 
 
 def signature(data):
