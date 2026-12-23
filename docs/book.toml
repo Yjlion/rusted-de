@@ -1,0 +1,11 @@
+[book]
+title = "Rusted DE"
+description = "A lightweight desktop for old computers on Alpine Linux"
+authors = ["Rusted DE contributors"]
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/rusted-de/docs/"
+git-repository-url = "https://github.com/Yjlion/rusted-de"
+edit-url-template = "https://github.com/Yjlion/rusted-de/edit/main/docs/{path}"
