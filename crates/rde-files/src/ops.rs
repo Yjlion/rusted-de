@@ -55,6 +55,8 @@ pub struct Worker<F: Fn(Report)> {
     total: u64,
     done: u64,
     last_report: Instant,
+    /// Something was copied that may not be on the disk yet.
+    unwritten: bool,
     errors: Vec<(PathBuf, io::Error)>,
 }
 
@@ -68,6 +70,7 @@ impl<F: Fn(Report)> Worker<F> {
             total: 0,
             done: 0,
             last_report: Instant::now(),
+            unwritten: false,
             errors: Vec::new(),
         }
     }
@@ -117,6 +120,17 @@ impl<F: Fn(Report)> Worker<F> {
     }
 
     fn transfer(&mut self, sources: &[PathBuf], target: &Path, moving: bool) {
+        self.transfer_all(sources, target, moving);
+        // Once for everything: waiting for the disk after each of many small files takes
+        // minutes on an old one. "Finished" has to mean that a stick can be pulled out.
+        if std::mem::take(&mut self.unwritten)
+            && let Err(error) = fs::File::open(target).and_then(|dir| Ok(rustix::fs::syncfs(dir)?))
+        {
+            self.errors.push((target.to_path_buf(), error));
+        }
+    }
+
+    fn transfer_all(&mut self, sources: &[PathBuf], target: &Path, moving: bool) {
         self.total = sources.iter().map(|s| tree_size(s)).sum();
         for source in sources {
             if self.cancelled() {
@@ -222,7 +236,8 @@ impl<F: Fn(Report)> Worker<F> {
             fs::set_permissions(&destination, meta.permissions())?;
             Ok(complete)
         } else {
-            self.copy_file(source, &destination, &meta)?;
+            // The old file, or the original, is gone right after this.
+            self.copy_file(source, &destination, &meta, moving || replace)?;
             if moving {
                 fs::remove_file(source)?;
             }
@@ -255,6 +270,7 @@ impl<F: Fn(Report)> Worker<F> {
         source: &Path,
         destination: &Path,
         meta: &fs::Metadata,
+        write_now: bool,
     ) -> io::Result<()> {
         let mut name = std::ffi::OsString::from(".");
         name.push(destination.file_name().ok_or(io::ErrorKind::InvalidInput)?);
@@ -269,7 +285,7 @@ impl<F: Fn(Report)> Worker<F> {
             // Devices, sockets and pipes have no content to copy.
             return Err(io::ErrorKind::Unsupported.into());
         }
-        let result = self.copy_content(source, &part, meta);
+        let result = self.copy_content(source, &part, meta, write_now);
         let result = result.and_then(|()| fs::rename(&part, destination));
         if result.is_err() {
             let _ = fs::remove_file(&part);
@@ -277,7 +293,13 @@ impl<F: Fn(Report)> Worker<F> {
         result
     }
 
-    fn copy_content(&mut self, source: &Path, part: &Path, meta: &fs::Metadata) -> io::Result<()> {
+    fn copy_content(
+        &mut self,
+        source: &Path,
+        part: &Path,
+        meta: &fs::Metadata,
+        write_now: bool,
+    ) -> io::Result<()> {
         let mut input = fs::File::open(source)?;
         let mut output = fs::File::create(part)?;
         let mut buffer = vec![0; 256 * 1024];
@@ -298,8 +320,11 @@ impl<F: Fn(Report)> Worker<F> {
         if let Ok(modified) = meta.modified() {
             let _ = output.set_modified(modified);
         }
-        // Moving deletes the original next, so the data has to be on disk.
-        output.sync_all()
+        if write_now {
+            return output.sync_all();
+        }
+        self.unwritten = true;
+        Ok(())
     }
 }
 
@@ -409,6 +434,17 @@ mod tests {
         assert_eq!(read(d.join("b/a/x (2)")), "new");
         run(Job::Copy { sources: vec![d.join("a/x")], target: d.join("a") }, &[]);
         assert_eq!(read(d.join("a/x (2)")), "new");
+    }
+
+    #[test]
+    fn copying_over_a_file() {
+        let d = tree("over");
+        let job = Job::Copy { sources: vec![d.join("a")], target: d.join("b") };
+        assert_eq!(run(job, &[(Answer::Replace, true)]), (vec!["a".into()], 0));
+        assert_eq!((read(d.join("a/x")), read(d.join("b/a/x"))), ("new".into(), "new".into()));
+        assert_eq!(read(d.join("b/a/sub/y")), "y");
+        // Nothing half finished stays behind.
+        assert_eq!(fs::read_dir(d.join("b/a")).unwrap().count(), 3);
     }
 
     #[test]
