@@ -1,0 +1,158 @@
+//! Runs as root: `pkexec` starts it after the user has authenticated; it does one thing
+//! and exits.
+//!
+//! Rules: a fixed set of commands, plain package names only, no shell, no environment, no
+//! way to choose repositories or to skip signature checks. Nothing the system or the
+//! desktop needs is removed, whatever the program that asked says.
+
+use rde_packages::{Plan, needed, valid_name};
+use std::process::{Command, ExitCode, Stdio};
+
+const USAGE: &str = "\
+Usage: rde-packages COMMAND
+  refresh        fetch the lists of the repositories
+  add NAME
+  remove NAME
+  upgrade";
+const APK: &str = "/sbin/apk";
+
+#[derive(Debug, PartialEq)]
+enum Task {
+    Refresh,
+    Add(String),
+    Remove(String),
+    Upgrade,
+}
+
+fn parse(args: &[String]) -> Option<Task> {
+    match args {
+        [command] if command == "refresh" => Some(Task::Refresh),
+        [command] if command == "upgrade" => Some(Task::Upgrade),
+        [command, name] if valid_name(name) => match command.as_str() {
+            "add" => Some(Task::Add(name.clone())),
+            "remove" => Some(Task::Remove(name.clone())),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+impl Task {
+    fn arguments(&self) -> Vec<&str> {
+        match self {
+            Self::Refresh => vec!["update"],
+            Self::Add(name) => vec!["add", name],
+            Self::Remove(name) => vec!["del", name],
+            Self::Upgrade => vec!["upgrade"],
+        }
+    }
+}
+
+fn apk(task: &Task) -> Command {
+    let mut command = Command::new(APK);
+    command
+        .args(["--no-interactive", "--wait", "60"])
+        .args(task.arguments())
+        .env_clear()
+        // For the scripts of the packages.
+        .env("PATH", "/usr/sbin:/usr/bin:/sbin:/bin")
+        .current_dir("/")
+        .stdin(Stdio::null());
+    command
+}
+
+/// Refuses what would take the system or the desktop apart.
+fn check(task: &Task) -> Result<(), String> {
+    if let Task::Remove(name) = task
+        && needed(name)
+    {
+        return Err(format!("the system needs {name}"));
+    }
+    let output = apk(task).arg("--simulate").output().map_err(|e| format!("{APK}: {e}"))?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().into());
+    }
+    match Plan::parse(&String::from_utf8_lossy(&output.stdout)).harms() {
+        Some(name) => Err(format!("this would remove {name}, which the system needs")),
+        None => Ok(()),
+    }
+}
+
+fn run(task: &Task) -> Result<(), String> {
+    if *task != Task::Refresh {
+        check(task)?;
+    }
+    // The program that asked reads "done/total" lines from the output.
+    let mut command = apk(task);
+    if *task != Task::Refresh {
+        command.args(["--progress-fd", "1"]);
+    }
+    let status = command.status().map_err(|e| format!("{APK}: {e}"))?;
+    if status.success() { Ok(()) } else { Err(format!("apk: {status}")) }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> =
+        std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
+    let Some(task) = parse(&args) else {
+        eprintln!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    if !rustix::process::geteuid().is_root() {
+        eprintln!("rde-packages: only root can do this; use pkexec");
+        return ExitCode::from(2);
+    }
+    rustix::process::umask(rustix::fs::Mode::from_raw_mode(0o022));
+    match run(&task) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("rde-packages: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn check(args: &[&str]) -> Option<Task> {
+        parse(&args.iter().map(|a| a.to_string()).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn accepts_what_the_program_sends() {
+        assert_eq!(check(&["refresh"]), Some(Task::Refresh));
+        assert_eq!(check(&["upgrade"]), Some(Task::Upgrade));
+        assert_eq!(check(&["add", "htop"]), Some(Task::Add("htop".into())));
+        assert_eq!(check(&["remove", "gtk+3.0"]), Some(Task::Remove("gtk+3.0".into())));
+    }
+
+    #[test]
+    fn rejects_everything_else() {
+        for args in [
+            &[][..],
+            &["add"],
+            &["remove"],
+            &["add", ""],
+            &["add", "--allow-untrusted"],
+            &["add", "a", "b"],
+            &["add", "/tmp/a.apk"],
+            &["add", "a.apk"],
+            &["add", "a@edge"],
+            &["upgrade", "--available"],
+            &["refresh", "-X"],
+            &["fix", "htop"],
+            &["", ""],
+        ] {
+            assert_eq!(check(args), None, "{args:?}");
+        }
+    }
+
+    #[test]
+    fn keeps_what_is_needed() {
+        for name in ["musl", "rusted-de", "rde-panel", "linux-lts", "apk-tools"] {
+            assert!(super::check(&Task::Remove(name.into())).is_err(), "{name}");
+        }
+    }
+}

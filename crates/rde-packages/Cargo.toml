@@ -1,0 +1,9 @@
+[package]
+name = "rde-packages"
+description = "Installs and removes Alpine packages on behalf of the software program, through pkexec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rustix.workspace = true

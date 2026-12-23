@@ -1,0 +1,124 @@
+import { Theme, Icons, Icon, Label, Button, TextField, MenuRow, Scroller } from "@rde/widgets.slint";
+
+export enum Group { recent, punctuation, currency, math, arrows, shapes, symbols, smileys, latin, greek, cyrillic, hebrew }
+
+export component CharactersWindow inherits Window {
+    in property <[[string]]> rows;
+    in property <int> group;
+    in property <string> name;
+    in property <bool> searching;
+    out property <int> columns: max(1, floor(grid.width / root.cell));
+    in-out property <int> selected: -1;
+    in property <int> count;
+    callback search(string);
+    callback choose-group(int);
+    callback pointed(string);
+    callback picked(string);
+    callback copied(string);
+    callback picked-at(int);
+    callback pointed-at(int);
+    callback closed();
+    property <length> cell: Theme.font-size * 2.7;
+    private property <[string]> groups: [@tr("Recent"), @tr("Punctuation"), @tr("Currency"), @tr("Mathematics"), @tr("Arrows"), @tr("Shapes"), @tr("Symbols"), @tr("Smileys"), @tr("Latin"), @tr("Greek"), @tr("Cyrillic"), @tr("Hebrew")];
+
+    function move(to: int) {
+        if (root.count > 0) {
+            root.selected = clamp(to, 0, root.count - 1);
+            grid.reveal(floor(root.selected / root.columns) * root.cell, root.cell);
+            root.pointed-at(root.selected);
+        }
+    }
+    public function begin() { field.text = ""; field.focus(); }
+    public function to-top() { grid.offset = 0; root.selected = -1; }
+
+    title: @tr("Characters");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: Theme.font-size * 40;
+    preferred-height: Theme.font-size * 34;
+
+    Rectangle {
+        border-width: 1px;
+        border-color: Theme.border;
+        VerticalLayout {
+            padding: 10px;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 8px;
+                field := TextField {
+                    layout-order: Theme.rtl ? 2 : 1;
+                    horizontal-stretch: 1;
+                    placeholder: @tr("Search in English, such as “arrow” or “euro”");
+                    edited(text) => { root.search(text); }
+                    accepted => { root.picked-at(max(0, root.selected)); }
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) { root.closed(); return accept; }
+                        if (event.text == Key.DownArrow) { root.move(root.selected < 0 ? 0 : root.selected + root.columns); return accept; }
+                        if (event.text == Key.UpArrow) { root.move(root.selected - root.columns); return accept; }
+                        if (root.selected >= 0 && event.text == Key.RightArrow) { root.move(root.selected + 1); return accept; }
+                        if (root.selected >= 0 && event.text == Key.LeftArrow) { root.move(root.selected - 1); return accept; }
+                        reject
+                    }
+                }
+                Button { layout-order: Theme.rtl ? 1 : 2; flat: true; icon: Icons.close; hint: @tr("Close"); clicked => { root.closed(); } }
+            }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 8px;
+                Scroller {
+                    layout-order: Theme.rtl ? 2 : 1;
+                    width: Theme.font-size * 10;
+                    for name[i] in root.groups: MenuRow {
+                        text: name;
+                        selected: !root.searching && i == root.group;
+                        clicked => { root.choose-group(i); field.focus(); }
+                    }
+                }
+                Rectangle {
+                    layout-order: Theme.rtl ? 1 : 2;
+                    horizontal-stretch: 1;
+                    background: Theme.surface;
+                    border-radius: Theme.radius;
+                    if root.count == 0: Label {
+                        text: root.searching ? @tr("Nothing found") : @tr("Characters you use appear here");
+                        color: Theme.dim;
+                        horizontal-alignment: center;
+                        width: 100%;
+                        height: 100%;
+                    }
+                    grid := Scroller {
+                        for row[r] in root.rows: Rectangle {
+                            height: root.cell;
+                            // Rows out of sight cost nothing.
+                            if (r + 1) * root.cell + grid.offset > 0 && r * root.cell + grid.offset < grid.height: HorizontalLayout {
+                                alignment: start;
+                                for char[c] in row: Rectangle {
+                                    width: root.cell;
+                                    border-radius: Theme.radius;
+                                    property <bool> chosen: r * root.columns + c == root.selected;
+                                    background: chosen ? Theme.accent : touch.has-hover ? Theme.hover : transparent;
+                                    accessible-role: button;
+                                    accessible-label: char;
+                                    accessible-action-default => { root.picked(char); }
+                                    Text { text: char; color: parent.chosen ? Theme.on-accent : Theme.text; font-size: Theme.font-size * 1.45; }
+                                    touch := TouchArea {
+                                        changed has-hover => { if (self.has-hover) { root.pointed(char); } }
+                                        clicked => { root.picked(char); }
+                                        pointer-event(event) => {
+                                            if (event.button == PointerEventButton.right && event.kind == PointerEventKind.down) { root.copied(char); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Label {
+                color: Theme.dim;
+                font-size: Theme.small;
+                text: root.name != "" ? root.name : @tr("A click types the character, a right click copies it");
+            }
+        }
+    }
+}

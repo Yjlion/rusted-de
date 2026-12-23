@@ -1,0 +1,424 @@
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Separator, Button, TextField, Switch, Item, MenuRow, Scroller, Dropdown, Modal } from "@rde/widgets.slint";
+
+export enum Page { discover, installed, updates }
+export enum Source { alpine, flathub, both, for-me, for-everybody }
+export enum SoftwareNote { none, refused, failed, offline, needed, required, done }
+export enum Task { none, catalogue, looking, installing, removing, updating, asking }
+export enum Question { none, install, remove, add-flathub, update-system }
+
+export struct SoftwareRow {
+    index: int,
+    name: string,
+    summary: string,
+    icon: image,
+    source: Source,
+    installed: bool,
+    // Only on the page with updates.
+    version: string,
+}
+
+export struct Offer {
+    source: Source,
+    installed: bool,
+    version: string,
+    size: string,
+}
+
+export struct Details {
+    name: string,
+    developer: string,
+    summary: string,
+    description: string,
+    license: string,
+    homepage: string,
+    icon: image,
+    can-open: bool,
+}
+
+export global SourceName {
+    pure public function of(source: Source) -> string {
+        source == Source.alpine ? "Alpine"
+            : source == Source.flathub ? "Flatpak"
+            : source == Source.both ? "Alpine, Flatpak"
+            : source == Source.for-me ? @tr("Flatpak, only for me")
+            : @tr("Flatpak, for all users")
+    }
+}
+
+component Picture inherits Rectangle {
+    in property <image> icon;
+    in property <length> side;
+    width: side;
+    if root.icon.width > 0: Image { source: root.icon; width: root.side; height: root.side; image-fit: contain; }
+    if root.icon.width == 0: Rectangle {
+        width: root.side;
+        height: root.side;
+        border-radius: Theme.radius;
+        background: Theme.raised;
+        Icon { icon: Icons.program; ink: Theme.dim; size: root.side * 0.6; }
+    }
+}
+
+component QuestionDialog inherits Modal {
+    in property <Question> kind;
+    in property <string> name;
+    in property <string> others;
+    in property <int> count;
+    callback answered(bool);
+    title: kind == Question.install ? @tr("Install “{}”?", root.name)
+        : kind == Question.remove ? @tr("Remove “{}”?", root.name)
+        : kind == Question.update-system ? @tr("Update the system?")
+        : @tr("Add Flathub?");
+    dismissed => { root.answered(false); }
+    if kind == Question.install && count > 0: Paragraph { text: @tr("{n} more package is needed for it." | "{n} more packages are needed for it." % root.count); }
+    if kind == Question.update-system: Paragraph { text: @tr("{n} package will be updated." | "{n} packages will be updated." % root.count); }
+    if others != "": Paragraph { text: @tr("This will also be removed: {}", root.others); }
+    if kind == Question.remove && others == "": Paragraph { text: @tr("Your own files stay."); }
+    if kind == Question.add-flathub: Paragraph { text: @tr("Flathub is a collection of programs on the internet, made by many people. They are larger than packages of Alpine and bring their own libraries."); }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.answered(false); } }
+        yes := Button {
+            layout-order: Theme.rtl ? 1 : 2;
+            primary: true;
+            text: kind == Question.install ? @tr("Install") : kind == Question.remove ? @tr("Remove") : kind == Question.update-system ? @tr("Update") : @tr("Add");
+            clicked => { root.answered(true); }
+        }
+    }
+    init => { yes.focus(); }
+}
+
+component Notice inherits Rectangle {
+    in property <string> text;
+    in property <bool> strong;
+    in property <bool> closable;
+    callback closed();
+    vertical-stretch: 0;
+    background: Theme.raised;
+    HorizontalLayout {
+        padding: 6px;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout { layout-order: Theme.rtl ? 3 : 1; alignment: center; Icon { icon: root.strong ? Icons.warning : Icons.info; ink: root.strong ? Theme.danger : Theme.dim; } }
+        Paragraph { layout-order: 2; horizontal-stretch: 1; min-width: 0; text: root.text; vertical-alignment: center; }
+        if root.closable: Button { layout-order: Theme.rtl ? 1 : 3; flat: true; icon: Icons.close; hint: @tr("Close"); clicked => { root.closed(); } }
+    }
+}
+
+component UpdateRow inherits Rectangle {
+    in property <string> name;
+    in property <string> summary;
+    in property <image> icon;
+    in property <bool> enabled;
+    callback update();
+    height: Theme.font-size * 4;
+    vertical-stretch: 0;
+    HorizontalLayout {
+        padding: 6px;
+        spacing: 10px;
+        Picture { layout-order: Theme.rtl ? 3 : 1; icon: root.icon; side: Theme.font-size * 3; }
+        VerticalLayout {
+            layout-order: 2;
+            horizontal-stretch: 1;
+            alignment: center;
+            Label { min-width: 0; text: root.name; font-weight: 600; }
+            Label { min-width: 0; text: root.summary; color: Theme.dim; font-size: Theme.small; }
+        }
+        VerticalLayout { layout-order: Theme.rtl ? 1 : 3; alignment: center; Button { text: @tr("Update"); enabled: root.enabled; clicked => { root.update(); } } }
+    }
+}
+
+export component SoftwareWindow inherits Window {
+    in-out property <Page> page;
+    in property <[SoftwareRow]> rows;
+    in property <bool> more;
+    in property <int> category;
+    in-out property <bool> searching;
+    in-out property <bool> all-packages;
+    in property <bool> showing-details;
+    in property <Details> details;
+    in property <[Offer]> offers;
+    in-out property <int> offer;
+    in property <Task> task;
+    // Below zero: nobody knows how long it takes.
+    in property <float> progress: -1;
+    in property <string> task-name;
+    in property <SoftwareNote> note;
+    in property <string> detail;
+    in property <Question> question;
+    in property <string> question-name;
+    in property <string> question-others;
+    in property <int> question-count;
+    in property <bool> live;
+    in property <string> free-space;
+    in property <bool> flatpak;
+    in property <bool> flathub;
+    // Packages of Alpine that can be updated.
+    in property <int> system-updates;
+    in property <bool> checked-updates;
+    callback go(Page);
+    callback choose-category(int);
+    callback search(string);
+    callback show-all(bool);
+    callback show-more();
+    callback open-details(int);
+    callback close-details();
+    callback install();
+    callback remove();
+    callback launch();
+    callback open-homepage();
+    callback update(int);
+    callback update-system();
+    callback update-everything();
+    callback refresh();
+    callback add-flathub();
+    callback answered(bool);
+    callback close-note();
+    property <bool> busy: task != Task.none;
+    private property <[string]> categories: [@tr("All"), @tr("Internet"), @tr("Office"), @tr("Graphics"), @tr("Sound and video"), @tr("Games"), @tr("Education"), @tr("Development"), @tr("Tools")];
+    property <bool> narrow: root.width < Theme.font-size * 48;
+
+    title: @tr("Software");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 820px;
+    preferred-height: 580px;
+    min-width: 340px;
+    min-height: 300px;
+
+    public function focus-search() { field.focus(); }
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (root.question != Question.none) { return reject; }
+            if (event.text == Key.Escape && root.showing-details) { root.close-details(); return accept; }
+            if (event.modifiers.control && event.text == "f") { root.close-details(); field.focus(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            // Not asking the window for its size, which `narrow` depends on.
+            x: 0px;
+            width: root.width;
+            height: root.height;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                Button { layout-order: Theme.rtl ? 5 : 1; flat: root.page != Page.discover; checked: root.page == Page.discover; text: @tr("Discover"); clicked => { root.go(Page.discover); } }
+                Button { layout-order: Theme.rtl ? 4 : 2; flat: root.page != Page.installed; checked: root.page == Page.installed; text: @tr("Installed"); clicked => { root.go(Page.installed); } }
+                Button { layout-order: Theme.rtl ? 3 : 3; flat: root.page != Page.updates; checked: root.page == Page.updates; text: @tr("Updates"); clicked => { root.go(Page.updates); } }
+                field := TextField {
+                    layout-order: Theme.rtl ? 2 : 4;
+                    horizontal-stretch: 1;
+                    placeholder: @tr("Search");
+                    edited(text) => { root.search(text); }
+                }
+            }
+            Separator { }
+            if root.live: Notice { text: @tr("This is the live system: what you install is gone after a restart."); }
+            if root.note != SoftwareNote.none: Notice {
+                strong: root.note != SoftwareNote.done;
+                closable: true;
+                text: root.note == SoftwareNote.refused ? @tr("Nothing was changed, because the password was not given.")
+                    : root.note == SoftwareNote.offline ? @tr("The list of programs could not be fetched. Is this computer online?")
+                    : root.note == SoftwareNote.needed ? @tr("“{}” cannot be removed here, because the system needs it.", root.detail)
+                    : root.note == SoftwareNote.required ? @tr("“{}” stays, because other programs need it.", root.detail)
+                    : root.note == SoftwareNote.done ? @tr("Everything is up to date.")
+                    : @tr("That did not work: {}", root.detail);
+                closed => { root.close-note(); }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                if !root.showing-details: HorizontalLayout {
+                    // A place of its own, or it would limit the height of the window.
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    padding: 8px;
+                    spacing: 8px;
+                    if root.page == Page.discover && !root.searching && !root.narrow: Scroller {
+                        layout-order: Theme.rtl ? 2 : 1;
+                        width: Theme.font-size * 12;
+                        for name[i] in root.categories: MenuRow { text: name; selected: i == root.category; clicked => { root.choose-category(i); } }
+                    }
+                    VerticalLayout {
+                        layout-order: Theme.rtl ? 1 : 2;
+                        horizontal-stretch: 1;
+                        spacing: 8px;
+                        if root.page == Page.discover && !root.searching && root.narrow: Dropdown { options: root.categories; index: root.category; hint: @tr("Category"); selected(i) => { root.choose-category(i); } }
+                        if root.page != Page.updates && (root.searching || root.page == Page.installed): HorizontalLayout {
+                            alignment: Theme.row-start;
+                            spacing: 8px;
+                            VerticalLayout { layout-order: Theme.rtl ? 2 : 1; alignment: center; Switch { hint: @tr("All packages"); checked <=> root.all-packages; toggled(on) => { root.show-all(on); } } }
+                            Label { layout-order: Theme.rtl ? 1 : 2; text: @tr("Also show tools and libraries without a window"); color: Theme.dim; }
+                        }
+                        if root.page == Page.discover && root.flatpak && !root.flathub: HorizontalLayout {
+                            spacing: 8px;
+                            Label { layout-order: Theme.rtl ? 2 : 1; horizontal-stretch: 1; min-width: 0; color: Theme.dim; text: @tr("Many more programs are on Flathub."); }
+                            Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Add Flathub"); enabled: !root.busy; clicked => { root.add-flathub(); } }
+                        }
+                        if root.page == Page.updates: HorizontalLayout {
+                            alignment: Theme.row-start;
+                            spacing: 8px;
+                            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Check for updates"); enabled: !root.busy; clicked => { root.refresh(); } }
+                            Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("Update everything"); enabled: !root.busy && (root.system-updates > 0 || root.rows.length > 0); clicked => { root.update-everything(); } }
+                        }
+                        if root.page == Page.updates && root.system-updates > 0: UpdateRow {
+                            name: @tr("Alpine system and packages");
+                            summary: @tr("{n} package" | "{n} packages" % root.system-updates);
+                            enabled: !root.busy;
+                            update => { root.update-system(); }
+                        }
+                        list := Scroller {
+                            vertical-stretch: 1;
+                            if root.page == Page.updates: VerticalLayout {
+                                for row in root.rows: UpdateRow {
+                                    name: row.name;
+                                    summary: SourceName.of(row.source) + (row.version == "" ? "" : "   " + row.version);
+                                    icon: row.icon;
+                                    enabled: !root.busy;
+                                    update => { root.update(row.index); }
+                                }
+                            }
+                            if root.page != Page.updates: VerticalLayout {
+                                for row in root.rows: Item {
+                                    height: Theme.font-size * 4;
+                                    hint: row.name + ", " + row.summary;
+                                    clicked => { root.open-details(row.index); }
+                                    HorizontalLayout {
+                                        padding: 6px;
+                                        // Beside the scroll bar.
+                                        padding-right: Theme.rtl ? 6px : 14px;
+                                        padding-left: Theme.rtl ? 14px : 6px;
+                                        spacing: 10px;
+                                        Picture { layout-order: Theme.rtl ? 3 : 1; icon: row.icon; side: Theme.font-size * 3; }
+                                        VerticalLayout {
+                                            layout-order: 2;
+                                            horizontal-stretch: 1;
+                                            alignment: center;
+                                            Label { min-width: 0; text: row.name; font-weight: 600; }
+                                            Label { min-width: 0; text: row.summary; color: Theme.dim; font-size: Theme.small; }
+                                        }
+                                        HorizontalLayout {
+                                            layout-order: Theme.rtl ? 1 : 3;
+                                            spacing: 6px;
+                                            if row.installed: VerticalLayout { alignment: center; Icon { icon: Icons.check; ink: Theme.accent; } }
+                                            Label { text: SourceName.of(row.source); color: Theme.dim; font-size: Theme.small; }
+                                        }
+                                    }
+                                }
+                                if root.more: Button { text: @tr("Show more"); clicked => { root.show-more(); } }
+                            }
+                            if root.rows.length == 0 && !root.busy && (root.page != Page.updates || root.system-updates == 0): Label {
+                                height: Theme.font-size * 6;
+                                horizontal-alignment: center;
+                                color: Theme.dim;
+                                text: root.page != Page.updates ? @tr("Nothing found") : root.checked-updates ? @tr("Everything is up to date.") : @tr("Not checked yet");
+                            }
+                        }
+                    }
+                }
+                if root.showing-details: Scroller {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        HorizontalLayout {
+                            alignment: Theme.row-start;
+                            Button { flat: true; icon: Icons.left; icon-directional: true; text: @tr("Back"); clicked => { root.close-details(); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 14px;
+                            Picture { layout-order: Theme.rtl ? 2 : 1; icon: root.details.icon; side: 64px; min-height: 64px; }
+                            VerticalLayout {
+                                layout-order: Theme.rtl ? 1 : 2;
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Heading { min-width: 0; text: root.details.name; }
+                                if root.details.developer != "": Label { min-width: 0; text: root.details.developer; color: Theme.dim; }
+                            }
+                        }
+                        Paragraph { text: root.details.summary; }
+                        if root.offers.length > 1: Label { text: @tr("Where from"); color: Theme.dim; }
+                        for choice[i] in root.offers: Item {
+                            height: Theme.font-size * 3.4;
+                            selected: false;
+                            active: i == root.offer;
+                            hint: SourceName.of(choice.source);
+                            clicked => { root.offer = i; }
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                VerticalLayout {
+                                    layout-order: Theme.rtl ? 3 : 1;
+                                    alignment: center;
+                                    Rectangle {
+                                        width: Theme.font-size;
+                                        height: self.width;
+                                        border-radius: self.width / 2;
+                                        border-width: i == root.offer ? self.width * 0.3 : 1px;
+                                        border-color: i == root.offer ? Theme.accent : Theme.dim;
+                                    }
+                                }
+                                Label { layout-order: 2; horizontal-stretch: 1; min-width: 0; text: SourceName.of(choice.source) + (choice.installed ? " – " + @tr("installed") : ""); }
+                                Label { layout-order: Theme.rtl ? 1 : 3; color: Theme.dim; font-size: Theme.small; text: choice.version + (choice.size != "" ? "   " + choice.size : ""); }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: Theme.row-start;
+                            spacing: 8px;
+                            if root.offers.length > 0 && !root.offers[root.offer].installed: Button { layout-order: Theme.rtl ? 4 : 1; primary: true; icon: Icons.download; text: @tr("Install"); enabled: !root.busy; clicked => { root.install(); } }
+                            if root.offers.length > 0 && root.offers[root.offer].installed && root.details.can-open: Button { layout-order: Theme.rtl ? 4 : 1; primary: true; text: @tr("Open"); clicked => { root.launch(); } }
+                            if root.offers.length > 0 && root.offers[root.offer].installed: Button { layout-order: Theme.rtl ? 3 : 2; icon: Icons.trash; text: @tr("Remove"); enabled: !root.busy; clicked => { root.remove(); } }
+                            if root.details.homepage != "": Button { layout-order: Theme.rtl ? 2 : 3; flat: true; icon: Icons.link; text: @tr("Website"); clicked => { root.open-homepage(); } }
+                        }
+                        if root.details.description != "": Paragraph { text: root.details.description; }
+                        if root.details.license != "": Label { min-width: 0; text: @tr("License: {}", root.details.license); color: Theme.dim; font-size: Theme.small; }
+                    }
+                }
+            }
+            Separator { }
+            HorizontalLayout {
+                padding: 6px;
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 12px;
+                Label {
+                    layout-order: Theme.rtl ? 3 : 1;
+                    min-width: 0;
+                    font-size: Theme.small;
+                    color: Theme.dim;
+                    text: root.task == Task.catalogue ? @tr("Fetching the list of programs…")
+                        : root.task == Task.looking ? @tr("Looking…")
+                        : root.task == Task.installing ? @tr("Installing {}…", root.task-name)
+                        : root.task == Task.removing ? @tr("Removing {}…", root.task-name)
+                        : root.task == Task.updating ? @tr("Updating…")
+                        : @tr("{} free", root.free-space);
+                }
+                Rectangle {
+                    layout-order: 2;
+                    horizontal-stretch: 1;
+                    if root.busy && root.progress >= 0: Rectangle {
+                        height: 6px;
+                        border-radius: 3px;
+                        background: Theme.raised;
+                        Rectangle { x: Theme.rtl ? parent.width - self.width : 0; width: parent.width * root.progress; border-radius: 3px; background: Theme.accent; }
+                    }
+                }
+            }
+        }
+        if root.question != Question.none: QuestionDialog {
+            kind: root.question;
+            name: root.question-name;
+            others: root.question-others;
+            count: root.question-count;
+            answered(yes) => { root.answered(yes); }
+        }
+    }
+}

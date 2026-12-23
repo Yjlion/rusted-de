@@ -1,0 +1,22 @@
+import { Theme } from "@rde/widgets.slint";
+import { KeyboardView, KeyCap } from "@rde/keyboard.slint";
+
+export component KeyboardWindow inherits Window {
+    in property <[[KeyCap]]> rows <=> view.rows;
+    in property <string> layout-name <=> view.layout-name;
+    out property <int> shift: view.shift;
+    out property <int> altgr: view.altgr;
+    out property <int> ctrl: view.ctrl;
+    out property <int> alt: view.alt;
+    out property <int> logo: view.logo;
+    out property <bool> caps: view.caps;
+    callback pressed <=> view.pressed;
+    callback released <=> view.released;
+    callback next-layout <=> view.next-layout;
+    callback menu <=> view.menu;
+    callback put-away <=> view.hide;
+    title: @tr("On-screen keyboard");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    view := KeyboardView { full: true; }
+}

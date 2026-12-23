@@ -1,0 +1,146 @@
+import { Theme, Icons, Icon, Label, Button, MenuRow } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog } from "chooser.slint";
+
+export enum ViewerNote { none, empty, loading, missing, too-large, unreadable, wallpaper-set }
+
+export component ViewerWindow inherits Window {
+    in property <image> picture;
+    in property <string> name;
+    in property <string> facts;
+    in property <ViewerNote> note: ViewerNote.empty;
+    in property <bool> several;
+    // Vector drawings cannot be wallpapers.
+    in property <bool> drawing;
+    in-out property <bool> full;
+    // 0 fits the picture into the window.
+    in-out property <float> zoom: 0;
+    callback step(int);
+    callback rotate();
+    callback open();
+    callback set-wallpaper();
+    callback toggle-full();
+    property <length> pic-w: root.picture.width * 1px;
+    property <length> pic-h: root.picture.height * 1px;
+    // Small pictures are not blown up.
+    property <float> fit: pic-w <= 0px || pic-h <= 0px ? 1 : min(1, min(view.width / pic-w, view.height / pic-h));
+    out property <float> scale: root.zoom == 0 ? root.fit : root.zoom;
+    property <bool> showing: root.note == ViewerNote.none || root.note == ViewerNote.wallpaper-set;
+
+    function zoom-to(new: float) { root.zoom-at(new, view.width / 2, view.height / 2); }
+    // The point under the pointer stays where it is.
+    function zoom-at(new: float, x: length, y: length) {
+        root.last-scale = root.scale;
+        root.at-x = (x - root.pan-x) / root.last-scale;
+        root.at-y = (y - root.pan-y) / root.last-scale;
+        root.zoom = clamp(new, min(root.fit, 0.1), 16);
+        root.pan-to(x - root.at-x * root.zoom, y - root.at-y * root.zoom);
+    }
+    function pan-to(x: length, y: length) {
+        root.want-x = min(0px, max(view.width - root.pic-w * root.scale, x));
+        root.want-y = min(0px, max(view.height - root.pic-h * root.scale, y));
+    }
+    property <float> last-scale;
+    property <length> at-x;
+    property <length> at-y;
+    property <length> want-x;
+    property <length> want-y;
+    // Smaller than the window: centred.
+    property <length> pan-x: root.pic-w * root.scale <= view.width ? (view.width - root.pic-w * root.scale) / 2 : root.want-x;
+    property <length> pan-y: root.pic-h * root.scale <= view.height ? (view.height - root.pic-h * root.scale) / 2 : root.want-y;
+    public function reset() { root.zoom = 0; root.want-x = 0; root.want-y = 0; }
+
+    title: (root.name == "" ? "" : root.name + " – ") + @tr("Image viewer");
+    background: root.full ? black : Theme.background;
+    default-font-size: Theme.font-size;
+    changed height => { root.make-room(); }
+    init => { root.make-room(); }
+    function make-room() { Chooser.room = clamp(root.height - Theme.font-size * 18, Theme.font-size * 6, Theme.font-size * 20); }
+    preferred-width: 800px;
+    preferred-height: 560px;
+    min-width: 260px;
+    min-height: 200px;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (Chooser.shown) { return reject; }
+            if (event.text == Key.RightArrow || event.text == Key.PageDown || event.text == " ") { root.step(Theme.rtl && event.text == Key.RightArrow ? -1 : 1); return accept; }
+            if (event.text == Key.LeftArrow || event.text == Key.PageUp || event.text == Key.Backspace) { root.step(Theme.rtl && event.text == Key.LeftArrow ? 1 : -1); return accept; }
+            if (event.text == "+" || event.text == "=") { root.zoom-to(root.scale * 1.25); return accept; }
+            if (event.text == "-") { root.zoom-to(root.scale / 1.25); return accept; }
+            if (event.text == "0") { root.reset(); return accept; }
+            if (event.text == "1") { root.zoom-to(1); return accept; }
+            if (event.text == "r" || event.text == "к" || event.text == "ר") { root.rotate(); return accept; }
+            if (event.text == Key.F11 || event.text == "f" || event.text == "а" || event.text == "כ") { root.toggle-full(); return accept; }
+            if (event.text == Key.Escape && root.full) { root.toggle-full(); return accept; }
+            if (event.modifiers.control && event.text == "o") { root.open(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            view := Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                if root.showing: Image {
+                    source: root.picture;
+                    x: root.pan-x;
+                    y: root.pan-y;
+                    width: root.pic-w * root.scale;
+                    height: root.pic-h * root.scale;
+                    image-rendering: root.scale >= 3 ? pixelated : smooth;
+                    accessible-role: image;
+                    accessible-label: root.name;
+                }
+                touch := TouchArea {
+                    property <length> from-x;
+                    property <length> from-y;
+                    mouse-cursor: root.pic-w * root.scale > view.width || root.pic-h * root.scale > view.height ? grab : default;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            self.from-x = self.mouse-x - root.pan-x;
+                            self.from-y = self.mouse-y - root.pan-y;
+                            keys.focus();
+                        }
+                    }
+                    moved => { if (self.pressed) { root.pan-to(self.mouse-x - self.from-x, self.mouse-y - self.from-y); } }
+                    double-clicked => { root.toggle-full(); }
+                    scroll-event(event) => {
+                        if (root.showing) { root.zoom-at(root.scale * (event.delta-y > 0 ? 1.15 : 1 / 1.15), self.mouse-x, self.mouse-y); }
+                        accept
+                    }
+                }
+                if !root.showing: VerticalLayout {
+                    alignment: center;
+                    spacing: 12px;
+                    Label {
+                        horizontal-alignment: center;
+                        color: Theme.dim;
+                        text: root.note == ViewerNote.empty ? @tr("No picture is open")
+                            : root.note == ViewerNote.loading ? @tr("Loading…")
+                            : root.note == ViewerNote.missing ? @tr("This file cannot be opened")
+                            : root.note == ViewerNote.too-large ? @tr("This picture is too large")
+                            : @tr("This file is broken or no picture");
+                    }
+                    if root.note == ViewerNote.empty: HorizontalLayout {
+                        alignment: center;
+                        Button { primary: true; text: @tr("Open"); clicked => { root.open(); } }
+                    }
+                }
+            }
+            if !root.full: HorizontalLayout {
+                padding: 6px;
+                spacing: 4px;
+                Button { layout-order: Theme.rtl ? 10 : 1; flat: true; icon: Icons.folder; hint: @tr("Open"); clicked => { root.open(); } }
+                Button { layout-order: Theme.rtl ? 9 : 2; flat: true; icon: Icons.left; icon-directional: true; hint: @tr("Previous"); enabled: root.several; clicked => { root.step(-1); } }
+                Button { layout-order: Theme.rtl ? 8 : 3; flat: true; icon: Icons.right; icon-directional: true; hint: @tr("Next"); enabled: root.several; clicked => { root.step(1); } }
+                Label { layout-order: Theme.rtl ? 7 : 4; horizontal-stretch: 1; min-width: 0; color: Theme.dim; text: root.note == ViewerNote.wallpaper-set ? @tr("This is your wallpaper now") : root.facts; }
+                Button { layout-order: Theme.rtl ? 6 : 5; flat: true; icon: Icons.zoom-out; hint: @tr("Smaller"); enabled: root.showing; clicked => { root.zoom-to(root.scale / 1.25); } }
+                Button { layout-order: Theme.rtl ? 5 : 6; flat: true; icon: Icons.fit; hint: @tr("Fit into the window"); enabled: root.showing; clicked => { root.reset(); } }
+                Button { layout-order: Theme.rtl ? 4 : 7; flat: true; icon: Icons.zoom-in; hint: @tr("Larger"); enabled: root.showing; clicked => { root.zoom-to(root.scale * 1.25); } }
+                Button { layout-order: Theme.rtl ? 3 : 8; flat: true; icon: Icons.rotate; hint: @tr("Rotate the view"); enabled: root.showing; clicked => { root.rotate(); } }
+                Button { layout-order: Theme.rtl ? 2 : 9; flat: true; icon: Icons.palette; hint: @tr("Use as wallpaper"); enabled: root.showing && !root.drawing; clicked => { root.set-wallpaper(); } }
+                Button { layout-order: Theme.rtl ? 1 : 10; flat: true; icon: Icons.display; hint: @tr("Full screen"); enabled: root.showing; clicked => { root.toggle-full(); } }
+            }
+        }
+        if Chooser.shown: ChooserDialog { }
+    }
+}

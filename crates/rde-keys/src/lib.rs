@@ -13,6 +13,8 @@ const ROWS: [&[u32]; 4] = [
     &[86, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53],
 ];
 
+const PLACEHOLDER: char = '◌';
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Key {
     /// Evdev code; XKB counts from 8.
@@ -124,6 +126,19 @@ pub fn combines(label: &str) -> bool {
     (0x0300..0x0370).contains(&first) || (0x0591..0x05c8).contains(&first) && first != 0x05be
 }
 
+/// The label as it can be shown: accents without a width need something to stand on.
+pub fn shown(label: &str) -> String {
+    if combines(label) { format!("{PLACEHOLDER}{label}") } else { label.into() }
+}
+
+/// The text that belongs to a shown label.
+pub fn typed(shown: &str) -> &str {
+    match shown.strip_prefix(PLACEHOLDER) {
+        Some(accent) if !accent.is_empty() => accent,
+        _ => shown,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,5 +167,13 @@ mod tests {
         assert!(layout.masks.altgr != 0 && layout.masks.logo != 0);
         assert!(Layout::new("no-such-layout").is_none());
         assert!(combines("\u{5b8}") && !combines("a"));
+    }
+
+    #[test]
+    fn placeholder_is_never_typed() {
+        for label in ["a", "\u{5b8}", "\u{301}", "◌", " ", "\u{8}"] {
+            assert_eq!(typed(&shown(label)), label);
+        }
+        assert_eq!(shown("\u{5b8}"), "◌\u{5b8}");
     }
 }

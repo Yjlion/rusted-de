@@ -1,0 +1,99 @@
+import { Theme, Icons, Icon, Label, Button, TextField, MenuRow, Scroller, Modal } from "@rde/widgets.slint";
+
+export struct ChooserRow { name: string, folder: bool }
+
+// The dialog for opening and saving files. `chooser.rs` fills it.
+export global Chooser {
+    in property <bool> shown;
+    in property <bool> saving;
+    in property <string> folder;
+    in property <[ChooserRow]> rows;
+    in property <[string]> places;
+    in property <bool> failed;
+    // How high the list may be; the window sets it.
+    in-out property <length> room: 240px;
+    // Asks before a file is replaced.
+    in property <bool> exists;
+    in-out property <string> name;
+    in-out property <int> selected: -1;
+    callback activate(int);
+    callback place(int);
+    callback up();
+    callback accept(string);
+    callback cancel();
+}
+
+export component ChooserDialog inherits Modal {
+    title: Chooser.saving ? @tr("Save as") : @tr("Open");
+    card-width: Theme.font-size * 42;
+    dismissed => { Chooser.cancel(); }
+    HorizontalLayout {
+        spacing: 6px;
+        Button { layout-order: Theme.rtl ? 2 : 1; flat: true; icon: Icons.up; hint: @tr("Parent folder"); clicked => { Chooser.up(); } }
+        Label { layout-order: Theme.rtl ? 1 : 2; horizontal-stretch: 1; text: Chooser.folder; color: Theme.dim; }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        height: Chooser.room;
+        Scroller {
+            layout-order: Theme.rtl ? 2 : 1;
+            width: Theme.font-size * 10;
+            for place[i] in Chooser.places: MenuRow { icon: Icons.folder; text: place; clicked => { Chooser.place(i); } }
+        }
+        keys := FocusScope {
+            layout-order: Theme.rtl ? 1 : 2;
+            horizontal-stretch: 1;
+            key-pressed(event) => {
+                if (event.text == Key.DownArrow) { Chooser.selected = min(Chooser.selected + 1, Chooser.rows.length - 1); list.reveal(Chooser.selected * Theme.control, Theme.control); return accept; }
+                if (event.text == Key.UpArrow) { Chooser.selected = max(Chooser.selected - 1, 0); list.reveal(Chooser.selected * Theme.control, Theme.control); return accept; }
+                if (event.text == Key.Backspace) { Chooser.up(); return accept; }
+                if (event.text == "\n" && Chooser.selected >= 0) { Chooser.activate(Chooser.selected); return accept; }
+                reject
+            }
+            Rectangle {
+                background: Theme.surface;
+                border-radius: Theme.radius;
+                if Chooser.rows.length == 0: Label { width: 100%; height: 100%; horizontal-alignment: center; color: Theme.dim; text: Chooser.failed ? @tr("You do not have permission") : @tr("Nothing here"); }
+                list := Scroller {
+                    changed-content: Chooser.folder;
+                    in property <string> changed-content;
+                    changed changed-content => { self.offset = 0; }
+                    for row[i] in Chooser.rows: Rectangle {
+                        height: Theme.control;
+                        if (i + 1) * Theme.control + list.offset > 0 && i * Theme.control + list.offset < list.height: MenuRow {
+                            icon: row.folder ? Icons.folder : Icons.file;
+                            text: row.name;
+                            selected: i == Chooser.selected;
+                            clicked => {
+                                Chooser.selected = i;
+                                if (!row.folder) { Chooser.name = row.name; }
+                                keys.focus();
+                            }
+                            double-clicked => { Chooser.activate(i); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if Chooser.saving: field := TextField {
+        placeholder: @tr("Name");
+        text <=> Chooser.name;
+        accepted(text) => { Chooser.accept(text); }
+        init => { self.focus(); self.select-all(); }
+    }
+    if Chooser.exists: Label { color: Theme.danger; text: @tr("“{}” is already here. Replace it?", Chooser.name); }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { Chooser.cancel(); } }
+        Button {
+            layout-order: Theme.rtl ? 1 : 2;
+            primary: true;
+            text: Chooser.exists ? @tr("Replace") : Chooser.saving ? @tr("Save") : @tr("Open");
+            enabled: Chooser.saving ? Chooser.name != "" : Chooser.selected >= 0;
+            clicked => { if (Chooser.saving) { Chooser.accept(Chooser.name); } else { Chooser.activate(Chooser.selected); } }
+        }
+    }
+    init => { if (!Chooser.saving) { keys.focus(); } }
+}
