@@ -44,6 +44,8 @@ replaces the signatures with real ones.
 iso/build
 iso/run                       # starts it in QEMU
 iso/test                      # the automatic check that CI runs, too
+iso/screenshots               # takes the pictures in screenshots/
+iso/test-install ALPINE-ISO   # follows the installation guide on a fresh Alpine
 ```
 
 `iso/build` needs Docker (an ordinary container, not a privileged one)

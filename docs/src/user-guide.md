@@ -8,7 +8,7 @@ Hebrew and Yiddish everything is mirrored.
 
 - **Menu**: type to search, Enter starts the first result. The power buttons are here.
 - **Clock**: opens a calendar.
-- **Volume**: click for the slider, or turn the mouse wheel over it.
+- **Volume**: click for the slider, or turn the mouse wheel over the icon.
 - **Bell**: past notifications and the "Do not disturb" switch.
 
 Which programs sit on the panel is set in Settings, Panel.

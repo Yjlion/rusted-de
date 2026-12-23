@@ -311,6 +311,9 @@ export component Item inherits Rectangle {
     callback clicked();
     callback double-clicked();
     callback secondary(length, length);
+    // One step of the mouse wheel: 1 is up. A list around this item still scrolls.
+    callback scrolled(int);
+    property <length> rolled;
     border-radius: Theme.radius;
     accessible-role: list-item;
     accessible-label: hint;
@@ -324,6 +327,15 @@ export component Item inherits Rectangle {
             if (event.button == PointerEventButton.right && event.kind == PointerEventKind.down) {
                 root.secondary(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
             }
+        }
+        scroll-event(event) => {
+            // Touchpads send many small movements.
+            root.rolled += event.delta-y;
+            if (abs(root.rolled) >= 30px) {
+                root.scrolled(root.rolled > 0 ? 1 : -1);
+                root.rolled = 0;
+            }
+            reject
         }
     }
     @children

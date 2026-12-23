@@ -101,6 +101,8 @@ fn post(action: impl FnOnce(&App) + Send + 'static) {
 pub fn run(argument: Option<OsString>) -> Result<(), Box<dyn Error>> {
     let config = Config::load();
     let window = FilesWindow::new()?;
+    // Lets the panel find the icon of the window.
+    slint::set_xdg_app_id(env!("CARGO_PKG_NAME"))?;
     apply_theme!(&window, Theme, &config);
     window.set_grid(config.files.grid);
     window.set_hidden_shown(config.files.show_hidden);

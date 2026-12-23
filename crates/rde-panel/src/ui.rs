@@ -194,6 +194,7 @@ impl Panel {
         bar.on_calendar(|| later(|p| p.toggle_calendar()));
         bar.on_volume(|x| later(move |p| p.toggle_volume(x)));
         bar.on_task_menu(|id, x| later(move |p| p.open_task_menu(id, x)));
+        bar.on_volume_step(|step| later(move |p| p.step_volume(step > 0)));
         bar.on_next_layout(|| later(|p| p.next_layout()));
         bar.on_launch(|index| {
             if let Some(panel) = panel()
@@ -666,7 +667,12 @@ impl Panel {
         }
     }
 
-    /// Short feedback for the volume keys.
+    fn step_volume(&self, up: bool) {
+        system::set_volume(if up { "5%+" } else { "5%-" });
+        self.flash_volume();
+    }
+
+    /// Short feedback for the volume keys and the mouse wheel.
     fn flash_volume(&self) {
         self.close_popup();
         if let Some(popup) = self.volume_popup(None, false) {
@@ -688,8 +694,7 @@ impl Panel {
                 "calendar" => self.toggle_calendar(),
                 "next-layout" => self.next_layout(),
                 "volume-up" | "volume-down" => {
-                    system::set_volume(if command == "volume-up" { "5%+" } else { "5%-" });
-                    self.flash_volume();
+                    self.step_volume(command == "volume-up");
                 }
                 "volume-mute" => {
                     system::toggle_mute();

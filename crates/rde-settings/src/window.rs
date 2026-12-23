@@ -103,6 +103,8 @@ fn model<T: Clone + 'static>(items: impl IntoIterator<Item = T>) -> ModelRc<T> {
 pub fn run(page: Page) -> Result<(), Box<dyn Error>> {
     let config = Config::load();
     let window = SettingsWindow::new()?;
+    // Lets the panel find the icon of the window.
+    slint::set_xdg_app_id(env!("CARGO_PKG_NAME"))?;
     apply_theme!(&window, Theme, &config);
     let mut pictures = find_pictures();
     // The current one stays selectable wherever it is.

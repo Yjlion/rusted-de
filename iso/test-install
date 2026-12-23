@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Follows docs/src/install.md on a fresh Alpine, with the published packages:
+
+  iso/test-install ALPINE-STANDARD-ISO [RDE-SETUP]
+
+With RDE-SETUP, that file is used instead of the published one.
+"""
+import base64
+import re
+import sys
+import time
+
+from vm import ROOT, Machine
+
+pictures = ROOT / "out/test"
+guide = (ROOT / "docs/src/install.md").read_text()
+steps = re.findall(r"^ *```sh\n(.*?)^ *```", guide, re.S | re.M)
+trust, install, _user, setup = steps[:4]
+
+# Alpine's CD shows its login on the serial port only if the kernel uses it.
+with Machine(sys.argv[1], 2048) as vm:
+    time.sleep(25)
+    vm.type("root\n")
+    time.sleep(2)
+    vm.type("setup-interfaces -a -r; getty -L 115200 ttyS0 vt100 &\n")
+    vm.expect("login: ", 60)
+    vm.serial.sendall(b"root\n")
+    vm.expect("# ")
+    vm.serial.sendall(b"stty -echo cols 500; PS1=; PS2=\n")
+    time.sleep(1)
+    vm.read()
+    vm.log = ""
+    vm.check("setup-ntp -q busybox || true; ntpd -dnq -p pool.ntp.org || true", 60)
+    vm.check("echo https://dl-cdn.alpinelinux.org/alpine/v3.25/main >>/etc/apk/repositories")
+    for line in trust.strip().split("\n"):
+        command = line.strip()
+        # Enter chooses the first mirror.
+        print(vm.check(("echo | " if command.startswith("setup") else "") + command, 60))
+    for line in install.strip().split("\n"):
+        print(vm.check(line.strip(), 600)[-600:])
+    vm.check("adduser -D anna && echo anna:secret | chpasswd && addgroup anna wheel")
+    if len(sys.argv) > 2:
+        data = base64.b64encode(open(sys.argv[2], "rb").read()).decode()
+        vm.check(": >/tmp/s")
+        for i in range(0, len(data), 400):
+            vm.check(f"printf %s {data[i:i + 400]} >>/tmp/s")
+        vm.check("base64 -d /tmp/s >/usr/sbin/rde-setup")
+    print(vm.check(setup.strip(), 120))
+    vm.wait_for("pgrep -x rde-greeter", 40)
+    time.sleep(4)
+    vm.picture(pictures / "install-greeter.png")
+    vm.type("secret\n")
+    vm.wait_for("pgrep -u anna -x rde-panel", 40)
+    time.sleep(4)
+    vm.picture(pictures / "install-desktop.png")
+    print(vm.check("rc-status default; rde-setup --undo; rc-update show default"))
+    print("ok")

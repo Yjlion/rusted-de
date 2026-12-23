@@ -59,6 +59,8 @@ fn on_event(id: u64, event: Event) {
 pub fn run(options: Options) -> Result<(), Box<dyn Error>> {
     let config = Config::load();
     let window = TerminalWindow::new()?;
+    // Lets the panel find the icon of the window.
+    slint::set_xdg_app_id(env!("CARGO_PKG_NAME"))?;
     apply_theme!(&window, Theme, &config);
     let accent = config::parse_color(&config.appearance.accent).unwrap_or([200, 85, 61]);
     let palette = Palette::new(config.appearance.theme == ThemeChoice::Dark, accent);

@@ -155,6 +155,7 @@ export component Bar inherits Window {
             width: self.height;
             hint: @tr("Volume");
             clicked => { root.volume(self.absolute-position.x + self.width / 2); }
+            scrolled(step) => { root.volume-step(step); }
             Icon { icon: root.muted ? Icons.muted : Icons.volume; }
         }
         if root.battery >= 0: Item {

@@ -58,7 +58,8 @@ done
 [ -z "$keyboard" ] || /usr/libexec/rde-admin login-keyboard "$keyboard"
 
 # Device names and access to them: replaces mdev by udev.
-if [ -x /sbin/setup-devd ] && ! rc-update show sysinit | grep -q udev; then
+if ! rc-update show sysinit | grep -q "^ *udev "; then
+	command -v setup-devd >/dev/null || apk add alpine-conf
 	setup-devd udev
 fi
 

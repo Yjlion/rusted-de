@@ -137,6 +137,17 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         loudest = max(vm.sound.read_bytes()[45::2], key=lambda b: min(b, 256 - b))
         assert min(loudest, 256 - loudest) > 8, "silence"
 
+    @test("mouse wheel changes the volume")
+    def _():
+        volume = "XDG_RUNTIME_DIR=/run/user/1000 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null"
+        before = vm.check(volume)
+        vm.move(943, 752)
+        for down in (True, False):
+            vm._events({"type": "btn", "data": {"down": down, "button": "wheel-up"}})
+        time.sleep(1.5)
+        assert vm.check(volume) != before, before
+        vm.move(100, 100)
+
     @test("changed settings reach the compositor")
     def _():
         vm.type("cat >/tmp/typed\n")
