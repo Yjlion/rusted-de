@@ -63,7 +63,10 @@ off with `#`:
 | `armv7` | Raspberry Pi 2 | Emulated |
 | `armhf` | Raspberry Pi 1 and Zero | Emulated |
 
-@STATUS@
+**`x86`** was built once, for version 0.3.0, and passed `iso/test` in a virtual machine on a
+modern processor. Only the test of installing packages failed, because `pages.yml` does not
+publish 32-bit packages yet. It has not run on a real old computer. **The three for ARM have
+never been built.**
 
 To switch one on:
 

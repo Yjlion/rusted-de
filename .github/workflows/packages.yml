@@ -10,7 +10,7 @@ jobs:
       matrix:
         include:
           - { arch: x86_64, runner: ubuntu-24.04, minutes: 90 }
-          # Prepared but not tested; see "Other computers" in docs/src/building.md.
+          # Prepared, switched off; see "Other computers" in docs/src/building.md.
           # 32-bit PCs:
           # - { arch: x86, runner: ubuntu-24.04, minutes: 90 }
           # Raspberry Pi 3, 4, 5 and Zero 2:

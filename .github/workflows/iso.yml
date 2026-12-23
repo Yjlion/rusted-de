@@ -18,7 +18,7 @@ jobs:
     needs: packages
     strategy:
       matrix:
-        # x86 is prepared but not tested. A Raspberry Pi starts from an SD card
+        # x86 works but is not published. A Raspberry Pi starts from an SD card
         # without GRUB, so there is no ISO for it; see iso/rpi.
         arch: [x86_64] # , x86
     runs-on: ubuntu-24.04
