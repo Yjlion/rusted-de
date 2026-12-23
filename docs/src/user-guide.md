@@ -6,7 +6,8 @@ From one end to the other: the menu, your favourite programs, open windows, and 
 volume, keyboard layout (with more than one), notifications, battery and clock. In
 Hebrew and Yiddish everything is mirrored.
 
-- **Menu**: type to search, Enter starts the first result. The power buttons are here.
+- **Menu**: type to search, Enter starts the first result. The buttons for locking, sleeping,
+  restarting and switching off are here.
 - **Clock**: opens a calendar.
 - **Volume**: click for the slider, or turn the mouse wheel over the icon.
 - **Keyboard**: opens and closes the on-screen keyboard. Switch this button on in
@@ -24,11 +25,30 @@ Which programs sit on the panel is set in Settings, Panel.
 | Super+E | Files |
 | Super+I | Settings |
 | Super+. | Characters |
+| Super+L | Lock the screen |
+| Print | Picture of the whole screen |
+| Shift+Print | Picture of an area |
+| Alt+Print | Picture of the window in use |
 | Super+Space | Next keyboard layout |
 | Alt+Tab | Next window |
 | Alt+F4 | Close the window |
 | Super+Arrow | Window to one half of the screen |
 | Volume keys | Louder, quieter, mute |
+| Brightness keys | Brighter, darker, on laptops |
+
+## Lock, sleep and battery
+
+The screen switches off when nobody has used the computer for 10 minutes. After that, and
+after sleeping, it asks for your password. Laptops sleep when the lid is closed. Settings,
+Power changes the time and whether the password is asked for. Programs that show a video
+can keep the screen on.
+
+The lock looks like the login screen. Super+Space or the button at the bottom changes the
+keyboard layout, and the on-screen keyboard is there, too. Programs keep running behind it.
+On further screens there is only the background. If you cannot get in, see
+[Problems and answers](troubleshooting.md).
+
+At 10% and at 5% of the battery there is a warning. The computer does not switch itself off.
 
 ## Files
 
@@ -95,6 +115,19 @@ left edge.
 | F11 | Full screen |
 
 It shows PNG, JPEG, GIF (without movement), WebP, BMP and SVG.
+
+## Screenshot
+
+Takes a picture of the whole screen, of the window in use or of an area, at once or after 3,
+5 or 10 seconds, with or without the mouse pointer. To choose an area, draw a box on the
+picture; this also works by touch. Then:
+
+| Keys | Action |
+|---|---|
+| Ctrl+S, Ctrl+Shift+S | Save in Pictures, save as |
+| Ctrl+C | Copy |
+| Ctrl+N | New picture |
+| Esc | Do not keep it |
 
 ## Characters
 

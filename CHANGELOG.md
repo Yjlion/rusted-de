@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+- **The screen now locks and asks for your password** after sleeping, and after it was off.
+  Super+L and the button in the menu lock it at once. The lock looks like the login screen,
+  on-screen keyboard included.
+- **The screen now switches off** when nobody has used the computer for 10 minutes, unless a
+  program such as a video player asks it to stay on. Both can be changed in Settings, Power.
+- New program: Screenshot. Print takes the whole screen, Shift+Print an area, Alt+Print the
+  window in use.
+- A warning when the battery is at 10% and at 5%. The brightness keys of laptops work.
+- Screens that are connected later get their saved settings.
+- Fixed: a mistake in `config.toml` made the desktop forget all settings at the next change.
+  Now the file with the mistake is kept as `config.toml.broken`.
+- Fixed: the clock was wrong for up to a minute after waking up.
+- Copying many small files is much faster, and the volume slider no longer sticks.
+- The build scripts are prepared for 32-bit PCs and the Raspberry Pi. There are no
+  packages for them yet.
+
 ## 0.2.0
 
 - New programs: calculator, text editor, image viewer, characters (Super+.), on-screen

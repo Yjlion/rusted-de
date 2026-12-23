@@ -67,9 +67,9 @@ the programs you want one by one instead of `rusted-de`.
 ## Only some of the programs
 
 Every program is a package of its own and also runs in other Wayland desktops:
-`rde-files`, `rde-terminal`, `rde-settings`, `rde-panel`, `rde-greeter`,
+`rde-files`, `rde-terminal`, `rde-settings`, `rde-panel`, `rde-greeter`, `rde-lock`,
 `rde-polkit-agent`, `rde-software`. `rde-apps` holds the calculator, text editor, image
-viewer, characters and on-screen keyboard. `rde-artwork` holds icons, pointers and
+viewer, screenshot, characters and on-screen keyboard. `rde-artwork` holds icons, pointers and
 wallpapers, `rde-plymouth` the picture while starting.
 
 ## Updating and removing

@@ -1,7 +1,7 @@
 # Maintainer: Yjlion <32956705+Yjlion@users.noreply.github.com>
 # Built by packaging/build, which makes the source archive and sets pkgrel.
 pkgname=rusted-de
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=0
 pkgdesc="Lightweight desktop environment for old computers"
 url="https://yjlion.github.io/rusted-de/"

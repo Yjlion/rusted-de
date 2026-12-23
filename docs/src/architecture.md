@@ -19,7 +19,9 @@ After login these run all the time:
 | `rde-polkit-agent` | Listens for password requests | `rde-session` |
 
 Everything else exists only while its window is open. Waiting processes block in the
-kernel. The panel wakes up once a minute for the clock; there are no other timers.
+kernel. The panel wakes up once a minute for the clock; there are no other timers. The
+compositor tells it when nobody has used the computer for a while, and elogind when it is
+about to sleep.
 
 ## Memory
 
@@ -47,15 +49,16 @@ more, mostly in labwc.
 |---|---|
 | `rde-common` | Configuration, `.desktop` and MIME files, languages, compositor settings |
 | `rde-ui` | Shared Slint widgets, theme, icons; build helper for translations |
-| `rde-layer` | Lets Slint draw layer-shell surfaces |
+| `rde-layer` | Lets Slint draw layer-shell surfaces and the lock |
 | `rde-session` | Session supervisor and wrapper for the login screen |
 | `rde-greeter` | Login screen |
-| `rde-panel` | Panel, menu, calendar, notifications |
+| `rde-lock` | Locks the screen |
+| `rde-panel` | Panel, menu, calendar, notifications, battery, sleep and brightness |
 | `rde-polkit-agent` | Agent, and the password dialog as a second process |
 | `rde-files`, `rde-terminal`, `rde-settings` | The programs |
-| `rde-apps` | Six small programs in one binary: calculator, text editor, image viewer, characters, on-screen keyboard, software |
+| `rde-apps` | Seven small programs in one binary: calculator, text editor, image viewer, screenshot, characters, on-screen keyboard, software |
 | `rde-keys` | What the keys of a layout produce, for keyboards on the screen |
-| `rde-picture` | Decodes pictures with limits for size and memory |
+| `rde-picture` | Writes PNG, and decodes pictures with limits for size and memory |
 | `rde-admin`, `rde-users`, `rde-packages` | The only code that runs as root |
 
 ## Decisions
@@ -81,6 +84,14 @@ the window of that one.
 **The panel draws the wallpaper.** A thread decodes the picture once, scales it to the
 screen and writes it into shared memory; then both the decoded copy and our mapping are
 freed. Only the compositor keeps it.
+
+**The lock shares its parts with the login screen.** Both take the clock, the card for the
+password and the keyboard from `rde-ui`. The panel only starts `rde-lock`; nothing of it
+runs before.
+
+**`grim` takes the pictures of the screen.** It is small and knows every pixel format of the
+compositor. `rde-screenshot` does the rest. The area is chosen on a finished picture, so
+open menus stay in it.
 
 **The on-screen keyboard sends keys, not text.** It gives the compositor the same layout
 the user has and then sends key codes, so shortcuts work. The character picker instead
@@ -124,6 +135,15 @@ polkit lets only active local users ask, and only administrators confirm.
 of a program. It only touches user numbers from 1000 to 59999, always leaves one
 administrator, and deletes a home folder only if that is a real folder in `/home` that
 belongs to the user, with nothing mounted inside.
+
+`rde-lock` uses the Wayland protocol `ext-session-lock`. The compositor hides the session as
+soon as the lock is there and shows it again only when the lock says so, which happens in one
+place: after PAM has accepted the password. If the window crashes, the screens stay hidden and
+a second small process starts it again. It has no root rights; PAM's own `unix_chkpwd` compares
+the password. Only shortcuts for volume, brightness and the keyboard layout work while the
+screen is locked. Before sleeping, the panel holds elogind back until the screen is locked, for
+as long as elogind lets it (5 seconds by default). A text login with Ctrl+Alt+F1 stays
+possible and asks for a password as well.
 
 `rde-packages` takes plain package names only: no files, addresses, versions or options. It
 uses the repositories that are set up, always with signatures, and refuses changes that

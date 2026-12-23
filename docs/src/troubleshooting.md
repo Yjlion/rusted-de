@@ -34,6 +34,24 @@ Press Esc to see the messages. To start without it, remove `splash` from the ker
 in the boot menu (press `e` in GRUB). `rde-setup --undo` turns it off, together with the
 login screen.
 
+**The lock does not accept the password.**
+Look at the keyboard layout; Super+Space changes it. Otherwise press Ctrl+Alt+F1, log in
+there, and run `loginctl terminate-user $USER`. This ends all your programs. Then log in
+again. To do without the lock, set `lock = false` under `[power]` in
+`~/.config/rusted-de/config.toml`.
+
+**The screen switches off although it should not.**
+Settings, Power, "Switch the screen off after".
+
+**The brightness keys do nothing.**
+They work if there is something in `/sys/class/backlight`. Some old laptops change the
+brightness without telling the system, and monitors of desktop computers have their own
+buttons.
+
+**All settings are back to their defaults.**
+There may be a mistake in `~/.config/rusted-de/config.toml`; `session.log` says where. If
+a program has saved settings since, your old file is `config.toml.broken`.
+
 **A Flatpak program does not appear in the menu.**
 Log out and in once after installing the package `flatpak`.
 
@@ -42,5 +60,5 @@ Previews show PNG, JPEG, GIF, WebP and BMP up to 40 MB, in the icon view only.
 
 ## What is missing
 
-Version 0.1 has no screen lock, tray icons, Bluetooth, printer setup or graphical
-installer. The screen does not switch off by itself.
+There are no tray icons, no Bluetooth, no printer setup and no graphical installer. The
+panel is on one screen only. Files cannot open archives.

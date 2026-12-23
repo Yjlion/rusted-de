@@ -2,7 +2,8 @@
 
 Everything is in one file, `~/.config/rusted-de/config.toml`. Settings writes it, you
 can edit it too, and running programs notice the change. A missing or wrong value
-falls back to its default. If you have no such file,
+falls back to its default. When a program changes a file with a mistake in it, the old one
+is kept as `config.toml.broken`. If you have no such file,
 `/etc/rusted-de/config.toml` is read instead; the login screen always uses that one.
 
 ```toml
@@ -31,6 +32,10 @@ pointer_speed = 0.0             # -1.0 to 1.0
 natural_scroll = false
 tap_to_click = true
 left_handed = false
+
+[power]
+screen_off = 10                 # minutes without use; 0: never
+lock = true                     # password after sleeping and after the screen was off
 
 [terminal]
 font_size = 14
