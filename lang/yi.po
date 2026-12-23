@@ -291,7 +291,7 @@ msgstr "„{}” האָט ענדערונגען וואָס זענען נישט א
 msgid "Do not save"
 msgstr "נישט אויפֿהיטן"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "קלאַוויאַטור אויפֿן עקראַן"
 
@@ -847,11 +847,11 @@ msgstr "אַרײַנלאָגירן"
 msgid "User name"
 msgstr "באַניצער־נאָמען"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "פּאַראָל"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "עס איז נישט ריכטיק. פּרוּווט נאָך אַ מאָל."
 
@@ -863,7 +863,7 @@ msgstr "דאָס אַרײַנלאָגירן איז נישט געראָטן."
 msgid "Someone else"
 msgstr "עמעצער אַנדערש"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "וואַרט אַ ביסל…"
 
@@ -871,7 +871,7 @@ msgstr "וואַרט אַ ביסל…"
 msgid "Language"
 msgstr "שפּראַך"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "קלאַוויאַטור־אויסלייג"
 
@@ -879,7 +879,7 @@ msgstr "קלאַוויאַטור־אויסלייג"
 msgid "Session"
 msgstr "סעסיע"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "שלאָפֿן"
 
@@ -890,6 +890,14 @@ msgstr "אָנהייבן פֿון ס׳נײַ"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "אויסלעשן"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "אויפשליסן"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "מען קען נישט קאָנטראָלירן דעם פּאַראָל."
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"

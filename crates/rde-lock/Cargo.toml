@@ -1,0 +1,17 @@
+[package]
+name = "rde-lock"
+description = "Locks the screen and asks for the password"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = "0.2"
+rde-common.workspace = true
+rde-keys.workspace = true
+rde-layer.workspace = true
+rustix.workspace = true
+slint.workspace = true
+
+[build-dependencies]
+rde-ui.workspace = true

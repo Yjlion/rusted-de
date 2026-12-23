@@ -291,7 +291,7 @@ msgstr "„{}“ hat Änderungen, die nicht gespeichert sind."
 msgid "Do not save"
 msgstr "Nicht speichern"
 
-#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "Bildschirmtastatur"
 
@@ -847,11 +847,11 @@ msgstr "Anmelden"
 msgid "User name"
 msgstr "Benutzername"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
 msgstr "Passwort"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "That was not right. Please try again."
 msgstr "Das war nicht richtig. Bitte noch einmal versuchen."
 
@@ -863,7 +863,7 @@ msgstr "Die Anmeldung hat nicht geklappt."
 msgid "Someone else"
 msgstr "Jemand anderes"
 
-#: crates/rde-greeter/ui/greeter.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
 msgid "Please wait…"
 msgstr "Bitte warten …"
 
@@ -871,7 +871,7 @@ msgstr "Bitte warten …"
 msgid "Language"
 msgstr "Sprache"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Keyboard layout"
 msgstr "Tastaturbelegung"
 
@@ -879,7 +879,7 @@ msgstr "Tastaturbelegung"
 msgid "Session"
 msgstr "Sitzung"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "Bereitschaft"
 
@@ -890,6 +890,14 @@ msgstr "Neu starten"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
 msgstr "Ausschalten"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "Unlock"
+msgstr "Entsperren"
+
+#: crates/rde-lock/ui/lock.slint
+msgid "The password cannot be checked."
+msgstr "Das Passwort kann nicht geprüft werden."
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"

@@ -3315,6 +3315,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-lock"
+version = "0.2.0"
+dependencies = [
+ "libc",
+ "rde-common",
+ "rde-keys",
+ "rde-layer",
+ "rde-ui",
+ "rustix 1.1.7",
+ "slint",
+]
+
+[[package]]
 name = "rde-packages"
 version = "0.2.0"
 dependencies = [

@@ -34,8 +34,12 @@ pub fn rc_xml(config: &Config) -> String {
         ("XF86AudioMute", "rde-panel volume-mute"),
     ]
     .map(|(key, command)| {
+        // The password may need another layout than the one in use, and sound may be too loud.
+        let locked = command.starts_with("rde-panel ");
         format!(
-            "    <keybind key=\"{key}\"><action name=\"Execute\" command=\"{}\"/></keybind>\n",
+            "    <keybind key=\"{key}\" allowWhenLocked=\"{}\"><action name=\"Execute\" \
+             command=\"{}\"/></keybind>\n",
+            yes(locked),
             escape(command)
         )
     })
@@ -89,6 +93,35 @@ pub fn xkb_environment(layout: &str) -> [(&'static str, String); 2] {
         ("XKB_DEFAULT_LAYOUT", if name.is_empty() { "us".into() } else { name }),
         ("XKB_DEFAULT_VARIANT", clean(variant)),
     ]
+}
+
+/// Which of the configured layouts is in use, for programs other than the panel.
+pub fn current_layout(config: &Config) -> usize {
+    let text = std::fs::read_to_string(dir().join("environment")).unwrap_or_default();
+    layout_in(&text, &config.input.layouts)
+}
+
+fn layout_in(environment: &str, layouts: &[String]) -> usize {
+    let value = |name: &str| {
+        environment.lines().find_map(|l| l.split_once('=').filter(|(n, _)| *n == name))
+    };
+    let is_used = |layout: &String| {
+        xkb_environment(layout)
+            .iter()
+            .all(|(name, wanted)| value(name).is_some_and(|(_, used)| used == wanted))
+    };
+    layouts.iter().position(is_used).unwrap_or(0)
+}
+
+/// What a button for the layout shows; empty if there is nothing to choose from.
+pub fn layout_label(config: &Config, layout: usize) -> String {
+    let layouts = &config.input.layouts;
+    match layouts.get(layout) {
+        Some(layout) if layouts.len() > 1 => {
+            layout.split('(').next().unwrap_or_default().to_uppercase()
+        }
+        _ => String::new(),
+    }
 }
 
 /// `layout` is an index into the configured keyboard layouts.
@@ -166,6 +199,19 @@ mod tests {
         assert_eq!(xkb("il"), ["il", ""]);
         assert_eq!(xkb(""), ["us", ""]);
         assert!(!xkb("us\nLD_PRELOAD=/x").iter().any(|v| v.contains(['\n', '/'])));
+    }
+
+    #[test]
+    fn layout_in_use() {
+        let mut config = Config::default();
+        config.input.layouts = ["us", "us(intl)", "il"].map(String::from).to_vec();
+        for i in 0..3 {
+            assert_eq!(layout_in(&environment(&config, i), &config.input.layouts), i);
+        }
+        assert_eq!(layout_in("", &config.input.layouts), 0);
+        assert_eq!(layout_label(&config, 1), "US");
+        config.input.layouts.truncate(1);
+        assert_eq!(layout_label(&config, 0), "");
     }
 
     #[test]

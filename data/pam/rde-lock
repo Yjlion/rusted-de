@@ -1,0 +1,4 @@
+#%PAM-1.0
+# Used by rde-lock, which runs as the person whose screen is locked.
+auth       include   base-auth
+account    include   base-account

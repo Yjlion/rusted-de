@@ -371,13 +371,7 @@ impl Panel {
 
     fn show_layout(&self) {
         let config = self.config.borrow();
-        let layouts = &config.input.layouts;
-        let name = match layouts.get(self.layout.get()) {
-            Some(layout) if layouts.len() > 1 => {
-                layout.split('(').next().unwrap_or_default().to_uppercase()
-            }
-            _ => String::new(),
-        };
+        let name = labwc::layout_label(&config, self.layout.get());
         self.with_bar(|bar| bar.set_layout(name.into()));
     }
 

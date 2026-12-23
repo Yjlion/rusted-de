@@ -12,6 +12,7 @@ depends="
 	rde-artwork=$pkgver-r$pkgrel
 	rde-files=$pkgver-r$pkgrel
 	rde-greeter=$pkgver-r$pkgrel
+	rde-lock=$pkgver-r$pkgrel
 	rde-panel=$pkgver-r$pkgrel
 	rde-plymouth=$pkgver-r$pkgrel
 	rde-polkit-agent=$pkgver-r$pkgrel
@@ -25,6 +26,7 @@ makedepends="
 	fontconfig-dev
 	freetype-dev
 	libxkbcommon-dev
+	linux-pam-dev
 	wayland-dev
 	"
 subpackages="
@@ -32,6 +34,7 @@ subpackages="
 	rde-artwork:_artwork:noarch
 	rde-files:_files
 	rde-greeter:_greeter
+	rde-lock:_lock
 	rde-panel:_panel
 	rde-plymouth:_plymouth:noarch
 	rde-polkit-agent:_agent
@@ -116,6 +119,13 @@ _greeter() {
 	pkgdesc="Rusted DE: login screen for greetd"
 	depends="cage greetd rde-session=$pkgver-r$pkgrel"
 	_program rde-greeter
+}
+
+_lock() {
+	pkgdesc="Rusted DE: locks the screen"
+	depends="linux-pam"
+	_program rde-lock
+	install -Dm644 -t "$subpkgdir"/etc/pam.d "$builddir"/data/pam/rde-lock
 }
 
 _panel() {

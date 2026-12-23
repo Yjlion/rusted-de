@@ -1,6 +1,7 @@
 //! Wayland protocol state. Handlers only record events; `lib.rs` delivers them
 //! once no borrow is held, so Slint callbacks may freely open or close surfaces.
 
+use crate::lock::LockEvent;
 use crate::toplevel::{ManagerTag, ToplevelEntry};
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
@@ -16,6 +17,10 @@ use smithay_client_toolkit::{
             CursorIcon, PointerEvent, PointerEventKind, PointerHandler, ThemeSpec, ThemedPointer,
         },
         touch::TouchHandler,
+    },
+    session_lock::{
+        SessionLock, SessionLockHandler, SessionLockState, SessionLockSurface,
+        SessionLockSurfaceConfigure,
     },
     shell::{
         WaylandSurface,
@@ -50,6 +55,7 @@ pub(crate) enum Event {
     Key { sym: Keysym, utf8: Option<String>, pressed: bool },
     Toplevels,
     Outputs,
+    Lock(LockEvent),
 }
 
 pub(crate) enum TouchEvent {
@@ -66,6 +72,7 @@ pub(crate) struct State {
     pub compositor: CompositorState,
     pub shm: Shm,
     pub layer_shell: LayerShell,
+    pub locks: SessionLockState,
     pub viewporter: Option<WpViewporter>,
     pub virtual_keyboards: Option<ZwpVirtualKeyboardManagerV1>,
     pub single_pixel: Option<WpSinglePixelBufferManagerV1>,
@@ -152,6 +159,26 @@ impl LayerShellHandler for State {
     ) {
         let (w, h) = configure.new_size;
         self.events.push(Event::Configure(layer.wl_surface().clone(), w, h));
+    }
+}
+
+impl SessionLockHandler for State {
+    fn locked(&mut self, _: &Connection, _: &QueueHandle<Self>, _: SessionLock) {
+        self.events.push(Event::Lock(LockEvent::Locked));
+    }
+    fn finished(&mut self, _: &Connection, _: &QueueHandle<Self>, _: SessionLock) {
+        self.events.push(Event::Lock(LockEvent::Refused));
+    }
+    fn configure(
+        &mut self,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+        surface: SessionLockSurface,
+        configure: SessionLockSurfaceConfigure,
+        _: u32,
+    ) {
+        let (w, h) = configure.new_size;
+        self.events.push(Event::Configure(surface.wl_surface().clone(), w, h));
     }
 }
 

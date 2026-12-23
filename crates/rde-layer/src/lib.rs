@@ -5,12 +5,14 @@
 
 mod background;
 mod keys;
+mod lock;
 mod state;
 mod toplevel;
 mod typing;
 mod window;
 
 pub use background::{Background, Pixels, background};
+pub use lock::{Lock, LockEvent, lock};
 pub use smithay_client_toolkit::shell::wlr_layer::{Anchor, KeyboardInteractivity, Layer};
 pub use toplevel::{Toplevel, ToplevelAction};
 pub use typing::{Modifiers, VirtualKeyboard, virtual_keyboard};
@@ -26,6 +28,7 @@ use smithay_client_toolkit::{
     output::OutputState,
     registry::RegistryState,
     seat::{SeatState, pointer::PointerEventKind},
+    session_lock::{SessionLock, SessionLockState},
     shell::{
         WaylandSurface,
         wlr_layer::{LayerShell, LayerSurface},
@@ -120,6 +123,8 @@ pub(crate) struct Shared {
     backgrounds: RefCell<Vec<Weak<background::Inner>>>,
     finger: RefCell<Option<Finger>>,
     next_options: RefCell<Option<LayerOptions>>,
+    next_lock: RefCell<Option<SessionLock>>,
+    lock: RefCell<Option<Rc<lock::Inner>>>,
     toplevel_callback: RefCell<Option<ToplevelCallback>>,
     output_callback: RefCell<Option<OutputCallback>>,
     key_focus: RefCell<Weak<LayerWindow>>,
@@ -155,6 +160,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         compositor: CompositorState::bind(&globals, &qh)?,
         shm: Shm::bind(&globals, &qh)?,
         layer_shell: LayerShell::bind(&globals, &qh)?,
+        locks: SessionLockState::new(&globals, &qh),
         viewporter: globals.bind(&qh, 1..=1, Ignore).ok(),
         virtual_keyboards: globals.bind(&qh, 1..=1, Ignore).ok(),
         single_pixel: globals.bind(&qh, 1..=1, Ignore).ok(),
@@ -179,6 +185,8 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         backgrounds: RefCell::default(),
         finger: RefCell::default(),
         next_options: RefCell::default(),
+        next_lock: RefCell::default(),
+        lock: RefCell::default(),
         toplevel_callback: RefCell::default(),
         output_callback: RefCell::default(),
         key_focus: RefCell::default(),
@@ -289,7 +297,8 @@ struct LayerPlatform(Rc<Shared>);
 impl Platform for LayerPlatform {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
         let options = self.0.next_options.borrow_mut().take().unwrap_or_default();
-        let window = LayerWindow::new(&self.0, options);
+        let lock = self.0.next_lock.borrow_mut().take();
+        let window = LayerWindow::new(&self.0, options, lock);
         self.0.windows.borrow_mut().push(Rc::downgrade(&window));
         Ok(window)
     }
@@ -356,6 +365,13 @@ impl Shared {
 
     fn window_of(&self, surface: &WlSurface) -> Option<Rc<LayerWindow>> {
         self.live_windows().into_iter().find(|w| w.owns(surface))
+    }
+
+    /// Keys belong to the component of the lock, whichever screen the mouse is on.
+    fn window_for_keys(&self, surface: &WlSurface) -> Option<Rc<LayerWindow>> {
+        let lock = self.lock.borrow();
+        self.window_of(surface)
+            .or_else(|| lock.as_ref().filter(|lock| lock.owns(surface))?.window())
     }
 
     fn solid_of(&self, surface: &WlSurface) -> Option<Rc<SolidInner>> {
@@ -450,7 +466,7 @@ impl Shared {
                     surface.commit();
                 } else if let Some(window) = self.window_of(&surface) {
                     window.configure(w, h);
-                } else {
+                } else if self.lock.borrow().as_ref().is_none_or(|l| !l.configure(&surface, w, h)) {
                     let backgrounds = self.live_backgrounds();
                     let _ = backgrounds.iter().any(|b| b.configure(self, &surface, w, h));
                 }
@@ -462,11 +478,21 @@ impl Shared {
                 self.live_backgrounds().iter().for_each(|b| b.closed(&surface));
             }
             Event::Outputs => {
+                let lock = self.lock.borrow().clone();
+                if let Some(lock) = lock {
+                    lock.outputs_changed(self);
+                }
                 self.live_windows().iter().for_each(|w| w.map());
                 self.live_backgrounds().iter().for_each(|b| b.cover(self));
                 let callback = self.output_callback.borrow().clone();
                 if let Some(callback) = callback {
                     callback(outputs());
+                }
+            }
+            Event::Lock(event) => {
+                let lock = self.lock.borrow().clone();
+                if let Some(lock) = lock {
+                    lock.tell(event);
                 }
             }
             Event::Scale(surface, scale) => {
@@ -495,7 +521,7 @@ impl Shared {
             Event::Pointer(event) => self.pointer(event),
             Event::Touch(event) => self.touch(event),
             Event::KeyFocus(surface, focused) => {
-                let Some(window) = self.window_of(&surface) else { return };
+                let Some(window) = self.window_for_keys(&surface) else { return };
                 if focused {
                     *self.key_focus.borrow_mut() = Rc::downgrade(&window);
                 } else {
