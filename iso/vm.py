@@ -138,6 +138,15 @@ class Machine:
                 time.sleep(0.04)
         time.sleep(pause)
 
+    def drag(self, start, end):
+        self.move(*start)
+        button = lambda down: self._events({"type": "btn", "data": {"down": down, "button": "left"}})
+        button(True)
+        for step in range(1, 6):
+            self.move(*(a + (b - a) * step / 5 for a, b in zip(start, end)))
+        button(False)
+        time.sleep(0.6)
+
     def picture(self, path):
         path = Path(path).resolve()
         path.parent.mkdir(parents=True, exist_ok=True)
