@@ -37,5 +37,5 @@ printf '\ndenyinterfaces wlan* wl*\n' >>"$rootfs/etc/dhcpcd.conf"
 # The picture while starting; the kernel options say whether it is shown.
 printf '[Daemon]\nTheme=rusted-de\n' >"$rootfs/etc/plymouth/plymouthd.conf"
 service sysinit rde-splash
-service default rde-splash.end
+service default rde-splash.vt rde-splash.end
 service shutdown rde-splash.halt

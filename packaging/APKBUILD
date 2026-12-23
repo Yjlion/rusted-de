@@ -185,13 +185,14 @@ _artwork() {
 
 _plymouth() {
 	pkgdesc="Rusted DE: picture while the computer starts; rde-setup --splash turns it on"
-	depends="plymouth plymouth-drm"
+	depends="plymouth plymouth-drm rde-session=$pkgver-r$pkgrel"
 	cd "$builddir"/data
 	mkdir -p "$subpkgdir"/usr/share/plymouth/themes
 	cp -r plymouth/rusted-de "$subpkgdir"/usr/share/plymouth/themes/
 	install -Dm755 -t "$subpkgdir"/etc/init.d openrc/rde-splash
-	ln -s rde-splash "$subpkgdir"/etc/init.d/rde-splash.end
-	ln -s rde-splash "$subpkgdir"/etc/init.d/rde-splash.halt
+	for part in vt end halt; do
+		ln -s rde-splash "$subpkgdir"/etc/init.d/rde-splash.$part
+	done
 }
 
 _cjk() {

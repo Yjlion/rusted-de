@@ -110,6 +110,7 @@ if [ "$undo" ]; then
 	rc-update -q del greetd default 2>/dev/null || true
 	if [ -e "$backup" ]; then mv "$backup" "$greetd"; fi
 	rc-update -q del rde-splash sysinit 2>/dev/null || true
+	rc-update -q del rde-splash.vt default 2>/dev/null || true
 	rc-update -q del rde-splash.end default 2>/dev/null || true
 	rc-update -q del rde-splash.halt shutdown 2>/dev/null || true
 	if [ -e "$plymouth.before-rusted-de" ]; then mv "$plymouth.before-rusted-de" "$plymouth"; fi
@@ -168,6 +169,7 @@ if [ "$splash" ]; then
 	changed=''
 	loaders splash_on
 	rc-update -q add rde-splash sysinit
+	rc-update -q add rde-splash.vt default
 	rc-update -q add rde-splash.end default
 	rc-update -q add rde-splash.halt shutdown
 	if [ "$changed" ]; then
