@@ -7,6 +7,7 @@ pub mod labwc;
 pub mod locale;
 pub mod look;
 pub mod mime;
+pub mod proxy;
 pub mod sort;
 pub mod time;
 pub mod xdg;

@@ -1,0 +1,37 @@
+import { Theme, Icons, Label, Button, Switch } from "@rde/widgets.slint";
+
+export component MagnifierWindow inherits Window {
+    in-out property <bool> on;
+    in property <float> scale: 2;
+    // 0 small, 1 medium, 2 large, -1 something else
+    in property <int> size: 1;
+    callback turn(bool);
+    callback step(int);
+    callback resize(int);
+    callback put-away();
+    title: @tr("Magnifier");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    HorizontalLayout {
+        padding: 7px;
+        spacing: 7px;
+        VerticalLayout { layout-order: Theme.rtl ? 8 : 1; alignment: center; Switch { hint: @tr("Magnifier"); checked <=> root.on; toggled(on) => { root.turn(on); } } }
+        Button { layout-order: Theme.rtl ? 7 : 2; flat: true; icon: Icons.zoom-out; hint: @tr("Smaller"); enabled: root.scale > 1.5; clicked => { root.step(-1); } }
+        Label { layout-order: Theme.rtl ? 6 : 3; width: Theme.font-size * 2.6; horizontal-alignment: center; text: root.scale + "×"; }
+        Button { layout-order: Theme.rtl ? 5 : 4; flat: true; icon: Icons.zoom-in; hint: @tr("Larger"); enabled: root.scale < 8; clicked => { root.step(1); } }
+        HorizontalLayout {
+            layout-order: Theme.rtl ? 4 : 5;
+            spacing: 2px;
+            for name[i] in [@tr("Small"), @tr("Medium"), @tr("Large")]: Button {
+                layout-order: Theme.rtl ? -i : i;
+                text: name;
+                flat: true;
+                checked: i == root.size;
+                clicked => { root.resize(i); }
+            }
+        }
+        // The lens stays; Super+0 switches it off without the bar.
+        Button { layout-order: Theme.rtl ? 1 : 9; flat: true; icon: Icons.close; hint: @tr("Hide this bar"); clicked => { root.put-away(); } }
+    }
+    Rectangle { border-width: 1px; border-color: Theme.border; }
+}

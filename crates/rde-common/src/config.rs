@@ -1,5 +1,6 @@
 //! `~/.config/rusted-de/config.toml`. Missing or unknown entries never stop a program.
 
+use crate::proxy::Proxy;
 use crate::xdg;
 use rustix::fs::inotify;
 use serde::{Deserialize, Serialize};
@@ -76,6 +77,10 @@ pub struct Panel {
     pub do_not_disturb: bool,
     /// Button that shows the keyboard on the screen.
     pub keyboard_button: bool,
+    /// Shows the network; needs NetworkManager.
+    pub network_button: bool,
+    /// Shows Bluetooth if the computer has it.
+    pub bluetooth_button: bool,
     /// Desktop entry ids shown as launchers next to the menu.
     pub favorites: Vec<String>,
 }
@@ -88,6 +93,8 @@ impl Default for Panel {
             clock_24h: true,
             do_not_disturb: false,
             keyboard_button: false,
+            network_button: true,
+            bluetooth_button: true,
             favorites: vec!["rde-files".into(), "rde-terminal".into()],
         }
     }
@@ -166,6 +173,54 @@ impl Default for Power {
     }
 }
 
+/// The lens that the compositor draws around the pointer.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Magnifier {
+    /// 1.5 to 8 in steps of a half.
+    pub scale: f32,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Magnifier {
+    pub const STEP: f32 = 0.5;
+    pub const LARGEST: f32 = 8.0;
+}
+
+impl Default for Magnifier {
+    fn default() -> Self {
+        Self { scale: 2.0, width: 480, height: 300 }
+    }
+}
+
+/// Which programs show their menu bar.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MenuBar {
+    pub files: bool,
+    pub editor: bool,
+    pub video: bool,
+    pub logs: bool,
+    pub terminal: bool,
+    pub viewer: bool,
+    pub services: bool,
+}
+
+impl Default for MenuBar {
+    fn default() -> Self {
+        Self {
+            files: true,
+            editor: true,
+            video: true,
+            logs: true,
+            terminal: false,
+            viewer: false,
+            services: false,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -178,6 +233,9 @@ pub struct Config {
     pub files: Files,
     pub display: Display,
     pub power: Power,
+    pub magnifier: Magnifier,
+    pub menu_bar: MenuBar,
+    pub proxy: Proxy,
 }
 
 impl Config {
@@ -244,12 +302,21 @@ impl Config {
             files: take(&mut table, "files", &mut whole),
             display: take(&mut table, "display", &mut whole),
             power: take(&mut table, "power", &mut whole),
+            magnifier: take(&mut table, "magnifier", &mut whole),
+            menu_bar: take(&mut table, "menu_bar", &mut whole),
+            proxy: take(&mut table, "proxy", &mut whole),
         };
         config.appearance.font_size = config.appearance.font_size.clamp(9, 32);
         config.terminal.font_size = config.terminal.font_size.clamp(6, 48);
         config.terminal.scrollback = config.terminal.scrollback.min(100_000);
         config.panel.height = config.panel.height.clamp(24, 96);
         config.power.screen_off = config.power.screen_off.min(24 * 60);
+        let lens = &mut config.magnifier;
+        let steps = (lens.scale / Magnifier::STEP).round() * Magnifier::STEP;
+        // Also gets rid of "not a number".
+        lens.scale = if steps >= 1.5 { steps.min(Magnifier::LARGEST) } else { 1.5 };
+        lens.width = lens.width.clamp(100, 4000);
+        lens.height = lens.height.clamp(100, 4000);
         (config, whole)
     }
 
@@ -376,6 +443,8 @@ mod tests {
         assert_eq!(config.language, "de");
         assert_eq!(config.panel, Panel::default());
         assert_eq!(config.terminal.font_size, 48);
+        let lens = |scale| Config::parse(&format!("[magnifier]\nscale = {scale}")).magnifier.scale;
+        assert_eq!(["2.7", "0.0", "nan", "99.0"].map(lens), [2.5, 1.5, 1.5, 8.0]);
         assert_eq!(Config::parse("= nonsense"), Config::default());
     }
 

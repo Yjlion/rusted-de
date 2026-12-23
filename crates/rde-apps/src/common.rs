@@ -1,9 +1,12 @@
 //! What every program here does the same way.
 
 use rde_common::config::{self, Config};
+use rustix::fs::{FlockOperation, flock};
+use rustix::process::{Pid, Signal, kill_process};
 use slint::platform::WindowEvent;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::io::{self, Write};
+use std::fs::{self, File};
+use std::io::{self, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -80,6 +83,30 @@ pub fn type_into<C: ComponentHandle + 'static>(window: &slint::Weak<C>, text: Sh
             window.window().dispatch_event(WindowEvent::KeyReleased { text });
         }
     });
+}
+
+/// For small windows that are there once: starting the program again closes it.
+pub fn only_one(name: &str) -> Result<Option<File>, Box<dyn std::error::Error>> {
+    let dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
+    let path = dir.ok_or("XDG_RUNTIME_DIR is not set")?.join(format!("{name}.pid"));
+    let mut file =
+        File::options().create(true).truncate(false).read(true).write(true).open(path)?;
+    if flock(&file, FlockOperation::NonBlockingLockExclusive).is_ok() {
+        file.set_len(0)?;
+        file.rewind()?;
+        write!(file, "{}", std::process::id())?;
+        return Ok(Some(file));
+    }
+    let mut text = String::new();
+    file.read_to_string(&mut text)?;
+    if let Some(pid) = text.trim().parse().ok().and_then(Pid::from_raw)
+        // The number may be an old one that somebody else has now.
+        && fs::read_to_string(format!("/proc/{}/cmdline", pid.as_raw_nonzero()))
+            .is_ok_and(|line| line.contains("rde-"))
+    {
+        kill_process(pid, Signal::TERM)?;
+    }
+    Ok(None)
 }
 
 /// `apply_theme!` with the theme of this crate.

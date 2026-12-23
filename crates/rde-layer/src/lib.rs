@@ -45,7 +45,7 @@ use std::error::Error;
 use std::os::fd::{AsFd, OwnedFd};
 use std::rc::{Rc, Weak};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use wayland_client::{
     Connection, EventQueue, QueueHandle,
     globals::registry_queue_init,
@@ -69,6 +69,8 @@ pub struct LayerOptions {
     /// Top, right, bottom, left.
     pub margin: (i32, i32, i32, i32),
     pub keyboard: KeyboardInteractivity,
+    /// Name of the screen; without one, or if it is gone, the compositor picks one.
+    pub screen: Option<String>,
 }
 
 impl Default for LayerOptions {
@@ -82,11 +84,20 @@ impl Default for LayerOptions {
             exclusive_zone: 0,
             margin: (0, 0, 0, 0),
             keyboard: KeyboardInteractivity::None,
+            screen: None,
         }
     }
 }
 
 impl LayerOptions {
+    fn output(&self, state: &State) -> Option<WlOutput> {
+        let name = self.screen.as_ref()?;
+        let named = |output: &WlOutput| {
+            state.outputs.info(output).is_some_and(|info| info.name.as_ref() == Some(name))
+        };
+        state.outputs.outputs().find(named)
+    }
+
     /// Without an output the compositor picks one.
     fn create(
         &self,
@@ -118,6 +129,19 @@ type Tasks = Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
 type ToplevelCallback = Rc<dyn Fn(Vec<Toplevel>)>;
 type OutputCallback = Rc<dyn Fn(Vec<String>)>;
 type IdleCallback = Rc<dyn Fn(bool)>;
+type DesktopCallback = Rc<dyn Fn(DesktopPress)>;
+
+/// Where somebody has pressed the background.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DesktopPress {
+    /// evdev code of the mouse button; a finger is the left one.
+    pub button: u32,
+    pub screen: String,
+    /// Logical, from the top left of that screen.
+    pub position: (f32, f32),
+    pub screen_size: (f32, f32),
+    pub touch: bool,
+}
 
 pub(crate) struct Shared {
     queue: RefCell<EventQueue<State>>,
@@ -133,6 +157,7 @@ pub(crate) struct Shared {
     toplevel_callback: RefCell<Option<ToplevelCallback>>,
     output_callback: RefCell<Option<OutputCallback>>,
     idle_callback: RefCell<Option<IdleCallback>>,
+    desktop_callback: RefCell<Option<DesktopCallback>>,
     key_focus: RefCell<Weak<LayerWindow>>,
     tasks: Tasks,
     wake: Arc<OwnedFd>,
@@ -144,6 +169,9 @@ struct Finger {
     id: i32,
     surface: WlSurface,
     position: (f64, f64),
+    /// Where and when it came down.
+    start: (f64, f64),
+    since: Instant,
 }
 
 thread_local! {
@@ -199,6 +227,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         toplevel_callback: RefCell::default(),
         output_callback: RefCell::default(),
         idle_callback: RefCell::default(),
+        desktop_callback: RefCell::default(),
         key_focus: RefCell::default(),
         tasks: Tasks::default(),
         wake: Arc::new(eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK)?),
@@ -254,6 +283,12 @@ pub fn on_outputs(callback: impl Fn(Vec<String>) + 'static) {
     *shared().output_callback.borrow_mut() = Some(Rc::new(callback));
 }
 
+/// Calls back when the background is pressed. A finger counts when it is lifted after
+/// staying in place for half a second.
+pub fn on_desktop_press(callback: impl Fn(DesktopPress) + 'static) {
+    *shared().desktop_callback.borrow_mut() = Some(Rc::new(callback));
+}
+
 pub fn toplevel_action(id: u32, action: ToplevelAction) {
     shared().state.borrow().toplevel_action(id, action);
 }
@@ -296,7 +331,8 @@ pub fn solid(
     );
     let surface = state.compositor.create_surface(&shared.qh);
     let viewport = state.viewporter.as_ref()?.get_viewport(&surface, &shared.qh, Ignore);
-    let layer = options.create(&state, &shared.qh, surface, options.size, None);
+    let output = options.output(&state);
+    let layer = options.create(&state, &shared.qh, surface, options.size, output.as_ref());
     let inner = Rc::new(SolidInner { layer, buffer, viewport, pressed: Rc::new(pressed) });
     shared.solids.borrow_mut().push(Rc::downgrade(&inner));
     Some(Solid(inner))
@@ -574,6 +610,11 @@ impl Shared {
         let left = PointerEventButton::Left;
         let lift = || {
             let Some(finger) = self.finger.borrow_mut().take() else { return };
+            let moved = (finger.position.0 - finger.start.0).abs()
+                + (finger.position.1 - finger.start.1).abs();
+            if finger.since.elapsed() >= Duration::from_millis(500) && moved < 20.0 {
+                self.press_desktop(&finger.surface, finger.position, 0x110, true);
+            }
             if let Some(window) = self.window_of(&finger.surface) {
                 let position = at(finger.position);
                 window.dispatch(WindowEvent::PointerReleased { position, button: left });
@@ -587,8 +628,12 @@ impl Shared {
                     let pressed = solid.pressed.clone();
                     drop(solid);
                     pressed(0x110);
-                } else if let Some(window) = self.window_of(&surface) {
-                    *self.finger.borrow_mut() = Some(Finger { id, surface, position });
+                } else {
+                    let window = self.window_of(&surface);
+                    let since = Instant::now();
+                    *self.finger.borrow_mut() =
+                        Some(Finger { id, surface, position, start: position, since });
+                    let Some(window) = window else { return };
                     let position = at(position);
                     window.dispatch(WindowEvent::PointerMoved { position });
                     window.dispatch(WindowEvent::PointerPressed { position, button: left });
@@ -621,6 +666,16 @@ impl Shared {
         }
     }
 
+    fn press_desktop(&self, surface: &WlSurface, (x, y): (f64, f64), button: u32, touch: bool) {
+        let place = self.live_backgrounds().iter().find_map(|b| b.place(self, surface));
+        let callback = self.desktop_callback.borrow().clone();
+        if let (Some((screen, size)), Some(callback)) = (place, callback) {
+            let position = (x as f32, y as f32);
+            let screen_size = (size.0 as f32, size.1 as f32);
+            callback(DesktopPress { button, screen, position, screen_size, touch });
+        }
+    }
+
     fn pointer(&self, event: smithay_client_toolkit::seat::pointer::PointerEvent) {
         if let Some(solid) = self.solid_of(&event.surface) {
             if let PointerEventKind::Press { button, .. } = event.kind {
@@ -630,7 +685,12 @@ impl Shared {
             }
             return;
         }
-        let Some(window) = self.window_of(&event.surface) else { return };
+        let Some(window) = self.window_of(&event.surface) else {
+            if let PointerEventKind::Press { button, .. } = event.kind {
+                self.press_desktop(&event.surface, event.position, button, false);
+            }
+            return;
+        };
         let position = LogicalPosition::new(event.position.0 as f32, event.position.1 as f32);
         let button = |code| match code {
             0x110 => PointerEventButton::Left,

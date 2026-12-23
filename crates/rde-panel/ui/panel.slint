@@ -628,3 +628,25 @@ export component TaskMenu inherits Popup {
         MenuRow { icon: Icons.close; text: @tr("Close"); clicked => { root.pick("close"); } }
     }
 }
+
+// A right click on the background, or a finger that stays there.
+export component DesktopMenu inherits Popup {
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in property <bool> can-lock;
+    in property <bool> can-magnify;
+    callback pick(string);
+    VerticalLayout {
+        padding: 5px;
+        width: Theme.font-size * 16;
+        MenuRow { icon: Icons.folder; text: @tr("Files"); clicked => { root.pick("files"); } }
+        MenuRow { icon: Icons.program; text: @tr("Terminal"); clicked => { root.pick("terminal"); } }
+        Separator { }
+        MenuRow { icon: Icons.image; text: @tr("Change the background"); clicked => { root.pick("wallpaper"); } }
+        MenuRow { icon: Icons.display; text: @tr("Display"); clicked => { root.pick("display"); } }
+        if root.can-magnify: MenuRow { icon: Icons.zoom-in; text: @tr("Magnifier"); clicked => { root.pick("magnifier"); } }
+        MenuRow { icon: Icons.settings; text: @tr("Settings"); clicked => { root.pick("settings"); } }
+        if root.can-lock: Separator { }
+        if root.can-lock: MenuRow { icon: Icons.lock; text: @tr("Lock the screen"); clicked => { root.pick("lock"); } }
+    }
+}

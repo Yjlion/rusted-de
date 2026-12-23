@@ -6,7 +6,8 @@ use rde_common::config::{self, Config, Edge};
 use rde_common::desktop::{self, App};
 use rde_common::{apply_theme, battery, labwc, locale, log, look, time};
 use rde_layer::{
-    Anchor, Background, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel, ToplevelAction,
+    Anchor, Background, DesktopPress, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel,
+    ToplevelAction,
 };
 use slint::{ComponentHandle, Image, ModelRc, SharedPixelBuffer, SharedString, Timer, VecModel};
 use std::cell::{Cell, RefCell};
@@ -20,6 +21,8 @@ slint::include_modules!();
 
 const HISTORY: usize = 50;
 const MAX_TOASTS: usize = 4;
+/// evdev code of the mouse button.
+const RIGHT: u32 = 0x111;
 /// The server counts upwards from one.
 const BATTERY_NOTE: u32 = i32::MAX as u32;
 
@@ -137,6 +140,14 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     // In case the last panel ended while they were off.
     rde_layer::power_screens(true);
     panel.watch_idle();
+    rde_layer::on_desktop_press(|press| {
+        if let Some(panel) = self::panel() {
+            panel.close_popup();
+            if press.button == RIGHT || press.touch {
+                panel.open_desktop_menu(&press);
+            }
+        }
+    });
     login1::watch_sleep();
     slint::run_event_loop_until_quit()?;
     Ok(())
@@ -599,6 +610,53 @@ impl Panel {
         });
         menu.on_dismissed(|| later(|p| p.close_popup()));
         self.open("task", menu);
+    }
+
+    /// Opens towards the middle of the screen, so that it always fits.
+    fn open_desktop_menu(&self, press: &DesktopPress) {
+        let config = self.config.borrow().clone();
+        let ((x, y), (width, height)) = (press.position, press.screen_size);
+        let (from_left, from_top) = (x < width / 2.0, y < height / 2.0);
+        let horizontal = if from_left { Anchor::LEFT } else { Anchor::RIGHT };
+        let vertical = if from_top { Anchor::TOP } else { Anchor::BOTTOM };
+        let (right, bottom) = ((width - x) as i32, (height - y) as i32);
+        let options = LayerOptions {
+            namespace: "rde-popup",
+            layer: Layer::Overlay,
+            anchor: horizontal | vertical,
+            fit_content: true,
+            exclusive_zone: -1,
+            margin: (y as i32, right, bottom, x as i32),
+            keyboard: KeyboardInteractivity::Exclusive,
+            screen: Some(press.screen.clone()),
+            ..Default::default()
+        };
+        let menu = match rde_layer::create(options, DesktopMenu::new) {
+            Ok(menu) => menu,
+            Err(error) => return log!("desktop menu: {error}"),
+        };
+        apply_theme!(&menu, Theme, &config);
+        menu.set_can_lock(system::can_lock());
+        menu.set_can_magnify(desktop::in_path("rde-magnifier"));
+        menu.on_pick(|action| {
+            later(move |panel| {
+                panel.close_popup();
+                let command: &[&str] = match action.as_str() {
+                    "files" => &["rde-files"],
+                    "terminal" => &["rde-terminal"],
+                    "wallpaper" => &["rde-settings", "appearance"],
+                    "display" => &["rde-settings", "display"],
+                    "magnifier" => &["rde-magnifier"],
+                    "lock" => return system::power("lock"),
+                    _ => &["rde-settings"],
+                };
+                if let Err(error) = desktop::spawn(command) {
+                    log!("{}: {error}", command[0]);
+                }
+            })
+        });
+        menu.on_dismissed(|| later(|p| p.close_popup()));
+        self.open("desktop", menu);
     }
 
     fn toggle_calendar(&self) {

@@ -1,12 +1,17 @@
 //! Generates the compositor configuration from ours, so there is one place to edit.
 
-use crate::config::{Config, Theme, parse_color, write_atomic};
+use crate::config::{Config, Magnifier, Theme, parse_color, write_atomic};
 use crate::{locale, xdg};
 use std::io;
 use std::path::PathBuf;
 
 /// Our cursor theme.
 pub const CURSORS: &str = "RDE";
+
+/// Keys that no keyboard has. The magnifier presses them, because the compositor has no
+/// other way to be told: smaller until off, then larger as often as wanted.
+pub const LENS_SMALLER: &str = "F34";
+pub const LENS_LARGER: &str = "F35";
 
 pub fn dir() -> PathBuf {
     xdg::config_home().join("rusted-de/labwc")
@@ -52,6 +57,23 @@ pub fn rc_xml(config: &Config) -> String {
         )
     })
     .concat();
+    // The lens is only there to look at, so it also works while the screen is locked.
+    let lens = [
+        ("W-equal", "ZoomIn"),
+        ("W-plus", "ZoomIn"),
+        ("W-KP_Add", "ZoomIn"),
+        ("W-minus", "ZoomOut"),
+        ("W-KP_Subtract", "ZoomOut"),
+        ("W-0", "ToggleMagnify"),
+        (LENS_LARGER, "ZoomIn"),
+        (LENS_SMALLER, "ZoomOut"),
+    ]
+    .map(|(key, action)| {
+        format!(
+            "    <keybind key=\"{key}\" allowWhenLocked=\"yes\"><action name=\"{action}\"/></keybind>\n"
+        )
+    })
+    .concat();
     format!(
         r#"<?xml version="1.0"?>
 <!-- Written by RDE from config.toml; changes here are lost. -->
@@ -69,8 +91,12 @@ pub fn rc_xml(config: &Config) -> String {
     <repeatRate>{rate}</repeatRate>
     <repeatDelay>{delay}</repeatDelay>
     <keybind key="Super_L" onRelease="yes"><action name="Execute" command="rde-panel menu"/></keybind>
-{binds}  </keyboard>
+{binds}{lens}  </keyboard>
   <mouse><default/></mouse>
+  <magnifier>
+    <width>{width}</width><height>{height}</height>
+    <initScale>{scale:.1}</initScale><increment>{step:.1}</increment><useFilter>yes</useFilter>
+  </magnifier>
   <libinput>
     <device category="default">
       <pointerSpeed>{speed:.2}</pointerSpeed>
@@ -82,6 +108,10 @@ pub fn rc_xml(config: &Config) -> String {
 </labwc_config>
 "#,
         rate = input.repeat_rate,
+        width = config.magnifier.width,
+        height = config.magnifier.height,
+        scale = config.magnifier.scale,
+        step = Magnifier::STEP,
         delay = input.repeat_delay,
         speed = input.pointer_speed.clamp(-1.0, 1.0),
         natural = yes(input.natural_scroll),
@@ -147,6 +177,7 @@ pub fn environment(config: &Config, layout: usize) -> String {
     ];
     let layout = config.input.layouts.get(layout).map_or("us", String::as_str);
     lines.extend(xkb_environment(layout).map(|(name, value)| format!("{name}={value}")));
+    lines.extend(config.proxy.variables().iter().map(|(name, value)| format!("{name}={value}")));
     lines.join("\n") + "\n"
 }
 
@@ -174,7 +205,9 @@ pub fn theme(config: &Config) -> String {
          menu.items.active.text.color: #ffffff\n\
          osd.bg.color: {title}\n\
          osd.label.text.color: {text}\n\
-         osd.border.color: {accent}\n"
+         osd.border.color: {accent}\n\
+         magnifier.border.width: 2\n\
+         magnifier.border.color: {accent}\n"
     )
 }
 

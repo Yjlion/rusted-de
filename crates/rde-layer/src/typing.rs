@@ -67,6 +67,23 @@ impl VirtualKeyboard {
     }
 }
 
+impl VirtualKeyboard {
+    /// Presses keys by the names xkbcommon has for them, such as `F35`. Names are trusted.
+    pub fn press_symbols(&self, names: &[&str]) -> io::Result<()> {
+        let mut different = names.to_vec();
+        different.sort_unstable();
+        different.dedup();
+        self.set_keymap(&keymap(different.iter().map(|name| name.to_string())))?;
+        self.modifiers(Modifiers::default());
+        for name in names {
+            let code = different.iter().position(|d| d == name).unwrap_or_default() as u32 + 1;
+            self.key(code, true);
+            self.key(code, false);
+        }
+        Ok(())
+    }
+}
+
 impl Drop for VirtualKeyboard {
     fn drop(&mut self) {
         self.keyboard.destroy();
@@ -88,20 +105,24 @@ fn keymap_for(text: &str) -> (String, Vec<u32>) {
         }
     }
     characters.truncate(240);
+    (keymap(characters.iter().map(|c| format!("U{:04X}", *c as u32))), codes)
+}
+
+/// One key for each symbol, beginning with the evdev code 1.
+fn keymap(wanted: impl Iterator<Item = String>) -> String {
     let mut names = String::new();
     let mut symbols = String::new();
-    for (index, c) in characters.iter().enumerate() {
+    for (index, symbol) in wanted.enumerate() {
         let _ = writeln!(names, "<K{index}> = {};", index + 9);
-        let _ = writeln!(symbols, "key <K{index}> {{ [ U{:04X} ] }};", *c as u32);
+        let _ = writeln!(symbols, "key <K{index}> {{ [ {symbol} ] }};");
     }
-    let keymap = format!(
+    format!(
         "xkb_keymap {{\n\
          xkb_keycodes \"rde\" {{\nminimum = 8;\nmaximum = 255;\n{names}}};\n\
          xkb_types \"rde\" {{ include \"complete\" }};\n\
          xkb_compatibility \"rde\" {{ include \"complete\" }};\n\
          xkb_symbols \"rde\" {{\n{symbols}}};\n}};\n"
-    );
-    (keymap, codes)
+    )
 }
 
 #[cfg(test)]
