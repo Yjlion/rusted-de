@@ -178,56 +178,94 @@ impl Config {
     }
 
     pub fn load_from(path: &Path) -> Self {
-        let Ok(text) = fs::read_to_string(path) else { return Self::default() };
-        Self::parse(&text)
+        Self::read(path).map(|(config, _)| config).unwrap_or_default()
+    }
+
+    /// Also tells whether everything in the file could be understood.
+    fn read(path: &Path) -> io::Result<(Self, bool)> {
+        let bytes = fs::read(path)?;
+        Ok(match std::str::from_utf8(&bytes) {
+            Ok(text) => Self::parse_checked(text),
+            Err(error) => {
+                crate::log!("ignoring unreadable config: {error}");
+                (Self::default(), false)
+            }
+        })
+    }
+
+    pub fn parse(text: &str) -> Self {
+        Self::parse_checked(text).0
     }
 
     /// Reads section by section, so one bad value only resets its own section.
-    pub fn parse(text: &str) -> Self {
+    fn parse_checked(text: &str) -> (Self, bool) {
         let mut table: toml::Table = match text.parse() {
             Ok(table) => table,
             Err(error) => {
                 crate::log!("ignoring unreadable config: {error}");
-                return Self::default();
+                return (Self::default(), false);
             }
         };
-        fn take<T: Default + serde::de::DeserializeOwned>(table: &mut toml::Table, key: &str) -> T {
+        let mut whole = true;
+        fn take<T: Default + serde::de::DeserializeOwned>(
+            table: &mut toml::Table,
+            key: &str,
+            whole: &mut bool,
+        ) -> T {
             let Some(value) = table.remove(key) else { return T::default() };
             value.try_into().unwrap_or_else(|error| {
                 crate::log!("ignoring config section {key}: {error}");
+                *whole = false;
                 T::default()
             })
         }
         let mut config = Self {
-            language: take(&mut table, "language"),
-            appearance: take(&mut table, "appearance"),
-            panel: take(&mut table, "panel"),
-            input: take(&mut table, "input"),
-            terminal: take(&mut table, "terminal"),
-            files: take(&mut table, "files"),
-            display: take(&mut table, "display"),
+            language: take(&mut table, "language", &mut whole),
+            appearance: take(&mut table, "appearance", &mut whole),
+            panel: take(&mut table, "panel", &mut whole),
+            input: take(&mut table, "input", &mut whole),
+            terminal: take(&mut table, "terminal", &mut whole),
+            files: take(&mut table, "files", &mut whole),
+            display: take(&mut table, "display", &mut whole),
         };
         config.appearance.font_size = config.appearance.font_size.clamp(9, 32);
         config.terminal.font_size = config.terminal.font_size.clamp(6, 48);
         config.terminal.scrollback = config.terminal.scrollback.min(100_000);
         config.panel.height = config.panel.height.clamp(24, 96);
-        config
+        (config, whole)
     }
 
-    pub fn save(&self) -> io::Result<()> {
-        self.save_to(&Self::path())
-    }
-
-    pub fn save_to(&self, path: &Path) -> io::Result<()> {
+    fn save_to(&self, path: &Path) -> io::Result<()> {
         let text = toml::to_string_pretty(self).map_err(io::Error::other)?;
         write_atomic(path, text.as_bytes())
     }
 
     /// Applies one change to the file as it is now, not to a stale copy.
     pub fn update(change: impl FnOnce(&mut Self)) -> io::Result<Self> {
-        let mut config = Self::load();
+        Self::update_file(&Self::path(), Path::new(Self::SYSTEM), change)
+    }
+
+    /// `start` is read as long as there is no file at `path`. What we cannot understand would
+    /// be lost by saving, so a file with a mistake in it is kept beside the new one.
+    pub fn update_file(
+        path: &Path,
+        start: &Path,
+        change: impl FnOnce(&mut Self),
+    ) -> io::Result<Self> {
+        let mut config = match Self::read(path) {
+            Ok((config, whole)) => {
+                if !whole {
+                    let mut kept = path.as_os_str().to_owned();
+                    kept.push(".broken");
+                    write_atomic(Path::new(&kept), &fs::read(path)?)?;
+                }
+                config
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Self::load_from(start),
+            Err(error) => return Err(error),
+        };
         change(&mut config);
-        config.save()?;
+        config.save_to(path)?;
         Ok(config)
     }
 }
@@ -321,6 +359,38 @@ mod tests {
         assert_eq!(config.panel, Panel::default());
         assert_eq!(config.terminal.font_size, 48);
         assert_eq!(Config::parse("= nonsense"), Config::default());
+    }
+
+    #[test]
+    fn mistakes_survive_the_next_change() {
+        let dir = std::env::temp_dir().join(format!("rde-config-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let (path, kept) = (dir.join("config.toml"), dir.join("config.toml.broken"));
+        let start = dir.join("system.toml");
+        let update = || Config::update_file(&path, &start, |c| c.panel.do_not_disturb = true);
+
+        // No file yet: starts with the settings of the system, and keeps nothing.
+        fs::write(&start, "language = \"de\"").unwrap();
+        assert_eq!(update().unwrap().language, "de");
+        assert_eq!(update().unwrap().language, "de");
+        assert!(!kept.exists());
+        for broken in [
+            &b"language = \"fr\"\n[panel\nheight = 40"[..],
+            b"language = \"fr\"\n[panel]\nheight = \"tall\"",
+            b"language = \"\xff\"",
+        ] {
+            fs::write(&path, broken).unwrap();
+            assert!(update().unwrap().panel.do_not_disturb);
+            assert_eq!(fs::read(&kept).unwrap(), broken);
+            assert!(Config::load_from(&path).panel.do_not_disturb);
+        }
+        // Nothing is written if the old file cannot be kept.
+        fs::remove_file(&kept).unwrap();
+        fs::create_dir(&kept).unwrap();
+        fs::write(&path, "= nonsense").unwrap();
+        assert!(update().is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"= nonsense");
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
