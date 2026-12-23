@@ -213,7 +213,7 @@ msgstr "Als Symbole anzeigen"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
-msgstr "Persönlicher Ordner"
+msgstr "Home-Ordner"
 
 #: crates/rde-files/ui/files.slint
 msgid "Computer"

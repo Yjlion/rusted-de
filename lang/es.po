@@ -979,7 +979,7 @@ msgstr "Guarde antes su trabajo"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Default programs"
-msgstr "Programas predeterminados"
+msgstr "Programas habituales"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Web pages"

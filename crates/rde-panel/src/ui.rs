@@ -427,17 +427,23 @@ impl Panel {
     }
 
     fn open<C: ComponentHandle + 'static>(&self, kind: &'static str, component: C) {
-        let catcher = rde_layer::solid(
-            LayerOptions {
-                namespace: "rde-catcher",
-                layer: Layer::Top,
-                anchor: Anchor::all(),
-                exclusive_zone: -1,
-                ..Default::default()
-            },
-            [0, 0, 0, 0],
-            |_| later(|p| p.close_popup()),
-        );
+        // The volume shown for a moment must not swallow clicks and wheel turns.
+        let passive = kind == "osd";
+        let catcher = (!passive)
+            .then(|| {
+                rde_layer::solid(
+                    LayerOptions {
+                        namespace: "rde-catcher",
+                        layer: Layer::Top,
+                        anchor: Anchor::all(),
+                        exclusive_zone: -1,
+                        ..Default::default()
+                    },
+                    [0, 0, 0, 0],
+                    |_| later(|p| p.close_popup()),
+                )
+            })
+            .flatten();
         if let Err(error) = component.show() {
             log!("cannot open {kind}: {error}");
             return;
@@ -676,7 +682,7 @@ impl Panel {
     fn flash_volume(&self) {
         self.close_popup();
         if let Some(popup) = self.volume_popup(None, false) {
-            self.open("volume", popup);
+            self.open("osd", popup);
             self.osd_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(1500), || {
                 later(|p| p.close_popup())
             });

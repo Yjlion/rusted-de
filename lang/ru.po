@@ -982,7 +982,7 @@ msgstr "Сначала сохраните работу"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Default programs"
-msgstr "Программы по умолчанию"
+msgstr "Основные программы"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Web pages"

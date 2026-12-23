@@ -142,10 +142,13 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         volume = "XDG_RUNTIME_DIR=/run/user/1000 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null"
         before = vm.check(volume)
         vm.move(943, 752)
-        for down in (True, False):
-            vm._events({"type": "btn", "data": {"down": down, "button": "wheel-up"}})
-        time.sleep(1.5)
-        assert vm.check(volume) != before, before
+        for _ in range(3):
+            for down in (True, False):
+                vm._events({"type": "btn", "data": {"down": down, "button": "wheel-up"}})
+            time.sleep(0.4)
+        time.sleep(1)
+        change = float(vm.check(volume).split()[1]) - float(before.split()[1])
+        assert abs(change - 0.15) < 0.01, change
         vm.move(100, 100)
 
     @test("changed settings reach the compositor")

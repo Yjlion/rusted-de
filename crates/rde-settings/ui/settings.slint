@@ -336,7 +336,7 @@ component Side inherits MenuRow {
 
 export component SettingsWindow inherits Window {
     property <bool> wide: root.width > Theme.font-size * 44;
-    property <length> side-width: wide ? Theme.font-size * 15 : Theme.control + 12px;
+    property <length> side-width: wide ? Theme.font-size * 17.5 : Theme.control + 12px;
     property <Page> page: Model.page;
     callback page-changed();
     changed page => { root.page-changed(); }
