@@ -5,1099 +5,1104 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
-msgstr ""
+msgstr "Este nome já está em uso"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete forever?"
-msgstr ""
+msgstr "Excluir para sempre?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” will be deleted. This cannot be undone."
-msgstr ""
+msgstr "“{}” será excluído. Isso não pode ser desfeito."
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "{n} item will be deleted. This cannot be undone."
 msgid_plural "{n} items will be deleted. This cannot be undone."
-msgstr[0] ""
+msgstr[0] "{n} item será excluído. Isso não pode ser desfeito."
+msgstr[1] "{n} itens serão excluídos. Isso não pode ser desfeito."
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete"
-msgstr ""
+msgstr "Excluir"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Already exists"
-msgstr ""
+msgstr "Já existe"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder named “{}” is already here. Merge the two folders?"
-msgstr ""
+msgstr "Já existe aqui uma pasta chamada “{}”. Mesclar as duas pastas?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” is already here. Replace it?"
-msgstr ""
+msgstr "“{}” já está aqui. Substituir?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
-msgstr ""
+msgstr "Fazer o mesmo com todos"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Merge"
-msgstr ""
+msgstr "Mesclar"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Replace"
-msgstr ""
+msgstr "Substituir"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Keep both"
-msgstr ""
+msgstr "Manter ambos"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Skip"
-msgstr ""
+msgstr "Pular"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "{n} item"
 msgid_plural "{n} items"
-msgstr[0] ""
+msgstr[0] "{n} item"
+msgstr[1] "{n} itens"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Folder"
-msgstr ""
+msgstr "Pasta"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Link to"
-msgstr ""
+msgstr "Link para"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Location"
-msgstr ""
+msgstr "Local"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Size"
-msgstr ""
+msgstr "Tamanho"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Counting…"
-msgstr ""
+msgstr "Contando…"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Modified"
-msgstr ""
+msgstr "Modificado"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Owner"
-msgstr ""
+msgstr "Dono"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Permissions"
-msgstr ""
+msgstr "Permissões"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
 msgid "Close"
-msgstr ""
+msgstr "Fechar"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Open “{}” with"
-msgstr ""
+msgstr "Abrir “{}” com"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Always for this file type"
-msgstr ""
+msgstr "Sempre para este tipo de arquivo"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Open"
-msgstr ""
+msgstr "Abrir"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "That did not work"
-msgstr ""
+msgstr "Não funcionou"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "You do not have permission"
-msgstr ""
+msgstr "Você não tem permissão"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Something with this name already exists"
-msgstr ""
+msgstr "Já existe algo com este nome"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "It no longer exists"
-msgstr ""
+msgstr "Não existe mais"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is full"
-msgstr ""
+msgstr "O disco está cheio"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is write-protected"
-msgstr ""
+msgstr "O disco está protegido contra gravação"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder cannot be put into itself"
-msgstr ""
+msgstr "Uma pasta não pode ser colocada dentro dela mesma"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Devices and pipes cannot be copied"
-msgstr ""
+msgstr "Dispositivos e pipes não podem ser copiados"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This disk has no trash. Use “Delete forever” instead"
-msgstr ""
+msgstr "Este disco não tem lixeira. Use “Excluir para sempre”"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "No program for this kind of file"
-msgstr ""
+msgstr "Nenhum programa para este tipo de arquivo"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is not possible"
-msgstr ""
+msgstr "Este nome não é possível"
 
 #: crates/rde-files/ui/files.slint
 msgid "New folder"
-msgstr ""
+msgstr "Nova pasta"
 
 #: crates/rde-files/ui/files.slint
 msgid "Trash"
-msgstr ""
+msgstr "Lixeira"
 
 #: crates/rde-files/ui/files.slint
 msgid "Files"
-msgstr ""
+msgstr "Arquivos"
 
 #: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Back"
-msgstr ""
+msgstr "Voltar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Forward"
-msgstr ""
+msgstr "Avançar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Parent folder"
-msgstr ""
+msgstr "Pasta superior"
 
 #: crates/rde-files/ui/files.slint
 msgid "Filter"
-msgstr ""
+msgstr "Filtrar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as list"
-msgstr ""
+msgstr "Mostrar como lista"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as icons"
-msgstr ""
+msgstr "Mostrar como ícones"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
-msgstr ""
+msgstr "Pasta pessoal"
 
 #: crates/rde-files/ui/files.slint
 msgid "Computer"
-msgstr ""
+msgstr "Computador"
 
 #: crates/rde-files/ui/files.slint
 msgid "Remove safely"
-msgstr ""
+msgstr "Remover com segurança"
 
 #: crates/rde-files/ui/files.slint
 msgid "Loading…"
-msgstr ""
+msgstr "Carregando…"
 
 #: crates/rde-files/ui/files.slint
 msgid "You do not have permission to open this folder"
-msgstr ""
+msgstr "Você não tem permissão para abrir esta pasta"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder does not exist"
-msgstr ""
+msgstr "Esta pasta não existe"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder cannot be read"
-msgstr ""
+msgstr "Esta pasta não pode ser lida"
 
 #: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
 msgid "Nothing found"
-msgstr ""
+msgstr "Nada encontrado"
 
 #: crates/rde-files/ui/files.slint
 msgid "The trash is empty"
-msgstr ""
+msgstr "A lixeira está vazia"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder is empty"
-msgstr ""
+msgstr "Esta pasta está vazia"
 
 #: crates/rde-files/ui/files.slint
 msgid "Copying"
-msgstr ""
+msgstr "Copiando"
 
 #: crates/rde-files/ui/files.slint
 msgid "Moving"
-msgstr ""
+msgstr "Movendo"
 
 #: crates/rde-files/ui/files.slint
 msgid "Deleting"
-msgstr ""
+msgstr "Excluindo"
 
 #: crates/rde-files/ui/files.slint
 msgid "{n} selected"
 msgid_plural "{n} selected"
-msgstr[0] ""
+msgstr[0] "{n} selecionado"
+msgstr[1] "{n} selecionados"
 
 #: crates/rde-files/ui/files.slint
 msgid "{} free"
-msgstr ""
+msgstr "{} livres"
 
 #: crates/rde-files/ui/files.slint
 msgid "Put back"
-msgstr ""
+msgstr "Restaurar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Delete forever"
-msgstr ""
+msgstr "Excluir para sempre"
 
 #: crates/rde-files/ui/files.slint
 msgid "Properties"
-msgstr ""
+msgstr "Propriedades"
 
 #: crates/rde-files/ui/files.slint
 msgid "Empty trash"
-msgstr ""
+msgstr "Esvaziar lixeira"
 
 #: crates/rde-files/ui/files.slint
 msgid "Select all"
-msgstr ""
+msgstr "Selecionar tudo"
 
 #: crates/rde-files/ui/files.slint
 msgid "Refresh"
-msgstr ""
+msgstr "Atualizar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open with…"
-msgstr ""
+msgstr "Abrir com…"
 
 #: crates/rde-files/ui/files.slint
 msgid "Cut"
-msgstr ""
+msgstr "Recortar"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
-msgstr ""
+msgstr "Copiar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Rename"
-msgstr ""
+msgstr "Renomear"
 
 #: crates/rde-files/ui/files.slint
 msgid "Move to trash"
-msgstr ""
+msgstr "Mover para a lixeira"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Paste"
-msgstr ""
+msgstr "Colar"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show hidden files"
-msgstr ""
+msgstr "Mostrar arquivos ocultos"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open terminal here"
-msgstr ""
+msgstr "Abrir terminal aqui"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Log in"
-msgstr ""
+msgstr "Entrar"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "User name"
-msgstr ""
+msgstr "Nome de usuário"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
-msgstr ""
+msgstr "Senha"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "That was not right. Please try again."
-msgstr ""
+msgstr "Não está correto. Tente de novo."
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Logging in did not work."
-msgstr ""
+msgstr "Não foi possível entrar."
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Someone else"
-msgstr ""
+msgstr "Outra pessoa"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Please wait…"
-msgstr ""
+msgstr "Aguarde…"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Next"
-msgstr ""
+msgstr "Próximo"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Keyboard layout"
-msgstr ""
+msgstr "Layout do teclado"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Session"
-msgstr ""
+msgstr "Sessão"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
-msgstr ""
+msgstr "Suspender"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Restart"
-msgstr ""
+msgstr "Reiniciar"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
-msgstr ""
+msgstr "Desligar"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
-msgstr ""
+msgstr "Volume"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Battery {}%"
-msgstr ""
+msgstr "Bateria {}%"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Search applications"
-msgstr ""
+msgstr "Buscar aplicativos"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "All"
-msgstr ""
+msgstr "Todos"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Accessories"
-msgstr ""
+msgstr "Acessórios"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Internet"
-msgstr ""
+msgstr "Internet"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Office"
-msgstr ""
+msgstr "Escritório"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Graphics"
-msgstr ""
+msgstr "Gráficos"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
-msgstr ""
+msgstr "Som e vídeo"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Games"
-msgstr ""
+msgstr "Jogos"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Development"
-msgstr ""
+msgstr "Desenvolvimento"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
-msgstr ""
+msgstr "Sistema"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
-msgstr ""
+msgstr "Configurações"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Power"
-msgstr ""
+msgstr "Energia"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
-msgstr ""
+msgstr "Sair"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "January"
-msgstr ""
+msgstr "janeiro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "February"
-msgstr ""
+msgstr "fevereiro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "March"
-msgstr ""
+msgstr "março"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "April"
-msgstr ""
+msgstr "abril"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "May"
-msgstr ""
+msgstr "maio"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "June"
-msgstr ""
+msgstr "junho"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "July"
-msgstr ""
+msgstr "julho"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "August"
-msgstr ""
+msgstr "agosto"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "September"
-msgstr ""
+msgstr "setembro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "October"
-msgstr ""
+msgstr "outubro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "November"
-msgstr ""
+msgstr "novembro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "December"
-msgstr ""
+msgstr "dezembro"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sunday"
-msgstr ""
+msgstr "domingo"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Monday"
-msgstr ""
+msgstr "segunda-feira"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tuesday"
-msgstr ""
+msgstr "terça-feira"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Wednesday"
-msgstr ""
+msgstr "quarta-feira"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Thursday"
-msgstr ""
+msgstr "quinta-feira"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Friday"
-msgstr ""
+msgstr "sexta-feira"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Saturday"
-msgstr ""
+msgstr "sábado"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Su"
-msgstr ""
+msgstr "do"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Mo"
-msgstr ""
+msgstr "se"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tu"
-msgstr ""
+msgstr "te"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "We"
-msgstr ""
+msgstr "qu"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Th"
-msgstr ""
+msgstr "qi"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Fr"
-msgstr ""
+msgstr "sx"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sa"
-msgstr ""
+msgstr "sá"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "{0}, {1} {2} {3}"
-msgstr ""
+msgstr "{0}, {1} de {2} de {3}"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Previous month"
-msgstr ""
+msgstr "Mês anterior"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Next month"
-msgstr ""
+msgstr "Próximo mês"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Notifications"
-msgstr ""
+msgstr "Notificações"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Clear"
-msgstr ""
+msgstr "Limpar"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
-msgstr ""
+msgstr "Não perturbe"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No notifications"
-msgstr ""
+msgstr "Nenhuma notificação"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Mute"
-msgstr ""
+msgstr "Silenciar"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No sound device"
-msgstr ""
+msgstr "Nenhum dispositivo de som"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound settings"
-msgstr ""
+msgstr "Configurações de som"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Show"
-msgstr ""
+msgstr "Mostrar"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Minimize"
-msgstr ""
+msgstr "Minimizar"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Restore size"
-msgstr ""
+msgstr "Restaurar tamanho"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Maximize"
-msgstr ""
+msgstr "Maximizar"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Administrator password needed"
-msgstr ""
+msgstr "Senha de administrador necessária"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"
-msgstr ""
+msgstr "Usuário"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User: {}"
-msgstr ""
+msgstr "Usuário: {}"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "That did not work. Please try again."
-msgstr ""
+msgstr "Não funcionou. Tente de novo."
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Authentication is not available."
-msgstr ""
+msgstr "A autenticação não está disponível."
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Checking…"
-msgstr ""
+msgstr "Verificando…"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
-msgstr ""
+msgstr "Continuar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
-msgstr ""
+msgstr "Aparência"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Dark colours"
-msgstr ""
+msgstr "Cores escuras"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Accent colour"
-msgstr ""
+msgstr "Cor de destaque"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text size"
-msgstr ""
+msgstr "Tamanho do texto"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Desktop background"
-msgstr ""
+msgstr "Fundo da área de trabalho"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Colour"
-msgstr ""
+msgstr "Cor"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Picture"
-msgstr ""
+msgstr "Imagem"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "From your pictures folder. A plain colour needs less memory."
-msgstr ""
+msgstr "Da sua pasta de imagens. Uma cor lisa usa menos memória."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Panel"
-msgstr ""
+msgstr "Painel"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "At the top of the screen"
-msgstr ""
+msgstr "Na parte de cima da tela"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Height"
-msgstr ""
+msgstr "Altura"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "24-hour clock"
-msgstr ""
+msgstr "Relógio de 24 horas"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps notifications in the list without showing them"
-msgstr ""
+msgstr "Guarda as notificações na lista sem mostrá-las"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
-msgstr ""
+msgstr "Programas no painel"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Same as the system ({})"
-msgstr ""
+msgstr "Igual ao sistema ({})"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs from elsewhere change after the next login."
-msgstr ""
+msgstr "Os outros programas mudam na próxima vez que você entrar."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this language on the login screen"
-msgstr ""
+msgstr "Usar este idioma na tela de login"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard and mouse"
-msgstr ""
+msgstr "Teclado e mouse"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard layouts"
-msgstr ""
+msgstr "Layouts do teclado"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Active after login"
-msgstr ""
+msgstr "Ativo depois de entrar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Move up"
-msgstr ""
+msgstr "Mover para cima"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Remove"
-msgstr ""
+msgstr "Remover"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Layout"
-msgstr ""
+msgstr "Layout"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Variant"
-msgstr ""
+msgstr "Variante"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Add layout"
-msgstr ""
+msgstr "Adicionar layout"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Super+Space switches to the next layout."
-msgstr ""
+msgstr "Super+Espaço muda para o próximo layout."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use these layouts on the login screen"
-msgstr ""
+msgstr "Usar estes layouts na tela de login"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Key repeat"
-msgstr ""
+msgstr "Repetição de teclas"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Delay"
-msgstr ""
+msgstr "Atraso"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speed"
-msgstr ""
+msgstr "Velocidade"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Mouse and touchpad"
-msgstr ""
+msgstr "Mouse e touchpad"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pointer speed"
-msgstr ""
+msgstr "Velocidade do ponteiro"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Content follows the fingers when scrolling"
-msgstr ""
+msgstr "O conteúdo acompanha os dedos ao rolar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Tap the touchpad to click"
-msgstr ""
+msgstr "Tocar no touchpad para clicar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Left-handed"
-msgstr ""
+msgstr "Canhoto"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Swaps the mouse buttons"
-msgstr ""
+msgstr "Troca os botões do mouse"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Display"
-msgstr ""
+msgstr "Tela"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this display"
-msgstr ""
+msgstr "Usar esta tela"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Resolution"
-msgstr ""
+msgstr "Resolução"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Size of everything"
-msgstr ""
+msgstr "Tamanho de tudo"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No display can be changed here."
-msgstr ""
+msgstr "Nenhuma tela pode ser alterada aqui."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Draw with the graphics card"
-msgstr ""
+msgstr "Desenhar com a placa de vídeo"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Can be faster, but does not work on every old computer. Takes effect after the next login."
-msgstr ""
+msgstr "Pode ser mais rápido, mas não funciona em todo computador antigo. Vale na próxima vez que você entrar."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Device"
-msgstr ""
+msgstr "Dispositivo"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Sound"
-msgstr ""
+msgstr "Som"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The sound service is not running."
-msgstr ""
+msgstr "O serviço de som não está em execução."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No sound device was found."
-msgstr ""
+msgstr "Nenhum dispositivo de som encontrado."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speakers and headphones"
-msgstr ""
+msgstr "Alto-falantes e fones"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Microphones"
-msgstr ""
+msgstr "Microfones"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Network"
-msgstr ""
+msgstr "Rede"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connections"
-msgstr ""
+msgstr "Conexões"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not connected"
-msgstr ""
+msgstr "Sem conexão"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected, no address yet"
-msgstr ""
+msgstr "Conectado, ainda sem endereço"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
-msgstr ""
+msgstr "O Wi-Fi precisa do serviço “iwd”. O guia do usuário mostra como instalar."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
-msgstr ""
+msgstr "Sua conta não pode alterar o Wi-Fi. Adicione-a ao grupo “netdev”."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No Wi-Fi adapter was found."
-msgstr ""
+msgstr "Nenhum adaptador Wi-Fi encontrado."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting…"
-msgstr ""
+msgstr "Conectando…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected"
-msgstr ""
+msgstr "Conectado"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Saved"
-msgstr ""
+msgstr "Salva"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This company network has to be set up by hand."
-msgstr ""
+msgstr "Esta rede corporativa precisa ser configurada à mão."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The password is wrong."
-msgstr ""
+msgstr "A senha está errada."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting did not work."
-msgstr ""
+msgstr "Não foi possível conectar."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Forget"
-msgstr ""
+msgstr "Esquecer"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disconnect"
-msgstr ""
+msgstr "Desconectar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connect"
-msgstr ""
+msgstr "Conectar"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Searching…"
-msgstr ""
+msgstr "Buscando…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No network in range."
-msgstr ""
+msgstr "Nenhuma rede ao alcance."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Search again"
-msgstr ""
+msgstr "Buscar de novo"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date and time"
-msgstr ""
+msgstr "Data e hora"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Now"
-msgstr ""
+msgstr "Agora"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time zone"
-msgstr ""
+msgstr "Fuso horário"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Region"
-msgstr ""
+msgstr "Região"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "City"
-msgstr ""
+msgstr "Cidade"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Set the clock"
-msgstr ""
+msgstr "Acertar o relógio"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date"
-msgstr ""
+msgstr "Data"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Year-month-day"
-msgstr ""
+msgstr "Ano-mês-dia"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time"
-msgstr ""
+msgstr "Hora"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Hours and minutes, 0:00 to 23:59"
-msgstr ""
+msgstr "Horas e minutos, de 0:00 a 23:59"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This is not a valid date and time."
-msgstr ""
+msgstr "A data ou a hora não é válida."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Battery"
-msgstr ""
+msgstr "Bateria"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
-msgstr ""
+msgstr "Carregando"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"
-msgstr ""
+msgstr "Mantém os programas abertos e usa muito pouca energia"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Save your work first"
-msgstr ""
+msgstr "Salve seu trabalho antes"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Default programs"
-msgstr ""
+msgstr "Programas padrão"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Web pages"
-msgstr ""
+msgstr "Páginas da web"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "E-mail"
-msgstr ""
+msgstr "E-mail"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text"
-msgstr ""
+msgstr "Texto"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pictures"
-msgstr ""
+msgstr "Imagens"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Music"
-msgstr ""
+msgstr "Música"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Videos"
-msgstr ""
+msgstr "Vídeos"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "PDF documents"
-msgstr ""
+msgstr "Documentos PDF"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Folders"
-msgstr ""
+msgstr "Pastas"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Nothing installed"
-msgstr ""
+msgstr "Nada instalado"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "About this computer"
-msgstr ""
+msgstr "Sobre este computador"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Name of this computer"
-msgstr ""
+msgstr "Nome deste computador"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Kernel"
-msgstr ""
+msgstr "Kernel"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Processor"
-msgstr ""
+msgstr "Processador"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Memory"
-msgstr ""
+msgstr "Memória"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disk"
-msgstr ""
+msgstr "Disco"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Rusted DE is free software under the GNU General Public License, version 3. It comes without any warranty."
-msgstr ""
+msgstr "Rusted DE é software livre sob a Licença Pública Geral GNU, versão 3. É fornecido sem nenhuma garantia."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "None"
-msgstr ""
+msgstr "Nenhuma"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Standard"
-msgstr ""
+msgstr "Padrão"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Waiting for permission…"
-msgstr ""
+msgstr "Aguardando permissão…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Done"
-msgstr ""
+msgstr "Pronto"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not changed: permission was not given"
-msgstr ""
+msgstr "Sem alteração: a permissão não foi dada"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The change did not work"
-msgstr ""
+msgstr "A alteração não funcionou"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep this display setting?"
-msgstr ""
+msgstr "Manter esta configuração de tela?"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The old setting returns in {n} second."
 msgid_plural "The old setting returns in {n} seconds."
-msgstr[0] ""
+msgstr[0] "A configuração antiga volta em {n} segundo."
+msgstr[1] "A configuração antiga volta em {n} segundos."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Go back"
-msgstr ""
+msgstr "Voltar à antiga"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep"
-msgstr ""
+msgstr "Manter"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Terminal"
-msgstr ""
+msgstr "Terminal"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Close tab"
-msgstr ""
+msgstr "Fechar aba"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "New tab"
-msgstr ""
+msgstr "Nova aba"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Larger text"
-msgstr ""
+msgstr "Texto maior"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Smaller text"
-msgstr ""
+msgstr "Texto menor"

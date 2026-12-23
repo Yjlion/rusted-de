@@ -5,1099 +5,1104 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Name"
-msgstr ""
+msgstr "שם"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
-msgstr ""
+msgstr "השם הזה כבר בשימוש"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
 msgid "Cancel"
-msgstr ""
+msgstr "ביטול"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "OK"
-msgstr ""
+msgstr "אישור"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete forever?"
-msgstr ""
+msgstr "למחוק לצמיתות?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” will be deleted. This cannot be undone."
-msgstr ""
+msgstr "„{}” יימחק. אי אפשר לבטל את הפעולה."
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "{n} item will be deleted. This cannot be undone."
 msgid_plural "{n} items will be deleted. This cannot be undone."
-msgstr[0] ""
+msgstr[0] "פריט {n} יימחק. אי אפשר לבטל את הפעולה."
+msgstr[1] "{n} פריטים יימחקו. אי אפשר לבטל את הפעולה."
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete"
-msgstr ""
+msgstr "מחיקה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Already exists"
-msgstr ""
+msgstr "כבר קיים"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder named “{}” is already here. Merge the two folders?"
-msgstr ""
+msgstr "כבר יש כאן תיקייה בשם „{}”. למזג את שתי התיקיות?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” is already here. Replace it?"
-msgstr ""
+msgstr "„{}” כבר נמצא כאן. להחליף?"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
-msgstr ""
+msgstr "לעשות כך לכולם"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Merge"
-msgstr ""
+msgstr "מיזוג"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Replace"
-msgstr ""
+msgstr "החלפה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Keep both"
-msgstr ""
+msgstr "לשמור את שניהם"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Skip"
-msgstr ""
+msgstr "דילוג"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "{n} item"
 msgid_plural "{n} items"
-msgstr[0] ""
+msgstr[0] "פריט {n}"
+msgstr[1] "{n} פריטים"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Type"
-msgstr ""
+msgstr "סוג"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Folder"
-msgstr ""
+msgstr "תיקייה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Link to"
-msgstr ""
+msgstr "קישור אל"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Location"
-msgstr ""
+msgstr "מיקום"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Size"
-msgstr ""
+msgstr "גודל"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Counting…"
-msgstr ""
+msgstr "מתבצעת ספירה…"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Modified"
-msgstr ""
+msgstr "שונה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Owner"
-msgstr ""
+msgstr "בעלים"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Permissions"
-msgstr ""
+msgstr "הרשאות"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
 msgid "Close"
-msgstr ""
+msgstr "סגירה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Open “{}” with"
-msgstr ""
+msgstr "פתיחת „{}” באמצעות"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Always for this file type"
-msgstr ""
+msgstr "תמיד עבור סוג הקובץ הזה"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Open"
-msgstr ""
+msgstr "פתיחה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "That did not work"
-msgstr ""
+msgstr "זה לא הצליח"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "You do not have permission"
-msgstr ""
+msgstr "אין לך הרשאה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Something with this name already exists"
-msgstr ""
+msgstr "כבר קיים משהו בשם הזה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "It no longer exists"
-msgstr ""
+msgstr "זה כבר לא קיים"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is full"
-msgstr ""
+msgstr "הכונן מלא"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is write-protected"
-msgstr ""
+msgstr "הכונן מוגן מפני כתיבה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder cannot be put into itself"
-msgstr ""
+msgstr "אי אפשר להכניס תיקייה לתוך עצמה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Devices and pipes cannot be copied"
-msgstr ""
+msgstr "אי אפשר להעתיק התקנים וצינורות"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This disk has no trash. Use “Delete forever” instead"
-msgstr ""
+msgstr "לכונן הזה אין אשפה. יש להשתמש ב„מחיקה לצמיתות”"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "No program for this kind of file"
-msgstr ""
+msgstr "אין תוכנה לסוג הקובץ הזה"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is not possible"
-msgstr ""
+msgstr "השם הזה אינו אפשרי"
 
 #: crates/rde-files/ui/files.slint
 msgid "New folder"
-msgstr ""
+msgstr "תיקייה חדשה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Trash"
-msgstr ""
+msgstr "אשפה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Files"
-msgstr ""
+msgstr "קבצים"
 
 #: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Back"
-msgstr ""
+msgstr "אחורה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Forward"
-msgstr ""
+msgstr "קדימה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Parent folder"
-msgstr ""
+msgstr "תיקיית האם"
 
 #: crates/rde-files/ui/files.slint
 msgid "Filter"
-msgstr ""
+msgstr "סינון"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as list"
-msgstr ""
+msgstr "הצגה כרשימה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as icons"
-msgstr ""
+msgstr "הצגה כסמלים"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
-msgstr ""
+msgstr "תיקיית הבית"
 
 #: crates/rde-files/ui/files.slint
 msgid "Computer"
-msgstr ""
+msgstr "מחשב"
 
 #: crates/rde-files/ui/files.slint
 msgid "Remove safely"
-msgstr ""
+msgstr "הסרה בטוחה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Loading…"
-msgstr ""
+msgstr "בטעינה…"
 
 #: crates/rde-files/ui/files.slint
 msgid "You do not have permission to open this folder"
-msgstr ""
+msgstr "אין לך הרשאה לפתוח את התיקייה הזאת"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder does not exist"
-msgstr ""
+msgstr "התיקייה הזאת אינה קיימת"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder cannot be read"
-msgstr ""
+msgstr "אי אפשר לקרוא את התיקייה הזאת"
 
 #: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
 msgid "Nothing found"
-msgstr ""
+msgstr "לא נמצא דבר"
 
 #: crates/rde-files/ui/files.slint
 msgid "The trash is empty"
-msgstr ""
+msgstr "האשפה ריקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder is empty"
-msgstr ""
+msgstr "התיקייה הזאת ריקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Copying"
-msgstr ""
+msgstr "בהעתקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Moving"
-msgstr ""
+msgstr "בהעברה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Deleting"
-msgstr ""
+msgstr "במחיקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "{n} selected"
 msgid_plural "{n} selected"
-msgstr[0] ""
+msgstr[0] "{n} נבחר"
+msgstr[1] "{n} נבחרו"
 
 #: crates/rde-files/ui/files.slint
 msgid "{} free"
-msgstr ""
+msgstr "{} פנויים"
 
 #: crates/rde-files/ui/files.slint
 msgid "Put back"
-msgstr ""
+msgstr "החזרה למקום"
 
 #: crates/rde-files/ui/files.slint
 msgid "Delete forever"
-msgstr ""
+msgstr "מחיקה לצמיתות"
 
 #: crates/rde-files/ui/files.slint
 msgid "Properties"
-msgstr ""
+msgstr "מאפיינים"
 
 #: crates/rde-files/ui/files.slint
 msgid "Empty trash"
-msgstr ""
+msgstr "ריקון האשפה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Select all"
-msgstr ""
+msgstr "בחירת הכול"
 
 #: crates/rde-files/ui/files.slint
 msgid "Refresh"
-msgstr ""
+msgstr "רענון"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open with…"
-msgstr ""
+msgstr "פתיחה באמצעות…"
 
 #: crates/rde-files/ui/files.slint
 msgid "Cut"
-msgstr ""
+msgstr "גזירה"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
-msgstr ""
+msgstr "העתקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Rename"
-msgstr ""
+msgstr "שינוי שם"
 
 #: crates/rde-files/ui/files.slint
 msgid "Move to trash"
-msgstr ""
+msgstr "העברה לאשפה"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Paste"
-msgstr ""
+msgstr "הדבקה"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show hidden files"
-msgstr ""
+msgstr "הצגת קבצים מוסתרים"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open terminal here"
-msgstr ""
+msgstr "פתיחת מסוף כאן"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Log in"
-msgstr ""
+msgstr "כניסה"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "User name"
-msgstr ""
+msgstr "שם משתמש"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
-msgstr ""
+msgstr "סיסמה"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "That was not right. Please try again."
-msgstr ""
+msgstr "זה לא נכון. נא לנסות שוב."
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Logging in did not work."
-msgstr ""
+msgstr "הכניסה לא הצליחה."
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Someone else"
-msgstr ""
+msgstr "מישהו אחר"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Please wait…"
-msgstr ""
+msgstr "נא להמתין…"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Next"
-msgstr ""
+msgstr "הבא"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
 msgid "Language"
-msgstr ""
+msgstr "שפה"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Keyboard layout"
-msgstr ""
+msgstr "פריסת מקלדת"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Session"
-msgstr ""
+msgstr "הפעלה"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
-msgstr ""
+msgstr "שינה"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Restart"
-msgstr ""
+msgstr "הפעלה מחדש"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
-msgstr ""
+msgstr "כיבוי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Menu"
-msgstr ""
+msgstr "תפריט"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
-msgstr ""
+msgstr "עוצמת קול"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Battery {}%"
-msgstr ""
+msgstr "סוללה {}%"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Search applications"
-msgstr ""
+msgstr "חיפוש תוכנות"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "All"
-msgstr ""
+msgstr "הכול"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Accessories"
-msgstr ""
+msgstr "עזרים"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Internet"
-msgstr ""
+msgstr "אינטרנט"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Office"
-msgstr ""
+msgstr "משרד"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Graphics"
-msgstr ""
+msgstr "גרפיקה"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
-msgstr ""
+msgstr "צליל ווידאו"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Games"
-msgstr ""
+msgstr "משחקים"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Development"
-msgstr ""
+msgstr "פיתוח"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
-msgstr ""
+msgstr "מערכת"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
-msgstr ""
+msgstr "הגדרות"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Power"
-msgstr ""
+msgstr "חשמל"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
-msgstr ""
+msgstr "יציאה"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "January"
-msgstr ""
+msgstr "ינואר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "February"
-msgstr ""
+msgstr "פברואר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "March"
-msgstr ""
+msgstr "מרץ"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "April"
-msgstr ""
+msgstr "אפריל"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "May"
-msgstr ""
+msgstr "מאי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "June"
-msgstr ""
+msgstr "יוני"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "July"
-msgstr ""
+msgstr "יולי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "August"
-msgstr ""
+msgstr "אוגוסט"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "September"
-msgstr ""
+msgstr "ספטמבר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "October"
-msgstr ""
+msgstr "אוקטובר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "November"
-msgstr ""
+msgstr "נובמבר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "December"
-msgstr ""
+msgstr "דצמבר"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sunday"
-msgstr ""
+msgstr "יום ראשון"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Monday"
-msgstr ""
+msgstr "יום שני"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tuesday"
-msgstr ""
+msgstr "יום שלישי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Wednesday"
-msgstr ""
+msgstr "יום רביעי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Thursday"
-msgstr ""
+msgstr "יום חמישי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Friday"
-msgstr ""
+msgstr "יום שישי"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Saturday"
-msgstr ""
+msgstr "שבת"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Su"
-msgstr ""
+msgstr "א׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Mo"
-msgstr ""
+msgstr "ב׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tu"
-msgstr ""
+msgstr "ג׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "We"
-msgstr ""
+msgstr "ד׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Th"
-msgstr ""
+msgstr "ה׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Fr"
-msgstr ""
+msgstr "ו׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sa"
-msgstr ""
+msgstr "ש׳"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "{0}, {1} {2} {3}"
-msgstr ""
+msgstr "{0}, {1} ב{2} {3}"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Previous month"
-msgstr ""
+msgstr "החודש הקודם"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Next month"
-msgstr ""
+msgstr "החודש הבא"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Notifications"
-msgstr ""
+msgstr "התראות"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Clear"
-msgstr ""
+msgstr "ניקוי"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
-msgstr ""
+msgstr "לא להפריע"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No notifications"
-msgstr ""
+msgstr "אין התראות"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Mute"
-msgstr ""
+msgstr "השתקה"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No sound device"
-msgstr ""
+msgstr "אין התקן שמע"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound settings"
-msgstr ""
+msgstr "הגדרות שמע"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Show"
-msgstr ""
+msgstr "הצגה"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Minimize"
-msgstr ""
+msgstr "מזעור"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Restore size"
-msgstr ""
+msgstr "שחזור הגודל"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Maximize"
-msgstr ""
+msgstr "הגדלה"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Administrator password needed"
-msgstr ""
+msgstr "נדרשת סיסמת מנהל"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"
-msgstr ""
+msgstr "משתמש"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User: {}"
-msgstr ""
+msgstr "משתמש: {}"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "That did not work. Please try again."
-msgstr ""
+msgstr "זה לא הצליח. נא לנסות שוב."
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Authentication is not available."
-msgstr ""
+msgstr "האימות אינו זמין."
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Checking…"
-msgstr ""
+msgstr "בבדיקה…"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
-msgstr ""
+msgstr "המשך"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
-msgstr ""
+msgstr "מראה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Dark colours"
-msgstr ""
+msgstr "צבעים כהים"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Accent colour"
-msgstr ""
+msgstr "צבע הדגשה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text size"
-msgstr ""
+msgstr "גודל הטקסט"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Desktop background"
-msgstr ""
+msgstr "רקע שולחן העבודה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Colour"
-msgstr ""
+msgstr "צבע"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Picture"
-msgstr ""
+msgstr "תמונה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "From your pictures folder. A plain colour needs less memory."
-msgstr ""
+msgstr "מתיקיית התמונות שלך. צבע אחיד דורש פחות זיכרון."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Panel"
-msgstr ""
+msgstr "לוח"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "At the top of the screen"
-msgstr ""
+msgstr "בראש המסך"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Height"
-msgstr ""
+msgstr "גובה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "24-hour clock"
-msgstr ""
+msgstr "שעון 24 שעות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps notifications in the list without showing them"
-msgstr ""
+msgstr "שומר את ההתראות ברשימה בלי להציג אותן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
-msgstr ""
+msgstr "תוכנות בלוח"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Same as the system ({})"
-msgstr ""
+msgstr "כמו המערכת ({})"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs from elsewhere change after the next login."
-msgstr ""
+msgstr "שאר התוכנות ישתנו אחרי הכניסה הבאה."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this language on the login screen"
-msgstr ""
+msgstr "להשתמש בשפה הזאת במסך הכניסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Apply"
-msgstr ""
+msgstr "החלה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard and mouse"
-msgstr ""
+msgstr "מקלדת ועכבר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard layouts"
-msgstr ""
+msgstr "פריסות מקלדת"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Active after login"
-msgstr ""
+msgstr "פעילה אחרי הכניסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Move up"
-msgstr ""
+msgstr "הזזה למעלה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Remove"
-msgstr ""
+msgstr "הסרה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Layout"
-msgstr ""
+msgstr "פריסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Variant"
-msgstr ""
+msgstr "גרסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Add layout"
-msgstr ""
+msgstr "הוספת פריסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Super+Space switches to the next layout."
-msgstr ""
+msgstr "Super+רווח עובר לפריסה הבאה."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use these layouts on the login screen"
-msgstr ""
+msgstr "להשתמש בפריסות האלה במסך הכניסה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Key repeat"
-msgstr ""
+msgstr "חזרה על מקשים"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Delay"
-msgstr ""
+msgstr "השהיה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speed"
-msgstr ""
+msgstr "מהירות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Mouse and touchpad"
-msgstr ""
+msgstr "עכבר ומשטח מגע"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pointer speed"
-msgstr ""
+msgstr "מהירות הסמן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Content follows the fingers when scrolling"
-msgstr ""
+msgstr "התוכן נע עם האצבעות בזמן גלילה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Tap the touchpad to click"
-msgstr ""
+msgstr "הקשה על משטח המגע ללחיצה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Left-handed"
-msgstr ""
+msgstr "ליד שמאל"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Swaps the mouse buttons"
-msgstr ""
+msgstr "מחליף בין לחצני העכבר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Display"
-msgstr ""
+msgstr "תצוגה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this display"
-msgstr ""
+msgstr "להשתמש בתצוגה הזאת"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Resolution"
-msgstr ""
+msgstr "רזולוציה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Size of everything"
-msgstr ""
+msgstr "הגודל של הכול"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No display can be changed here."
-msgstr ""
+msgstr "אין כאן תצוגה שאפשר לשנות."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Draw with the graphics card"
-msgstr ""
+msgstr "ציור בעזרת כרטיס המסך"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Can be faster, but does not work on every old computer. Takes effect after the next login."
-msgstr ""
+msgstr "עשוי להיות מהיר יותר, אבל לא עובד בכל מחשב ישן. ייכנס לתוקף אחרי הכניסה הבאה."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Device"
-msgstr ""
+msgstr "התקן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Sound"
-msgstr ""
+msgstr "שמע"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The sound service is not running."
-msgstr ""
+msgstr "שירות השמע אינו פועל."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No sound device was found."
-msgstr ""
+msgstr "לא נמצא התקן שמע."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speakers and headphones"
-msgstr ""
+msgstr "רמקולים ואוזניות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Microphones"
-msgstr ""
+msgstr "מיקרופונים"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Network"
-msgstr ""
+msgstr "רשת"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connections"
-msgstr ""
+msgstr "חיבורים"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not connected"
-msgstr ""
+msgstr "לא מחובר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected, no address yet"
-msgstr ""
+msgstr "מחובר, עדיין אין כתובת"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
-msgstr ""
+msgstr "לרשת אלחוטית נדרש השירות „iwd”. המדריך למשתמש מסביר איך להתקין אותו."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
-msgstr ""
+msgstr "החשבון שלך אינו רשאי לשנות את הרשת האלחוטית. יש להוסיף אותו לקבוצה „netdev”."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No Wi-Fi adapter was found."
-msgstr ""
+msgstr "לא נמצא מתאם לרשת אלחוטית."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi"
-msgstr ""
+msgstr "רשת אלחוטית"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting…"
-msgstr ""
+msgstr "בהתחברות…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected"
-msgstr ""
+msgstr "מחובר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Saved"
-msgstr ""
+msgstr "שמורה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This company network has to be set up by hand."
-msgstr ""
+msgstr "את הרשת הארגונית הזאת צריך להגדיר ידנית."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The password is wrong."
-msgstr ""
+msgstr "הסיסמה שגויה."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting did not work."
-msgstr ""
+msgstr "ההתחברות לא הצליחה."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Forget"
-msgstr ""
+msgstr "לשכוח"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disconnect"
-msgstr ""
+msgstr "ניתוק"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connect"
-msgstr ""
+msgstr "התחברות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Searching…"
-msgstr ""
+msgstr "בחיפוש…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No network in range."
-msgstr ""
+msgstr "אין רשת בטווח."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Search again"
-msgstr ""
+msgstr "חיפוש נוסף"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date and time"
-msgstr ""
+msgstr "תאריך ושעה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Now"
-msgstr ""
+msgstr "עכשיו"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time zone"
-msgstr ""
+msgstr "אזור זמן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Region"
-msgstr ""
+msgstr "אזור"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "City"
-msgstr ""
+msgstr "עיר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Set the clock"
-msgstr ""
+msgstr "כיוון השעון"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date"
-msgstr ""
+msgstr "תאריך"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Year-month-day"
-msgstr ""
+msgstr "שנה-חודש-יום"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time"
-msgstr ""
+msgstr "שעה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Hours and minutes, 0:00 to 23:59"
-msgstr ""
+msgstr "שעות ודקות, 0:00 עד 23:59"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This is not a valid date and time."
-msgstr ""
+msgstr "התאריך או השעה אינם תקינים."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Battery"
-msgstr ""
+msgstr "סוללה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
-msgstr ""
+msgstr "בטעינה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"
-msgstr ""
+msgstr "משאיר את התוכנות פתוחות וצורך מעט מאוד חשמל"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Save your work first"
-msgstr ""
+msgstr "כדאי לשמור קודם את העבודה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Default programs"
-msgstr ""
+msgstr "תוכנות ברירת מחדל"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Web pages"
-msgstr ""
+msgstr "דפי אינטרנט"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "E-mail"
-msgstr ""
+msgstr "דואר אלקטרוני"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text"
-msgstr ""
+msgstr "טקסט"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pictures"
-msgstr ""
+msgstr "תמונות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Music"
-msgstr ""
+msgstr "מוזיקה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Videos"
-msgstr ""
+msgstr "סרטונים"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "PDF documents"
-msgstr ""
+msgstr "מסמכי PDF"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Folders"
-msgstr ""
+msgstr "תיקיות"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Nothing installed"
-msgstr ""
+msgstr "לא הותקן דבר"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "About this computer"
-msgstr ""
+msgstr "על המחשב הזה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Name of this computer"
-msgstr ""
+msgstr "שם המחשב הזה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Kernel"
-msgstr ""
+msgstr "ליבה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Processor"
-msgstr ""
+msgstr "מעבד"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Memory"
-msgstr ""
+msgstr "זיכרון"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disk"
-msgstr ""
+msgstr "כונן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Rusted DE is free software under the GNU General Public License, version 3. It comes without any warranty."
-msgstr ""
+msgstr "Rusted DE היא תוכנה חופשית ברישיון הציבורי הכללי של GNU, גרסה 3. היא מסופקת ללא כל אחריות."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "None"
-msgstr ""
+msgstr "ללא"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Standard"
-msgstr ""
+msgstr "רגיל"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Waiting for permission…"
-msgstr ""
+msgstr "ממתין לאישור…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Done"
-msgstr ""
+msgstr "בוצע"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not changed: permission was not given"
-msgstr ""
+msgstr "לא שונה: האישור לא ניתן"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The change did not work"
-msgstr ""
+msgstr "השינוי לא הצליח"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep this display setting?"
-msgstr ""
+msgstr "לשמור את הגדרת התצוגה הזאת?"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The old setting returns in {n} second."
 msgid_plural "The old setting returns in {n} seconds."
-msgstr[0] ""
+msgstr[0] "ההגדרה הקודמת תחזור בעוד שנייה {n}."
+msgstr[1] "ההגדרה הקודמת תחזור בעוד {n} שניות."
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Go back"
-msgstr ""
+msgstr "חזרה"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep"
-msgstr ""
+msgstr "לשמור"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Terminal"
-msgstr ""
+msgstr "מסוף"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Close tab"
-msgstr ""
+msgstr "סגירת לשונית"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "New tab"
-msgstr ""
+msgstr "לשונית חדשה"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Larger text"
-msgstr ""
+msgstr "טקסט גדול יותר"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Smaller text"
-msgstr ""
+msgstr "טקסט קטן יותר"

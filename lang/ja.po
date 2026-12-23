@@ -5,1099 +5,1100 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
-msgstr ""
+msgstr "この名前はすでに使われています"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint
 msgid "Cancel"
-msgstr ""
+msgstr "キャンセル"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete forever?"
-msgstr ""
+msgstr "完全に削除しますか？"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” will be deleted. This cannot be undone."
-msgstr ""
+msgstr "「{}」を削除します。この操作は取り消せません。"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "{n} item will be deleted. This cannot be undone."
 msgid_plural "{n} items will be deleted. This cannot be undone."
-msgstr[0] ""
+msgstr[0] "{n} 個の項目を削除します。この操作は取り消せません。"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Delete"
-msgstr ""
+msgstr "削除"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Already exists"
-msgstr ""
+msgstr "すでに存在します"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder named “{}” is already here. Merge the two folders?"
-msgstr ""
+msgstr "「{}」というフォルダーがすでにあります。2 つのフォルダーを統合しますか？"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "“{}” is already here. Replace it?"
-msgstr ""
+msgstr "「{}」がすでにあります。置き換えますか？"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
-msgstr ""
+msgstr "すべて同じようにする"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Merge"
-msgstr ""
+msgstr "統合"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Replace"
-msgstr ""
+msgstr "置き換え"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Keep both"
-msgstr ""
+msgstr "両方残す"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Skip"
-msgstr ""
+msgstr "スキップ"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "{n} item"
 msgid_plural "{n} items"
-msgstr[0] ""
+msgstr[0] "{n} 個の項目"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Type"
-msgstr ""
+msgstr "種類"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Folder"
-msgstr ""
+msgstr "フォルダー"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Link to"
-msgstr ""
+msgstr "リンク先"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Location"
-msgstr ""
+msgstr "場所"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Size"
-msgstr ""
+msgstr "サイズ"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Counting…"
-msgstr ""
+msgstr "計算中…"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Modified"
-msgstr ""
+msgstr "更新日時"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Owner"
-msgstr ""
+msgstr "所有者"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Permissions"
-msgstr ""
+msgstr "アクセス権"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
 msgid "Close"
-msgstr ""
+msgstr "閉じる"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Open “{}” with"
-msgstr ""
+msgstr "「{}」を開くプログラム"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Always for this file type"
-msgstr ""
+msgstr "この種類のファイルでは常に使う"
 
 #: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
 msgid "Open"
-msgstr ""
+msgstr "開く"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "That did not work"
-msgstr ""
+msgstr "うまくいきませんでした"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "You do not have permission"
-msgstr ""
+msgstr "権限がありません"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Something with this name already exists"
-msgstr ""
+msgstr "同じ名前のものがすでにあります"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "It no longer exists"
-msgstr ""
+msgstr "もう存在しません"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is full"
-msgstr ""
+msgstr "ディスクがいっぱいです"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "The disk is write-protected"
-msgstr ""
+msgstr "ディスクは書き込み禁止です"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder cannot be put into itself"
-msgstr ""
+msgstr "フォルダーをそれ自身の中に入れることはできません"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Devices and pipes cannot be copied"
-msgstr ""
+msgstr "デバイスとパイプはコピーできません"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This disk has no trash. Use “Delete forever” instead"
-msgstr ""
+msgstr "このディスクにはゴミ箱がありません。「完全に削除」を使ってください"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "No program for this kind of file"
-msgstr ""
+msgstr "この種類のファイル用のプログラムがありません"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is not possible"
-msgstr ""
+msgstr "この名前は使えません"
 
 #: crates/rde-files/ui/files.slint
 msgid "New folder"
-msgstr ""
+msgstr "新しいフォルダー"
 
 #: crates/rde-files/ui/files.slint
 msgid "Trash"
-msgstr ""
+msgstr "ゴミ箱"
 
 #: crates/rde-files/ui/files.slint
 msgid "Files"
-msgstr ""
+msgstr "ファイル"
 
 #: crates/rde-files/ui/files.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Back"
-msgstr ""
+msgstr "戻る"
 
 #: crates/rde-files/ui/files.slint
 msgid "Forward"
-msgstr ""
+msgstr "進む"
 
 #: crates/rde-files/ui/files.slint
 msgid "Parent folder"
-msgstr ""
+msgstr "上のフォルダー"
 
 #: crates/rde-files/ui/files.slint
 msgid "Filter"
-msgstr ""
+msgstr "絞り込み"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as list"
-msgstr ""
+msgstr "一覧で表示"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as icons"
-msgstr ""
+msgstr "アイコンで表示"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
-msgstr ""
+msgstr "ホーム"
 
 #: crates/rde-files/ui/files.slint
 msgid "Computer"
-msgstr ""
+msgstr "コンピューター"
 
 #: crates/rde-files/ui/files.slint
 msgid "Remove safely"
-msgstr ""
+msgstr "安全に取り外す"
 
 #: crates/rde-files/ui/files.slint
 msgid "Loading…"
-msgstr ""
+msgstr "読み込み中…"
 
 #: crates/rde-files/ui/files.slint
 msgid "You do not have permission to open this folder"
-msgstr ""
+msgstr "このフォルダーを開く権限がありません"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder does not exist"
-msgstr ""
+msgstr "このフォルダーは存在しません"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder cannot be read"
-msgstr ""
+msgstr "このフォルダーは読み込めません"
 
 #: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
 msgid "Nothing found"
-msgstr ""
+msgstr "何も見つかりません"
 
 #: crates/rde-files/ui/files.slint
 msgid "The trash is empty"
-msgstr ""
+msgstr "ゴミ箱は空です"
 
 #: crates/rde-files/ui/files.slint
 msgid "This folder is empty"
-msgstr ""
+msgstr "このフォルダーは空です"
 
 #: crates/rde-files/ui/files.slint
 msgid "Copying"
-msgstr ""
+msgstr "コピー中"
 
 #: crates/rde-files/ui/files.slint
 msgid "Moving"
-msgstr ""
+msgstr "移動中"
 
 #: crates/rde-files/ui/files.slint
 msgid "Deleting"
-msgstr ""
+msgstr "削除中"
 
 #: crates/rde-files/ui/files.slint
 msgid "{n} selected"
 msgid_plural "{n} selected"
-msgstr[0] ""
+msgstr[0] "{n} 個を選択"
 
 #: crates/rde-files/ui/files.slint
 msgid "{} free"
-msgstr ""
+msgstr "空き {}"
 
 #: crates/rde-files/ui/files.slint
 msgid "Put back"
-msgstr ""
+msgstr "元に戻す"
 
 #: crates/rde-files/ui/files.slint
 msgid "Delete forever"
-msgstr ""
+msgstr "完全に削除"
 
 #: crates/rde-files/ui/files.slint
 msgid "Properties"
-msgstr ""
+msgstr "プロパティ"
 
 #: crates/rde-files/ui/files.slint
 msgid "Empty trash"
-msgstr ""
+msgstr "ゴミ箱を空にする"
 
 #: crates/rde-files/ui/files.slint
 msgid "Select all"
-msgstr ""
+msgstr "すべて選択"
 
 #: crates/rde-files/ui/files.slint
 msgid "Refresh"
-msgstr ""
+msgstr "更新"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open with…"
-msgstr ""
+msgstr "別のプログラムで開く…"
 
 #: crates/rde-files/ui/files.slint
 msgid "Cut"
-msgstr ""
+msgstr "切り取り"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
-msgstr ""
+msgstr "コピー"
 
 #: crates/rde-files/ui/files.slint
 msgid "Rename"
-msgstr ""
+msgstr "名前を変更"
 
 #: crates/rde-files/ui/files.slint
 msgid "Move to trash"
-msgstr ""
+msgstr "ゴミ箱に入れる"
 
 #: crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Paste"
-msgstr ""
+msgstr "貼り付け"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show hidden files"
-msgstr ""
+msgstr "隠しファイルを表示"
 
 #: crates/rde-files/ui/files.slint
 msgid "Open terminal here"
-msgstr ""
+msgstr "ここで端末を開く"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Log in"
-msgstr ""
+msgstr "ログイン"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "User name"
-msgstr ""
+msgstr "ユーザー名"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
 msgid "Password"
-msgstr ""
+msgstr "パスワード"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "That was not right. Please try again."
-msgstr ""
+msgstr "正しくありません。もう一度お試しください。"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Logging in did not work."
-msgstr ""
+msgstr "ログインできませんでした。"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Someone else"
-msgstr ""
+msgstr "ほかのユーザー"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Please wait…"
-msgstr ""
+msgstr "お待ちください…"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Next"
-msgstr ""
+msgstr "次へ"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-settings/ui/settings.slint
 msgid "Language"
-msgstr ""
+msgstr "言語"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint
 msgid "Keyboard layout"
-msgstr ""
+msgstr "キーボード配列"
 
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Session"
-msgstr ""
+msgstr "セッション"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
-msgstr ""
+msgstr "スリープ"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Restart"
-msgstr ""
+msgstr "再起動"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
-msgstr ""
+msgstr "電源を切る"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Menu"
-msgstr ""
+msgstr "メニュー"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
-msgstr ""
+msgstr "音量"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Battery {}%"
-msgstr ""
+msgstr "バッテリー {}%"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Search applications"
-msgstr ""
+msgstr "アプリケーションを検索"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Accessories"
-msgstr ""
+msgstr "アクセサリ"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Internet"
-msgstr ""
+msgstr "インターネット"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Office"
-msgstr ""
+msgstr "オフィス"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Graphics"
-msgstr ""
+msgstr "グラフィックス"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
-msgstr ""
+msgstr "サウンドとビデオ"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Games"
-msgstr ""
+msgstr "ゲーム"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Development"
-msgstr ""
+msgstr "開発"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "System"
-msgstr ""
+msgstr "システム"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Power"
-msgstr ""
+msgstr "電源"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
-msgstr ""
+msgstr "ログアウト"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "January"
-msgstr ""
+msgstr "1月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "February"
-msgstr ""
+msgstr "2月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "March"
-msgstr ""
+msgstr "3月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "April"
-msgstr ""
+msgstr "4月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "May"
-msgstr ""
+msgstr "5月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "June"
-msgstr ""
+msgstr "6月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "July"
-msgstr ""
+msgstr "7月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "August"
-msgstr ""
+msgstr "8月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "September"
-msgstr ""
+msgstr "9月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "October"
-msgstr ""
+msgstr "10月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "November"
-msgstr ""
+msgstr "11月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "December"
-msgstr ""
+msgstr "12月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sunday"
-msgstr ""
+msgstr "日曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Monday"
-msgstr ""
+msgstr "月曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tuesday"
-msgstr ""
+msgstr "火曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Wednesday"
-msgstr ""
+msgstr "水曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Thursday"
-msgstr ""
+msgstr "木曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Friday"
-msgstr ""
+msgstr "金曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Saturday"
-msgstr ""
+msgstr "土曜日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Su"
-msgstr ""
+msgstr "日"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Mo"
-msgstr ""
+msgstr "月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Tu"
-msgstr ""
+msgstr "火"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "We"
-msgstr ""
+msgstr "水"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Th"
-msgstr ""
+msgstr "木"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Fr"
-msgstr ""
+msgstr "金"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sa"
-msgstr ""
+msgstr "土"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "{0}, {1} {2} {3}"
-msgstr ""
+msgstr "{3}年{2}{1}日 {0}"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Previous month"
-msgstr ""
+msgstr "前の月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Next month"
-msgstr ""
+msgstr "次の月"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Notifications"
-msgstr ""
+msgstr "通知"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Clear"
-msgstr ""
+msgstr "消去"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Do not disturb"
-msgstr ""
+msgstr "通知を止める"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No notifications"
-msgstr ""
+msgstr "通知はありません"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Mute"
-msgstr ""
+msgstr "ミュート"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "No sound device"
-msgstr ""
+msgstr "サウンドデバイスなし"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound settings"
-msgstr ""
+msgstr "サウンドの設定"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Show"
-msgstr ""
+msgstr "表示"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Minimize"
-msgstr ""
+msgstr "最小化"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Restore size"
-msgstr ""
+msgstr "元のサイズに戻す"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Maximize"
-msgstr ""
+msgstr "最大化"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Administrator password needed"
-msgstr ""
+msgstr "管理者のパスワードが必要です"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User"
-msgstr ""
+msgstr "ユーザー"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "User: {}"
-msgstr ""
+msgstr "ユーザー: {}"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "That did not work. Please try again."
-msgstr ""
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Authentication is not available."
-msgstr ""
+msgstr "認証を利用できません。"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Checking…"
-msgstr ""
+msgstr "確認中…"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Continue"
-msgstr ""
+msgstr "続ける"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
-msgstr ""
+msgstr "外観"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Dark colours"
-msgstr ""
+msgstr "暗い配色"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Accent colour"
-msgstr ""
+msgstr "アクセントの色"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text size"
-msgstr ""
+msgstr "文字の大きさ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Desktop background"
-msgstr ""
+msgstr "デスクトップの背景"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Colour"
-msgstr ""
+msgstr "色"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Picture"
-msgstr ""
+msgstr "画像"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "From your pictures folder. A plain colour needs less memory."
-msgstr ""
+msgstr "画像フォルダーから選びます。単色のほうがメモリーを使いません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Panel"
-msgstr ""
+msgstr "パネル"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "At the top of the screen"
-msgstr ""
+msgstr "画面の上に置く"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Height"
-msgstr ""
+msgstr "高さ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "24-hour clock"
-msgstr ""
+msgstr "24 時間表示"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps notifications in the list without showing them"
-msgstr ""
+msgstr "通知を表示せずに一覧に残します"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
-msgstr ""
+msgstr "パネルに置くプログラム"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Same as the system ({})"
-msgstr ""
+msgstr "システムと同じ ({})"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs from elsewhere change after the next login."
-msgstr ""
+msgstr "ほかのプログラムは次のログインから変わります。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this language on the login screen"
-msgstr ""
+msgstr "ログイン画面でもこの言語を使う"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Apply"
-msgstr ""
+msgstr "適用"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard and mouse"
-msgstr ""
+msgstr "キーボードとマウス"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keyboard layouts"
-msgstr ""
+msgstr "キーボード配列"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Active after login"
-msgstr ""
+msgstr "ログイン後に有効"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Move up"
-msgstr ""
+msgstr "上へ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Remove"
-msgstr ""
+msgstr "取り除く"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Layout"
-msgstr ""
+msgstr "配列"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Variant"
-msgstr ""
+msgstr "種別"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Add layout"
-msgstr ""
+msgstr "配列を追加"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Super+Space switches to the next layout."
-msgstr ""
+msgstr "Super+スペースで次の配列に切り替わります。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use these layouts on the login screen"
-msgstr ""
+msgstr "ログイン画面でもこの配列を使う"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Key repeat"
-msgstr ""
+msgstr "キーの繰り返し"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Delay"
-msgstr ""
+msgstr "待ち時間"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speed"
-msgstr ""
+msgstr "速さ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Mouse and touchpad"
-msgstr ""
+msgstr "マウスとタッチパッド"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pointer speed"
-msgstr ""
+msgstr "ポインターの速さ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Content follows the fingers when scrolling"
-msgstr ""
+msgstr "スクロールで内容が指の動きに従う"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Tap the touchpad to click"
-msgstr ""
+msgstr "タッチパッドを軽くたたいてクリック"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Left-handed"
-msgstr ""
+msgstr "左利き用"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Swaps the mouse buttons"
-msgstr ""
+msgstr "マウスのボタンを入れ替えます"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Display"
-msgstr ""
+msgstr "ディスプレイ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Use this display"
-msgstr ""
+msgstr "このディスプレイを使う"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Resolution"
-msgstr ""
+msgstr "解像度"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Size of everything"
-msgstr ""
+msgstr "全体の大きさ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No display can be changed here."
-msgstr ""
+msgstr "ここで変更できるディスプレイはありません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Draw with the graphics card"
-msgstr ""
+msgstr "グラフィックカードで描画する"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Can be faster, but does not work on every old computer. Takes effect after the next login."
-msgstr ""
+msgstr "速くなることがありますが、古いコンピューターでは動かない場合もあります。次のログインから有効です。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Device"
-msgstr ""
+msgstr "デバイス"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Sound"
-msgstr ""
+msgstr "サウンド"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The sound service is not running."
-msgstr ""
+msgstr "サウンドサービスが動いていません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No sound device was found."
-msgstr ""
+msgstr "サウンドデバイスが見つかりません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Speakers and headphones"
-msgstr ""
+msgstr "スピーカーとヘッドホン"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Microphones"
-msgstr ""
+msgstr "マイク"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Network"
-msgstr ""
+msgstr "ネットワーク"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connections"
-msgstr ""
+msgstr "接続"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not connected"
-msgstr ""
+msgstr "接続していません"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected, no address yet"
-msgstr ""
+msgstr "接続済み、アドレス待ち"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
-msgstr ""
+msgstr "Wi-Fi には「iwd」サービスが必要です。入れ方はユーザーガイドにあります。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
-msgstr ""
+msgstr "このアカウントでは Wi-Fi を変更できません。「netdev」グループに追加してください。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No Wi-Fi adapter was found."
-msgstr ""
+msgstr "Wi-Fi アダプターが見つかりません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting…"
-msgstr ""
+msgstr "接続中…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connected"
-msgstr ""
+msgstr "接続済み"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Saved"
-msgstr ""
+msgstr "保存済み"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This company network has to be set up by hand."
-msgstr ""
+msgstr "この企業ネットワークは手動で設定する必要があります。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The password is wrong."
-msgstr ""
+msgstr "パスワードが違います。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connecting did not work."
-msgstr ""
+msgstr "接続できませんでした。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Forget"
-msgstr ""
+msgstr "設定を削除"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disconnect"
-msgstr ""
+msgstr "切断"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Connect"
-msgstr ""
+msgstr "接続"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Searching…"
-msgstr ""
+msgstr "検索中…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No network in range."
-msgstr ""
+msgstr "届く範囲にネットワークがありません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Search again"
-msgstr ""
+msgstr "もう一度検索"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date and time"
-msgstr ""
+msgstr "日付と時刻"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Now"
-msgstr ""
+msgstr "現在"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time zone"
-msgstr ""
+msgstr "タイムゾーン"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Region"
-msgstr ""
+msgstr "地域"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "City"
-msgstr ""
+msgstr "都市"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Set the clock"
-msgstr ""
+msgstr "時計を合わせる"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date"
-msgstr ""
+msgstr "日付"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Year-month-day"
-msgstr ""
+msgstr "年-月-日"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Time"
-msgstr ""
+msgstr "時刻"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Hours and minutes, 0:00 to 23:59"
-msgstr ""
+msgstr "時と分、0:00 から 23:59"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This is not a valid date and time."
-msgstr ""
+msgstr "日付または時刻が正しくありません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Battery"
-msgstr ""
+msgstr "バッテリー"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
-msgstr ""
+msgstr "充電中"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"
-msgstr ""
+msgstr "プログラムを開いたまま、電力をほとんど使いません"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Save your work first"
-msgstr ""
+msgstr "先に作業を保存してください"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Default programs"
-msgstr ""
+msgstr "既定のプログラム"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Web pages"
-msgstr ""
+msgstr "ウェブページ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "E-mail"
-msgstr ""
+msgstr "メール"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Text"
-msgstr ""
+msgstr "テキスト"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Pictures"
-msgstr ""
+msgstr "画像"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Music"
-msgstr ""
+msgstr "音楽"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Videos"
-msgstr ""
+msgstr "ビデオ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "PDF documents"
-msgstr ""
+msgstr "PDF 文書"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Folders"
-msgstr ""
+msgstr "フォルダー"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Nothing installed"
-msgstr ""
+msgstr "何もインストールされていません"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "About this computer"
-msgstr ""
+msgstr "このコンピューターについて"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Name of this computer"
-msgstr ""
+msgstr "このコンピューターの名前"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Kernel"
-msgstr ""
+msgstr "カーネル"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Processor"
-msgstr ""
+msgstr "プロセッサー"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Memory"
-msgstr ""
+msgstr "メモリー"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Disk"
-msgstr ""
+msgstr "ディスク"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Rusted DE is free software under the GNU General Public License, version 3. It comes without any warranty."
-msgstr ""
+msgstr "Rusted DE は GNU 一般公衆利用許諾書バージョン 3 による自由ソフトウェアです。いかなる保証もありません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Standard"
-msgstr ""
+msgstr "標準"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Waiting for permission…"
-msgstr ""
+msgstr "許可を待っています…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Not changed: permission was not given"
-msgstr ""
+msgstr "変更していません: 許可されませんでした"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The change did not work"
-msgstr ""
+msgstr "変更できませんでした"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep this display setting?"
-msgstr ""
+msgstr "このディスプレイ設定を残しますか？"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "The old setting returns in {n} second."
 msgid_plural "The old setting returns in {n} seconds."
-msgstr[0] ""
+msgstr[0] "{n} 秒後に前の設定に戻ります。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Go back"
-msgstr ""
+msgstr "元に戻す"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keep"
-msgstr ""
+msgstr "残す"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Terminal"
-msgstr ""
+msgstr "端末"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Close tab"
-msgstr ""
+msgstr "タブを閉じる"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "New tab"
-msgstr ""
+msgstr "新しいタブ"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Larger text"
-msgstr ""
+msgstr "文字を大きく"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Smaller text"
-msgstr ""
+msgstr "文字を小さく"
