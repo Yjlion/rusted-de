@@ -76,6 +76,93 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         vm.key("alt-f4")
         vm.wait_for("! pgrep -x rde-files", 10)
 
+    # From here on the keyboard types into a terminal window of the desktop.
+    def in_window(command):
+        vm.run("rm -f /tmp/code /tmp/said")
+        vm.type(f"{command} >/tmp/said 2>&1; echo $? >/tmp/code\n")
+
+    def result(timeout=20):
+        vm.wait_for("test -s /tmp/code", timeout)
+        return int(vm.check("cat /tmp/code")), vm.check("cat /tmp/said")
+
+    def dialog(shown=True):
+        vm.wait_for(("" if shown else "! ") + "pgrep -f 'self/exe --dialog'", 20)
+        time.sleep(1.5 if shown else 0)
+
+    @test("terminal")
+    def _():
+        vm.key("super-enter")
+        vm.wait_for("pgrep -x rde-terminal", 20)
+        time.sleep(2)
+        in_window("tty")
+        code, said = result()
+        assert code == 0 and said.startswith("/dev/pts/"), said
+
+    @test("polkit: right password")
+    def _():
+        in_window("pkexec id -u")
+        dialog()
+        vm.picture(pictures / "polkit.png")
+        vm.type("live\n")
+        assert result() == (0, "0"), result()
+        dialog(False)
+
+    @test("polkit: wrong password, then given up")
+    def _():
+        in_window("pkexec id -u")
+        dialog()
+        vm.type("wrong\n")
+        time.sleep(5)
+        vm.picture(pictures / "polkit-wrong.png")
+        dialog()
+        vm.check("test ! -s /tmp/code")
+        vm.key("esc")
+        code, said = result()
+        assert code == 126, (code, said)
+        dialog(False)
+
+    @test("polkit: system settings")
+    def _():
+        in_window("pkexec /usr/libexec/rde-admin timezone Asia/Tokyo")
+        dialog()
+        vm.type("live\n")
+        assert result()[0] == 0, result()
+        assert vm.check("date +%Z") == "JST"
+
+    @test("sound")
+    def _():
+        in_window("aplay -q /usr/share/sounds/alsa/Front_Center.wav")
+        assert result(30)[0] == 0, result()
+        time.sleep(1)
+        loudest = max(vm.sound.read_bytes()[45::2], key=lambda b: min(b, 256 - b))
+        assert min(loudest, 256 - loudest) > 8, "silence"
+
+    @test("notifications")
+    def _():
+        in_window("notify-send -a Test 'A message' 'with some text'")
+        assert result()[0] == 0, result()
+        time.sleep(1)
+        vm.picture(pictures / "notification.png")
+
     print(vm.check("free -m; echo; uname -r; df -h / | tail -1"))
+    print(vm.check("for p in $(pgrep -u live); do echo $(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup) "
+                   "$(cat /proc/$p/comm); done | sort -rn | head -12"))
+
+    @test("logging out and in")
+    def _():
+        vm.type("labwc --exit\n")
+        vm.wait_for("pgrep -x rde-greeter", 30)
+        vm.wait_for("! pgrep -x rde-panel", 10)
+        time.sleep(3)
+        vm.picture(pictures / "greeter.png")
+        vm.type("wrong\n")
+        time.sleep(5)
+        vm.picture(pictures / "greeter-wrong.png")
+        vm.check("pgrep -x rde-greeter && ! pgrep -x rde-panel")
+        vm.type("live\n")
+        vm.wait_for("pgrep -x rde-panel", 30)
+        vm.wait_for("! pgrep -x rde-greeter && ! pgrep -x cage", 10)
+        time.sleep(3)
+        vm.picture(pictures / "desktop-again.png")
 
 sys.exit(bool(failed))

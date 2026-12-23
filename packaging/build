@@ -6,6 +6,7 @@
 # Signs with a throwaway key; packaging/sign puts the real signature on.
 set -eu
 # fakeroot closes every possible file one by one; Docker may allow a billion.
+# shellcheck disable=SC3045 # Alpine's shell can do it
 ulimit -n 4096
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=/tmp/build

@@ -1,4 +1,4 @@
-import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Dropdown } from "@rde/widgets.slint";
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown } from "@rde/widgets.slint";
 export { Theme }
 
 export enum Status { asking, checking, wrong, failed }
@@ -42,7 +42,7 @@ export component Dialog inherits Window {
                 layout-order: Theme.rtl ? 1 : 2;
                 horizontal-stretch: 1;
                 spacing: 6px;
-                Heading { text: @tr("Administrator password needed"); }
+                Paragraph { text: @tr("Administrator password needed"); font-size: Theme.font-size * 1.35; font-weight: 600; }
                 Paragraph { text: root.message; }
                 if root.command != "": Paragraph {
                     text: root.command;

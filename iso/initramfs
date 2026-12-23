@@ -39,7 +39,8 @@ done <"$list" | sort -u | while read -r module; do
 	mkdir -p "$dir/lib/modules/$kernel/$(dirname "$module")"
 	cp "$modules/$module" "$dir/lib/modules/$kernel/$module"
 done
-cp "$modules/modules.order" "$modules/modules.builtin" "$dir/lib/modules/$kernel/"
+cp "$modules/modules.order" "$modules/modules.builtin" "$modules/modules.builtin.modinfo" \
+	"$dir/lib/modules/$kernel/"
 # busybox cannot read every compression the kernel package may use.
 find "$dir/lib/modules" -name '*.ko.zst' -exec unzstd -q --rm {} +
 find "$dir/lib/modules" -name '*.ko.gz' -exec gunzip {} +

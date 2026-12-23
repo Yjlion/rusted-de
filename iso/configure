@@ -23,10 +23,10 @@ for group in wheel audio video netdev; do
 	run addgroup live "$group"
 done
 # The first session starts without asking. After logging out there is the login screen.
-{
-	cat "$rootfs/usr/share/rusted-de/greetd.toml"
-	printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n'
-} >"$rootfs/etc/greetd/config.toml"
+mkdir -p "$rootfs/etc/greetd"
+cp "$rootfs/usr/share/rusted-de/greetd.toml" "$rootfs/etc/greetd/config.toml"
+printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n' \
+	>>"$rootfs/etc/greetd/config.toml"
 
 # iwd gives Wi-Fi its addresses, dhcpcd everything else.
 mkdir -p "$rootfs/etc/iwd"

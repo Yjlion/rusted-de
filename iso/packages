@@ -11,8 +11,8 @@ dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-r
 # Sound
 alsa-ucm-conf alsa-utils
 
-# For setup-alpine
-e2fsprogs dosfstools sfdisk syslinux grub-efi efibootmgr
+# For setup-alpine, which fetches the boot loader itself
+e2fsprogs dosfstools sfdisk
 
 # Firmware for hardware up to about 2016
 linux-firmware-amdgpu linux-firmware-ath10k linux-firmware-ath6k

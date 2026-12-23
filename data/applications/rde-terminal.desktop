@@ -21,6 +21,6 @@ Comment[ja]=コマンドライン
 Comment[he]=שורת הפקודה
 Comment[yi]=באַפֿעל־שורה
 Exec=rde-terminal
-Icon=utilities-terminal
+Icon=rde-terminal
 Categories=System;TerminalEmulator;
 StartupNotify=false

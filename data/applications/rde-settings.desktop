@@ -21,6 +21,6 @@ Comment[ja]=デスクトップの外観と動作を変更
 Comment[he]=שינוי המראה וההתנהגות של שולחן העבודה
 Comment[yi]=ענדערן ווי דער טישפּלאַץ זעט אויס און אַרבעט
 Exec=rde-settings
-Icon=preferences-system
+Icon=rde-settings
 Categories=Settings;DesktopSettings;
 StartupNotify=false
