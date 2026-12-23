@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - New programs: calculator, text editor, image viewer, characters (Super+.), on-screen
   keyboard, and Software for Alpine packages and Flatpak.
