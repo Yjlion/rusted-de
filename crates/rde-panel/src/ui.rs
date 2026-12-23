@@ -196,6 +196,12 @@ impl Panel {
         bar.on_task_menu(|id, x| later(move |p| p.open_task_menu(id, x)));
         bar.on_volume_step(|step| later(move |p| p.step_volume(step > 0)));
         bar.on_next_layout(|| later(|p| p.next_layout()));
+        bar.set_keyboard(config.panel.keyboard_button);
+        bar.on_toggle_keyboard(|| {
+            if let Err(error) = desktop::spawn(&["rde-keyboard"]) {
+                log!("rde-keyboard: {error}");
+            }
+        });
         bar.on_launch(|index| {
             if let Some(panel) = panel()
                 && let Some(app) = panel.favorites.borrow().get(index as usize)

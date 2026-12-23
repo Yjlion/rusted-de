@@ -1,8 +1,9 @@
 // Everything the pages show and change. The program fills it in; pages call
 // `save` after changing a value that belongs to the configuration file.
 
-export enum Page { appearance, panel, language, keyboard, display, sound, network, time, power, programs, about }
-export enum Task { idle, busy, done, refused, failed }
+export enum Page { appearance, panel, language, keyboard, display, sound, network, time, power, programs, users, about }
+// From `users-exists` on: why `rde-users` did not do something.
+export enum Task { idle, busy, done, refused, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
 export enum Wifi { looking, ready, no-device, not-running, not-allowed }
 export enum Failed { none, passphrase, other }
 export enum FileKind { web, mail, text, images, audio, video, documents, folders }
@@ -12,6 +13,7 @@ export struct Layout { name: string, code: string }
 export struct Output { name: string, description: string, on: bool, modes: [string], mode: int, scales: [string], scale: int }
 export struct Network { name: string, secured: bool, enterprise: bool, connected: bool, known: bool, strength: int }
 export struct Wire { name: string, up: bool, address: string }
+export struct Person { name: string, full-name: string, admin: bool, you: bool }
 export struct Handler { kind: FileKind, options: [string], index: int }
 
 export global Model {
@@ -26,12 +28,17 @@ export global Model {
     in-out property <int> font-size: 14;
     in property <[string]> pictures;
     in-out property <int> picture;
+    // Colours as #rrggbb.
+    pure callback color-of(string) -> color;
+    pure callback code-of(color) -> string;
+    pure callback valid-color(string) -> bool;
 
     // Panel
     in-out property <bool> panel-top;
     in-out property <int> panel-height: 34;
     in-out property <bool> clock-24h;
     in-out property <bool> quiet;
+    in-out property <bool> keyboard-button;
     in property <[Pinned]> pinned;
     callback pin(int, bool);
 
@@ -111,6 +118,18 @@ export global Model {
     // Programs
     in property <[Handler]> handlers;
     callback pick-handler(int, int);
+
+    // Users
+    in property <[Person]> people;
+    // A login name made from a full name.
+    pure callback login-for(string) -> string;
+    pure callback valid-login(string) -> bool;
+    callback add-user(string, string, string, bool);   // name, full name, password, administrator
+    callback rename-user(string, string);
+    callback set-admin(string, bool);
+    callback set-password(string, string);
+    callback set-own-password(string);
+    callback remove-user(string, bool);                // with all files
 
     // About
     in property <string> version;

@@ -18,6 +18,8 @@ pub struct State {
     pub session: Option<String>,
     pub language: Option<String>,
     pub layout: Option<String>,
+    /// Whether the keyboard on the screen is open.
+    pub keyboard: bool,
 }
 
 impl State {

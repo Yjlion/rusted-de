@@ -72,6 +72,9 @@ export component Bar inherits Window {
     callback volume(length);
     callback volume-step(int);
     callback next-layout();
+    // Shows the button for the on-screen keyboard.
+    in property <bool> keyboard;
+    callback toggle-keyboard();
     callback calendar();
     background: Theme.background;
     default-font-size: Theme.font-size;
@@ -149,6 +152,13 @@ export component Bar inherits Window {
             text: root.layout;
             hint: @tr("Keyboard layout");
             clicked => { root.next-layout(); }
+        }
+        if root.keyboard: Item {
+            layout-order: Theme.rtl ? 4 : 6;
+            width: self.height;
+            hint: @tr("On-screen keyboard");
+            clicked => { root.toggle-keyboard(); }
+            Icon { icon: Icons.keyboard; }
         }
         sound := Item {
             layout-order: Theme.rtl ? 3 : 7;

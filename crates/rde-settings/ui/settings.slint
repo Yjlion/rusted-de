@@ -1,7 +1,13 @@
 import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
-import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler } from "model.slint";
-import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, PageFrame } from "parts.slint";
-export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler }
+import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person } from "model.slint";
+import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, ColorDialog, PageFrame } from "parts.slint";
+export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person }
+
+// Which colour the dialog is about; it covers the whole window.
+global ColorChoice {
+    in-out property <bool> shown;
+    in-out property <bool> for-accent;
+}
 
 component AppearancePage inherits PageFrame {
     title: @tr("Appearance");
@@ -11,6 +17,7 @@ component AppearancePage inherits PageFrame {
             text: @tr("Accent colour");
             Swatches {
                 current: Model.accent;
+                custom => { ColorChoice.for-accent = true; ColorChoice.shown = true; }
                 picked(code) => { Model.accent = code; Model.save(); }
                 swatches: [
                     { code: "#c8553d", shade: #c8553d }, { code: "#b07d2b", shade: #b07d2b },
@@ -34,6 +41,7 @@ component AppearancePage inherits PageFrame {
             text: @tr("Colour");
             Swatches {
                 current: Model.background;
+                custom => { ColorChoice.for-accent = false; ColorChoice.shown = true; }
                 picked(code) => { Model.background = code; Model.save(); }
                 swatches: [
                     { code: "#2f4550", shade: #2f4550 }, { code: "#1b1d1f", shade: #1b1d1f },
@@ -44,7 +52,7 @@ component AppearancePage inherits PageFrame {
         }
         Line {
             text: @tr("Picture");
-            note: @tr("From your pictures folder. A plain colour needs less memory.");
+            note: @tr("Some come with the desktop, others from your pictures folder. A plain colour needs less memory.");
             Dropdown { hint: @tr("Picture"); options: Model.pictures; index <=> Model.picture; selected => { Model.save(); } }
         }
     }
@@ -63,6 +71,7 @@ component PanelPage inherits PageFrame {
         }
         SwitchLine { text: @tr("24-hour clock"); checked <=> Model.clock-24h; toggled => { Model.save(); } }
         SwitchLine { text: @tr("Do not disturb"); note: @tr("Keeps notifications in the list without showing them"); checked <=> Model.quiet; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Button for the on-screen keyboard"); checked <=> Model.keyboard-button; toggled => { Model.save(); } }
     }
     Group {
         title: @tr("Programs on the panel");
@@ -302,6 +311,103 @@ component ProgramsPage inherits PageFrame {
     }
 }
 
+// Who the question about removing is about; it covers the whole window.
+global UserToRemove { in-out property <string> name; }
+
+component UsersPage inherits PageFrame {
+    title: @tr("Users");
+    property <string> open-name;
+    property <bool> busy: Model.task == Task.busy;
+    property <string> secret;
+    property <string> repeated;
+    property <string> new-name;
+    changed open-name => { root.secret = ""; root.repeated = ""; }
+    property <bool> secrets-match: secret != "" && secret == repeated;
+
+    Group {
+        for person[i] in Model.people: VerticalLayout {
+            Item {
+                height: Theme.control * 1.5;
+                hint: person.name;
+                active: root.open-name == person.name;
+                clicked => { root.open-name = root.open-name == person.name ? "" : person.name; root.new-name = person.full-name; }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 10px;
+                    VerticalLayout { layout-order: Theme.rtl ? 3 : 1; alignment: center; Icon { icon: Icons.user; ink: person.you ? Theme.accent : Theme.text; } }
+                    VerticalLayout {
+                        layout-order: 2;
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Label { min-width: 0; text: person.full-name == "" ? person.name : person.full-name; font-weight: person.you ? 600 : 400; }
+                        if person.full-name != "": Label { min-width: 0; text: person.name; color: Theme.dim; font-size: Theme.small; }
+                    }
+                    Label { layout-order: Theme.rtl ? 1 : 3; color: Theme.dim; font-size: Theme.small; text: (person.you ? @tr("You") + (person.admin ? "  ·  " : "") : "") + (person.admin ? @tr("Administrator") : ""); }
+                }
+            }
+            if root.open-name == person.name: VerticalLayout {
+                Line {
+                    text: @tr("Full name");
+                    TextField { layout-order: Theme.rtl ? 2 : 1; width: Theme.font-size * 14; text <=> root.new-name; }
+                    Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Apply"); enabled: !root.busy && root.new-name != person.full-name; clicked => { Model.rename-user(person.name, root.new-name); } }
+                }
+                SwitchLine {
+                    text: @tr("Administrator");
+                    note: @tr("May change the system, install programs and manage users");
+                    checked: person.admin;
+                    toggled(on) => { Model.set-admin(person.name, on); }
+                }
+                Line {
+                    text: person.you ? @tr("Change your password") : @tr("New password");
+                    note: root.secret != "" && root.repeated != "" && !root.secrets-match ? @tr("The two passwords are different.") : "";
+                    VerticalLayout {
+                        layout-order: Theme.rtl ? 2 : 1;
+                        spacing: 6px;
+                        TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("New password"); text <=> root.secret; }
+                        TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("Once more"); text <=> root.repeated; }
+                    }
+                    VerticalLayout {
+                        layout-order: Theme.rtl ? 1 : 2;
+                        alignment: end;
+                        Button {
+                            text: @tr("Apply");
+                            enabled: !root.busy && root.secrets-match;
+                            clicked => {
+                                if (person.you) { Model.set-own-password(root.secret); } else { Model.set-password(person.name, root.secret); }
+                                root.secret = "";
+                                root.repeated = "";
+                            }
+                        }
+                    }
+                }
+                if !person.you: Line { Button { icon: Icons.trash; text: @tr("Remove this user…"); enabled: !root.busy; clicked => { UserToRemove.name = person.name; } } }
+                if i < Model.people.length - 1: Separator { }
+            }
+        }
+    }
+    Group {
+        title: @tr("Add a user");
+        Line { text: @tr("Full name"); full := TextField { width: Theme.font-size * 14; edited(text) => { login.text = Model.login-for(text); } } }
+        Line { text: @tr("Login name"); note: @tr("Small letters without accents, and digits"); login := TextField { width: Theme.font-size * 14; force-ltr: true; } }
+        Line { text: @tr("Password"); first := TextField { width: Theme.font-size * 14; password: true; } }
+        Line {
+            text: @tr("Once more");
+            note: first.text != "" && second.text != "" && first.text != second.text ? @tr("The two passwords are different.") : "";
+            second := TextField { width: Theme.font-size * 14; password: true; }
+        }
+        role := SwitchLine { text: @tr("Administrator"); note: @tr("May change the system, install programs and manage users"); }
+        Line {
+            Button {
+                primary: true;
+                text: @tr("Add");
+                enabled: !root.busy && Model.valid-login(login.text) && first.text != "" && first.text == second.text;
+                clicked => { Model.add-user(login.text, full.text, first.text, role.checked); first.text = ""; second.text = ""; }
+            }
+        }
+    }
+}
+
 component AboutPage inherits PageFrame {
     title: @tr("About this computer");
     Group {
@@ -371,6 +477,7 @@ export component SettingsWindow inherits Window {
             Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
             Side { page: Page.power; icon: Icons.power; label: @tr("Power"); wide: root.wide; }
             Side { page: Page.programs; icon: Icons.star; label: @tr("Default programs"); wide: root.wide; }
+            Side { page: Page.users; icon: Icons.users; label: @tr("Users"); wide: root.wide; }
             Side { page: Page.about; icon: Icons.info; label: @tr("About this computer"); wide: root.wide; }
         }
     }
@@ -388,6 +495,7 @@ export component SettingsWindow inherits Window {
         if root.page == Page.time: TimePage { y: 0px; }
         if root.page == Page.power: PowerPage { y: 0px; }
         if root.page == Page.programs: ProgramsPage { y: 0px; }
+        if root.page == Page.users: UsersPage { y: 0px; }
         if root.page == Page.about: AboutPage { y: 0px; }
 
         if Model.task != Task.idle: Rectangle {
@@ -397,14 +505,43 @@ export component SettingsWindow inherits Window {
             border-radius: Theme.radius;
             background: Theme.raised;
             border-width: 1px;
-            border-color: Model.task == Task.failed ? Theme.danger : Theme.border;
+            border-color: Model.task == Task.idle || Model.task == Task.busy || Model.task == Task.done ? Theme.border : Theme.danger;
             message := Label {
                 x: 14px;
                 width: parent.width - 28px;
                 text: Model.task == Task.busy ? @tr("Waiting for permission…") : Model.task == Task.done ? @tr("Done")
-                    : Model.task == Task.refused ? @tr("Not changed: permission was not given") : @tr("The change did not work");
+                    : Model.task == Task.refused ? @tr("Not changed: permission was not given")
+                    : Model.task == Task.users-exists ? @tr("This login name is taken")
+                    : Model.task == Task.users-unknown ? @tr("This user no longer exists")
+                    : Model.task == Task.users-last-admin ? @tr("One administrator has to remain")
+                    : Model.task == Task.users-yourself ? @tr("You cannot remove yourself")
+                    : Model.task == Task.users-logged-in ? @tr("This user is logged in")
+                    : Model.task == Task.users-home ? @tr("There is a problem with the folder of this user in /home")
+                    : Model.task == Task.users-bad-password ? @tr("This password is not possible")
+                    : @tr("The change did not work");
             }
         }
+    }
+    if ColorChoice.shown: ColorDialog {
+        initial: ColorChoice.for-accent ? Model.accent : Model.background;
+        dismissed => { ColorChoice.shown = false; }
+        chosen(code) => {
+            ColorChoice.shown = false;
+            if (ColorChoice.for-accent) { Model.accent = code; } else { Model.background = code; }
+            Model.save();
+        }
+    }
+    if UserToRemove.name != "": Modal {
+        title: @tr("Remove “{}”?", UserToRemove.name);
+        dismissed => { UserToRemove.name = ""; }
+        Paragraph { text: @tr("What should happen to the files in the folder of this user?"); }
+        VerticalLayout {
+            spacing: 6px;
+            keep-files := Button { primary: true; text: @tr("Keep the files"); clicked => { Model.remove-user(UserToRemove.name, false); UserToRemove.name = ""; } }
+            Button { text: @tr("Delete the files forever"); clicked => { Model.remove-user(UserToRemove.name, true); UserToRemove.name = ""; } }
+            Button { text: @tr("Cancel"); clicked => { UserToRemove.name = ""; } }
+        }
+        init => { keep-files.focus(); }
     }
     if Model.confirming: Modal {
         title: @tr("Keep this display setting?");

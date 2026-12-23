@@ -3286,6 +3286,7 @@ name = "rde-greeter"
 version = "0.1.0"
 dependencies = [
  "rde-common",
+ "rde-keys",
  "rde-ui",
  "serde",
  "serde_json",
@@ -3367,6 +3368,7 @@ version = "0.1.0"
 dependencies = [
  "rde-common",
  "rde-ui",
+ "rde-users",
  "rustix 1.1.7",
  "serde",
  "serde_json",
