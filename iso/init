@@ -24,7 +24,7 @@ if option splash; then
 	mkdir -p /run/plymouth
 	# Nobody announces devices here, and there is only the screen of the boot loader.
 	/usr/sbin/plymouthd --mode=boot --no-boot-log --pid-file=/run/plymouth/pid \
-		--kernel-command-line="quiet splash plymouth.ignore-udev plymouth.use-simpledrm" &&
+		--kernel-command-line="quiet splash plymouth.ignore-udev" &&
 		/usr/bin/plymouth show-splash
 	picture_off() { /usr/bin/plymouth quit; }
 fi

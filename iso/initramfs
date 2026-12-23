@@ -18,8 +18,10 @@ sed "s/@ID@/$id/" "$here/init" >"$dir/init"
 chmod 755 "$dir/init"
 
 # The picture while the disc is searched, with the libraries it needs.
+# No graphics card has its driver here. For the simple one of the kernel, Plymouth's drm.so
+# refuses 1024x768 and less, and is in the way of frame-buffer.so, which does not.
 for file in /usr/sbin/plymouthd /usr/bin/plymouth /usr/lib/plymouth/script.so \
-	/usr/lib/plymouth/renderers/drm.so; do
+	/usr/lib/plymouth/renderers/frame-buffer.so; do
 	echo "$file"
 	chroot "$rootfs" ldd "$file" | sed -n 's/^.*=> \(\/[^ ]*\) .*/\1/p; s/^[[:space:]]*\(\/[^ ]*\) (.*/\1/p'
 done | sort -u | while read -r file; do
