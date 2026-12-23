@@ -5,18 +5,23 @@
 # CARGO_TARGET_DIR is reused if set. RDE_NO_CHECK=1 leaves out the tests.
 # Signs with a throwaway key; packaging/sign puts the real signature on.
 set -eu
+# fakeroot closes every possible file one by one; Docker may allow a billion.
+ulimit -n 4096
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=/tmp/build
 repo=$root/out/repo
 key=$work/key/throwaway.rsa
 [ ! -e $work ] || { echo "$work exists; is another build running?" >&2; exit 1; }
-mkdir -p "$work/key" "$work/pkg/rusted-de"
+mkdir -p "$work/key" "$work/trusted" "$work/pkg/rusted-de"
 cd "$root"
 git config --global --add safe.directory "$root"
 
 openssl genrsa -out "$key" 4096 2>/dev/null
 openssl rsa -in "$key" -pubout -out "$key.pub" 2>/dev/null
 export PACKAGER_PRIVKEY=$key REPODEST=$work/repo SRCDEST=$work/src PACKAGER="Rusted DE"
+# The index is only made of packages with a known signature.
+cp /etc/apk/keys/* "$key.pub" "$work/trusted/"
+export APK="apk --keys-dir $work/trusted"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
 recipe=$work/pkg/rusted-de/APKBUILD
