@@ -1,0 +1,84 @@
+#!/bin/sh
+# First program of the live system: finds the disc and mounts its file system with a
+# writable layer in memory on top.
+export PATH=/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mount -t tmpfs run /run
+
+cmdline=" $(cat /proc/cmdline) "
+option() { case $cmdline in *" $1 "*) return 0 ;; esac; return 1; }
+
+trouble() {
+	echo
+	echo "Rusted DE: $1"
+	echo "This is a small shell for finding out why. 'reboot -f' restarts."
+	exec setsid cttyhack sh
+}
+
+option quiet || echo "Looking for the Rusted DE disc..."
+modprobe -a loop isofs squashfs overlay 2>/dev/null
+
+# Loads the drivers for whatever the buses have found so far.
+load_drivers() {
+	find /sys/devices -name modalias -exec cat {} + 2>/dev/null | sort -u | while read -r alias; do
+		modprobe -b "$alias" 2>/dev/null
+	done
+	modprobe -a sd_mod sr_mod usb_storage uas 2>/dev/null
+}
+
+find_disc() {
+	while read -r _ _ blocks name; do
+		case $name in '' | name | loop* | ram* | zram*) continue ;; esac
+		[ "${blocks:-0}" -gt 1000 ] || continue
+		mount -t iso9660 -o ro "/dev/$name" /disc 2>/dev/null || continue
+		# Another version of this disc may be in the computer, too.
+		[ "$(cat /disc/rusted-de/id 2>/dev/null)" = "@ID@" ] && return 0
+		umount /disc
+	done </proc/partitions
+	return 1
+}
+
+tries=0
+until load_drivers; find_disc; do
+	tries=$((tries + 1))
+	[ $tries -lt 40 ] || trouble "the disc was not found."
+	# Old DVD drives and USB sticks need a moment.
+	sleep 1
+done
+
+image=/disc/rusted-de/root.squashfs
+if option toram; then
+	echo "Copying to memory..."
+	size=$(($(stat -c %s $image) / 1024 + 1024))
+	mount -t tmpfs -o size=${size}k ram /ram
+	if cp $image /ram/; then
+		umount /disc && image=/ram/root.squashfs
+	else
+		echo "Not enough memory; going on with the disc."
+		umount /ram
+	fi
+fi
+
+mkdir -p /layers
+mount -t tmpfs -o size=75%,mode=755 changes /layers
+mkdir /layers/base /layers/files /layers/work
+mount -t squashfs -o ro,loop $image /layers/base || trouble "the disc cannot be read."
+mount -t overlay -o lowerdir=/layers/base,upperdir=/layers/files,workdir=/layers/work live /root ||
+	trouble "the file system cannot be put together."
+
+# The automatic test in QEMU talks to us over the serial port.
+if [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" = rde-test ]; then
+	echo "ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100" >>/root/etc/inittab
+fi
+
+if [ $image = /disc/rusted-de/root.squashfs ]; then
+	mkdir -p /root/media/cdrom
+	mount --move /disc /root/media/cdrom
+fi
+umount /run
+for dir in dev sys proc; do
+	mount --move /$dir /root/$dir
+done
+exec switch_root /root /sbin/init

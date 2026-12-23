@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds the live CD from the packages in out/repo:
+#   tools/dev packaging/build && iso/build
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+[ -d "$root/out/repo/x86_64" ] || { echo "no packages; run: tools/dev packaging/build" >&2; exit 1; }
+docker build -q -t rusted-de-iso "$root/iso" >&2
+exec docker run --rm --init --label rusted-de -v "$root:/src" \
+	-e OWNER="$(id -u):$(id -g)" rusted-de-iso /src/iso/inside

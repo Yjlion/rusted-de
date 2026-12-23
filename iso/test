@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Starts the live CD and checks that the desktop works.
+
+  iso/test [--uefi] [--usb] [--memory MB] [--iso FILE]
+"""
+import argparse
+import sys
+import time
+import traceback
+
+from vm import ROOT, Machine
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--uefi", action="store_true")
+parser.add_argument("--usb", action="store_true")
+parser.add_argument("--memory", type=int, default=1024)
+parser.add_argument("--iso")
+options = parser.parse_args()
+pictures = ROOT / "out/test"
+failed = []
+
+
+def test(name):
+    def run(function):
+        try:
+            function()
+            print(f"ok      {name}", flush=True)
+        except Exception as error:
+            failed.append(name)
+            print(f"FAILED  {name}\n{error}", flush=True)
+            if not isinstance(error, (AssertionError, TimeoutError)):
+                traceback.print_exc()
+            vm.picture(pictures / f"failed-{len(failed)}.png")
+    return run
+
+
+begin = time.time()
+with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
+    try:
+        vm.login(300)
+    except TimeoutError as error:
+        vm.picture(pictures / "no-start.png")
+        sys.exit(f"the system did not start: {error}")
+    print(f"started in {time.time() - begin:.0f} s")
+
+    @test("the desktop starts by itself")
+    def _():
+        for name in ["labwc", "rde-panel", "rde-polkit-agent", "pipewire", "wireplumber"]:
+            vm.wait_for(f"pgrep -x {name[:15]}", 60)
+        time.sleep(3)
+        vm.picture(pictures / "desktop.png")
+
+    @test("nothing unexpected runs")
+    def _():
+        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd udevd
+            getty login ash sh rde-session dbus-run-session labwc rde-panel rde-polkit-agent pipewire wireplumber
+            pipewire-pulse ps awk sort logger Xwayland""".split()
+        names = vm.check("ps -o ppid,comm | awk '$1 != 2 && $2 != \"kthreadd\" { print $2 }' | sort -u").split()
+        extra = [n for n in names if not any(k[:15] == n[:15] for k in known) and n != "COMMAND"]
+        assert not extra, f"also running: {extra}"
+
+    @test("polkit agent is registered for the session")
+    def _():
+        vm.check("! grep -i 'polkit.*\\(fail\\|error\\)' ~/.local/state/rusted-de/session.log")
+
+    @test("network")
+    def _():
+        vm.wait_for("ip -4 addr show eth0 | grep -q inet", 40)
+
+    @test("a program opens and closes")
+    def _():
+        vm.key("super-e")
+        vm.wait_for("pgrep -x rde-files", 20)
+        time.sleep(2)
+        vm.picture(pictures / "files.png")
+        vm.key("alt-f4")
+        vm.wait_for("! pgrep -x rde-files", 10)
+
+    print(vm.check("free -m; echo; uname -r; df -h / | tail -1"))
+
+sys.exit(bool(failed))

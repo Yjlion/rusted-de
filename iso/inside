@@ -1,0 +1,68 @@
+#!/bin/sh
+# Runs as root inside the container made from iso/Dockerfile. All paths are written
+# out, so that no empty variable can ever point a removal at the wrong place.
+set -eu
+[ -e /.dockerenv ] || { echo "this belongs into a container; run iso/build" >&2; exit 1; }
+src=/src
+mirror=https://dl-cdn.alpinelinux.org/alpine/v3.25
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' $src/Cargo.toml)
+out=$src/out/iso
+mkdir -p /tmp/iso/rootfs/etc/apk/keys /tmp/iso/disc/boot/grub /tmp/iso/disc/rusted-de "$out"
+
+words() { sed 's/#.*//' "$1" | xargs; }
+
+echo "== packages"
+cp /etc/apk/keys/* /tmp/iso/rootfs/etc/apk/keys/
+cp $src/out/repo/*.pub /tmp/iso/rootfs/etc/apk/keys/
+mkdir /tmp/iso/repo
+cp -r $src/out/repo/x86_64 /tmp/iso/repo/
+# shellcheck disable=SC2046
+apk --root /tmp/iso/rootfs --initdb --no-cache --no-progress \
+	-X /tmp/iso/repo -X $mirror/main -X $mirror/community \
+	add $(words $src/iso/packages)
+
+echo "== settings"
+printf '%s\n' $mirror/main $mirror/community https://yjlion.github.io/rusted-de/alpine/v3.25 \
+	>/tmp/iso/rootfs/etc/apk/repositories
+cp -r $src/iso/files/. /tmp/iso/rootfs/
+chmod 755 /tmp/iso/rootfs/etc/local.d/*.start
+chmod 640 /tmp/iso/rootfs/etc/doas.d/live.conf
+sh $src/iso/configure /tmp/iso/rootfs
+
+echo "== kernel and initramfs"
+kernel=$(basename /tmp/iso/rootfs/lib/modules/*)
+mv /tmp/iso/rootfs/boot/vmlinuz-* /tmp/iso/disc/boot/vmlinuz
+id=$(cat /proc/sys/kernel/random/uuid)
+echo "$id" >/tmp/iso/disc/rusted-de/id
+sh $src/iso/initramfs /tmp/iso/rootfs "$kernel" "$id" /tmp/iso/disc/boot/initramfs
+
+echo "== file system"
+# Left out: our own initramfs replaces Alpine's, and the Wi-Fi and server firmware
+# belongs to machines much newer than the ones this is for.
+cat >/tmp/iso/exclude <<-EOF
+	boot/*
+	var/cache/apk/*
+	usr/share/man/*
+	usr/lib/firmware/intel/iwlwifi/iwlwifi-[!0-9]*
+	usr/lib/firmware/intel/qat*
+	usr/lib/firmware/intel/ice
+	usr/lib/firmware/intel/vpu
+	usr/lib/firmware/intel/ipu
+	usr/lib/firmware/mediatek/mt[789]*
+	usr/lib/firmware/mediatek/mt8*
+EOF
+sed 's|^usr/lib/firmware|lib/firmware|' /tmp/iso/exclude >>/tmp/iso/exclude.lib
+cat /tmp/iso/exclude.lib >>/tmp/iso/exclude
+mksquashfs /tmp/iso/rootfs /tmp/iso/disc/rusted-de/root.squashfs -comp zstd \
+	-Xcompression-level 19 -b 256K -noappend -no-progress -quiet \
+	-wildcards -ef /tmp/iso/exclude
+
+echo "== image"
+sed "s/@VERSION@/$version/" $src/iso/grub.cfg >/tmp/iso/disc/boot/grub/grub.cfg
+image=$out/rusted-de-$version-x86_64.iso
+grub-mkrescue -o "$image" --locales= --fonts= --themes= /tmp/iso/disc \
+	-- -volid RUSTED_DE 2>/tmp/iso/grub.log || { cat /tmp/iso/grub.log >&2; exit 1; }
+cd "$out"
+sha256sum "$(basename "$image")" >"$(basename "$image").sha256"
+chown -R "$OWNER" "$out"
+ls -lh "$out"

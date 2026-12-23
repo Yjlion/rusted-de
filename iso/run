@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts the newest live CD in a QEMU window.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+image=$(ls -t "$root"/out/iso/*.iso | head -1)
+kvm=''
+[ ! -w /dev/kvm ] || kvm='-enable-kvm -cpu host'
+# shellcheck disable=SC2086
+exec qemu-system-x86_64 $kvm -m "${RDE_MEMORY:-1024}" -smp 2 -cdrom "$image" -boot d \
+	-device qemu-xhci -device usb-tablet -nic user,model=e1000 "$@"

@@ -1,0 +1,24 @@
+# Packages of the live system, besides their dependencies.
+alpine-base alpine-conf busybox-openrc doas kbd-bkeymaps
+linux-lts kmod eudev eudev-openrc udev-init-scripts-openrc
+rusted-de rusted-de-doc rusted-de-fonts-cjk
+greetd-openrc elogind-openrc polkit-openrc dbus-openrc
+swaybg udisks2 mousepad xwayland libnotify
+
+# Network
+dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
+
+# Sound
+alsa-ucm-conf alsa-utils
+
+# For setup-alpine
+e2fsprogs dosfstools sfdisk syslinux grub-efi efibootmgr
+
+# Firmware for hardware up to about 2016
+linux-firmware-amdgpu linux-firmware-ath10k linux-firmware-ath6k
+linux-firmware-ath9k_htc linux-firmware-atmel linux-firmware-bnx2
+linux-firmware-brcm linux-firmware-e100 linux-firmware-i915 linux-firmware-intel
+linux-firmware-libertas linux-firmware-mediatek linux-firmware-other
+linux-firmware-r128 linux-firmware-radeon linux-firmware-rtl_nic
+linux-firmware-rtlwifi linux-firmware-rtw88 linux-firmware-tigon
+linux-firmware-3com linux-firmware-matrox

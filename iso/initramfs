@@ -1,0 +1,49 @@
+#!/bin/sh
+# Makes the initramfs: iso/initramfs ROOTFS KERNEL ID OUTPUT
+# It holds busybox, our init, and the drivers needed to find the disc.
+set -eu
+rootfs=${1:?} kernel=${2:?} id=${3:?} output=${4:?}
+dir=$(mktemp -d)
+list=$(mktemp)
+here=$(cd "$(dirname "$0")" && pwd)
+modules=$rootfs/lib/modules/$kernel
+
+mkdir -p "$dir/bin" "$dir/lib/modules/$kernel" "$dir/dev" "$dir/proc" "$dir/sys" \
+	"$dir/run" "$dir/disc" "$dir/ram" "$dir/root" "$dir/etc"
+cp /bin/busybox.static "$dir/bin/busybox"
+for name in $(/bin/busybox.static --list); do
+	[ "$name" = busybox ] || ln -s busybox "$dir/bin/$name"
+done
+sed "s/@ID@/$id/" "$here/init" >"$dir/init"
+chmod 755 "$dir/init"
+
+# Drivers of these folders, and the named ones, with everything they depend on.
+folders="kernel/drivers/ata kernel/drivers/cdrom kernel/drivers/mmc kernel/drivers/nvme/host
+	kernel/drivers/usb/host kernel/drivers/usb/storage kernel/drivers/firewire
+	kernel/drivers/virtio"
+named="sd_mod sr_mod virtio_scsi virtio_blk loop isofs squashfs overlay
+	hv_storvsc vmw_pvscsi mptspi usbhid hid_generic"
+{
+	for folder in $folders; do
+		[ ! -d "$modules/$folder" ] || (cd "$modules" && find "$folder" -name '*.ko*')
+	done
+	for name in $named; do
+		grep -E "/$(echo "$name" | sed 's/_/[_-]/g')\.ko[^:]*:" "$modules/modules.dep" | cut -d: -f1
+	done
+} | sort -u >"$list"
+while read -r module; do
+	echo "$module"
+	sed -n "s|^$module: *||p" "$modules/modules.dep" | tr ' ' '\n'
+done <"$list" | sort -u | while read -r module; do
+	[ -n "$module" ] || continue
+	mkdir -p "$dir/lib/modules/$kernel/$(dirname "$module")"
+	cp "$modules/$module" "$dir/lib/modules/$kernel/$module"
+done
+cp "$modules/modules.order" "$modules/modules.builtin" "$dir/lib/modules/$kernel/"
+# busybox cannot read every compression the kernel package may use.
+find "$dir/lib/modules" -name '*.ko.zst' -exec unzstd -q --rm {} +
+find "$dir/lib/modules" -name '*.ko.gz' -exec gunzip {} +
+find "$dir/lib/modules" -name '*.ko.xz' -exec unxz {} +
+depmod -b "$dir" "$kernel"
+(cd "$dir" && find . | sort | cpio -o -H newc --quiet) | gzip -9 >"$output"
+ls -lh "$output"

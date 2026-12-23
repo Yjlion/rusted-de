@@ -1,0 +1,39 @@
+#!/bin/sh
+# Turns a fresh root file system into the live system: iso/configure ROOTFS
+set -eu
+rootfs=${1:?}
+run() { chroot "$rootfs" "$@"; }
+
+service() {
+	level=$1
+	shift
+	for name in "$@"; do
+		run rc-update -q add "$name" "$level"
+	done
+}
+service sysinit devfs dmesg udev udev-trigger udev-settle
+service boot modules sysctl hostname bootmisc syslog hwclock
+service default dbus elogind polkit greetd iwd dhcpcd udev-postmount local
+service shutdown killprocs mount-ro
+
+echo rusted-de >"$rootfs/etc/hostname"
+run adduser -D -g "Live user" live
+echo "live:live" | run chpasswd 2>/dev/null
+for group in wheel audio video netdev; do
+	run addgroup live "$group"
+done
+# The first session starts without asking. After logging out there is the login screen.
+{
+	cat "$rootfs/usr/share/rusted-de/greetd.toml"
+	printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n'
+} >"$rootfs/etc/greetd/config.toml"
+
+# iwd gives Wi-Fi its addresses, dhcpcd everything else.
+mkdir -p "$rootfs/etc/iwd"
+printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n' \
+	>"$rootfs/etc/iwd/main.conf"
+printf '\ndenyinterfaces wlan* wl*\n' >>"$rootfs/etc/dhcpcd.conf"
+
+for dir in Desktop Documents Downloads Music Pictures Videos; do
+	run install -d -o live -g live "/home/live/$dir"
+done
