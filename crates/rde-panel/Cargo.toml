@@ -9,7 +9,7 @@ license.workspace = true
 i-slint-core.workspace = true
 rde-common.workspace = true
 rde-layer.workspace = true
-slint = { workspace = true, features = ["image-default-formats"] }
+slint.workspace = true
 zbus.workspace = true
 
 [build-dependencies]

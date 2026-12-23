@@ -10,7 +10,7 @@ i-slint-core.workspace = true
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 rde-common.workspace = true
 rustix.workspace = true
-slint = { workspace = true, features = ["backend-winit-wayland", "image-default-formats"] }
+slint = { workspace = true, features = ["backend-winit-wayland"] }
 zbus.workspace = true
 
 [build-dependencies]

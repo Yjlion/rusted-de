@@ -1,2 +1,58 @@
-# rusted-de
-A verry lightweight desktop for old computers, running on Alpine Linux
+# Rusted DE
+
+A very lightweight desktop for old computers, running on Alpine Linux.
+
+[Website](https://yjlion.github.io/rusted-de/) ·
+[Documentation](https://yjlion.github.io/rusted-de/docs/) ·
+[Live CD](https://github.com/Yjlion/rusted-de/releases)
+
+![The desktop with the file manager and a terminal](screenshots/desktop.png)
+
+- Panel with menu, notifications, calendar, volume and battery
+- File manager, terminal, settings and login screen
+- Programs use memory only while they are open; few background services
+- Draws with the processor, so it needs no working graphics driver
+- English, German, Spanish, French, Brazilian Portuguese, Russian, Chinese, Japanese,
+  Hebrew and Yiddish, the last two laid out from right to left
+- No systemd: OpenRC, elogind, greetd, polkit, PipeWire and the labwc compositor
+
+This is an early version, tested in virtual machines and on few real computers.
+
+## Trying it
+
+Download the live CD from the [releases](https://github.com/Yjlion/rusted-de/releases)
+and [write it to a USB stick](docs/src/live-cd.md). It does not touch your hard disk.
+
+## Installing
+
+On Alpine Linux 3.25 for x86_64, as root:
+
+```sh
+wget -P /etc/apk/keys https://yjlion.github.io/rusted-de/keys/rusted-de.rsa.pub
+echo https://yjlion.github.io/rusted-de/alpine/v3.25 >> /etc/apk/repositories
+setup-apkrepos -c
+apk update
+apk add rusted-de
+rde-setup
+```
+
+`rde-setup` turns the login screen on and needs a normal user besides root. Details:
+[Installing](docs/src/install.md).
+
+## Building
+
+With Docker on any Linux system:
+
+```sh
+tools/dev cargo build          # the programs
+tools/dev packaging/build      # the packages
+iso/build && iso/run           # the live CD, started in QEMU
+```
+
+See [Building](docs/src/building.md), [Architecture](docs/src/architecture.md) and
+[Contributing](docs/src/contributing.md). Corrections to the
+[translations](docs/src/translating.md) are especially welcome.
+
+## License
+
+[GPL-3.0-only](LICENSE)
