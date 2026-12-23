@@ -34,7 +34,8 @@ Measured on the live CD after version 0.1.0 in a virtual machine with 512 MB, at
 | Files, Terminal and Settings open | 85 MB |
 
 Version 0.1.0 needed 72 MB and 83 MB in the same test. The difference is mostly the
-wallpaper, which is now there from the start.
+wallpaper, which is now there from the start. In version 0.3.0 the desktop without windows
+still needs 74 MB; while the screen is locked, `rde-lock` takes another 12 MB.
 
 Share of each process (PSS): labwc 58 MB, panel 12 MB, wireplumber 7 MB, polkit agent
 4 MB, pipewire 4 MB, pipewire-pulse 2 MB, `rde-session` and D-Bus 1 MB. `dconf-service`
