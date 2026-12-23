@@ -29,7 +29,8 @@ fn parse(args: &[String]) -> Option<Task> {
         [command] if command == "refresh" => Some(Task::Refresh),
         // polkit asks for a password depending on the first word.
         [change, command] if change == "change" && command == "upgrade" => Some(Task::Upgrade),
-        [change, command, name] if change == "change" && valid_name(name) => match command.as_str() {
+        [change, command, name] if change == "change" && valid_name(name) => match command.as_str()
+        {
             "add" => Some(Task::Add(name.clone())),
             "remove" => Some(Task::Remove(name.clone())),
             _ => None,

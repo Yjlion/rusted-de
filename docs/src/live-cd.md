@@ -25,7 +25,7 @@ The same file can be burned to a DVD. It starts on computers with BIOS and with 
 |---|---|
 | Rusted DE | Normally. Programs are read from the disc when they are needed |
 | Rusted DE, copied to memory | You have 1 GB of memory or more. Faster, and the disc can be removed |
-| Rusted DE, simple graphics | The screen stays black or garbled |
+| Rusted DE, simple graphics | The screen stays black or garbled. Also shows no picture while starting |
 
 The desktop opens by itself. The user is `live` with the password `live`, which is
 also what password dialogs ask for. Everything you change is gone after switching off.

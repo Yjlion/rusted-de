@@ -48,7 +48,10 @@ the sum is larger than what `free` counts. Bigger screens need more, mostly in l
 | `rde-panel` | Panel, menu, calendar, notifications |
 | `rde-polkit-agent` | Agent, and the password dialog as a second process |
 | `rde-files`, `rde-terminal`, `rde-settings` | The programs |
-| `rde-admin` | The only code that runs as root |
+| `rde-apps` | Six small programs in one binary: calculator, text editor, image viewer, characters, on-screen keyboard, software |
+| `rde-keys` | What the keys of a layout produce, for keyboards on the screen |
+| `rde-picture` | Decodes pictures with limits for size and memory |
+| `rde-admin`, `rde-users`, `rde-packages` | The only code that runs as root |
 
 ## Decisions
 
@@ -65,6 +68,28 @@ costs no memory.
 
 **The software renderer draws everything.** Linking OpenGL would load a driver into
 every program. For flat interfaces the processor is fast enough.
+
+**Small programs share one binary.** Slint, fonts and the renderer are most of every
+program. `rde-apps` picks the program by the name it was started with, and creates only
+the window of that one.
+
+**The panel draws the wallpaper.** A thread decodes the picture once, scales it to the
+screen and writes it into shared memory; then both the decoded copy and our mapping are
+freed. Only the compositor keeps it.
+
+**The on-screen keyboard sends keys, not text.** It gives the compositor the same layout
+the user has and then sends key codes, so shortcuts work. The character picker instead
+sends a temporary layout that contains just the wanted characters. In the login screen,
+where cage allows no such surfaces, the keyboard is part of the window.
+
+**Software has no service.** Services for apk exist, but they keep running. Here `pkexec`
+starts `rde-packages` for one task. Flatpak has its own helper, which D-Bus starts for
+system-wide changes. Catalogues are read as a stream into a small index.
+
+**Plymouth is started by our own service.** The plugin for OpenRC would start it for
+everybody who has it installed; ours obeys the kernel option `splash`. On installed systems
+the picture appears only after the initramfs, because Alpine's `mkinitfs` has no place for
+Plymouth. The question for the password of an encrypted disk therefore stays plain text.
 
 **The terminal draws one picture per row.** `alacritty_terminal` runs the emulation
 and reports which rows changed; only those are painted and copied again.
@@ -84,10 +109,21 @@ layout, so choosing another one starts it again.
 
 ## Security
 
-`rde-admin` is small on purpose. It accepts five commands. Every argument has to match
-a strict pattern; zone and layout names must also exist in their system directory. It
-runs no shell, ignores the environment, and never opens a path given by the caller.
+`rde-admin`, `rde-users` and `rde-packages` are small on purpose. Each accepts a handful of
+commands. Every argument has to match
+a strict pattern; zone and layout names must also exist in their system directory.
+They run no shell, ignore the environment, and never open a path given by the caller.
 polkit lets only active local users ask, and only administrators confirm.
+
+`rde-users` reads passwords from standard input, because everybody can see the arguments
+of a program. It only touches user numbers from 1000 to 59999, always leaves one
+administrator, and deletes a home folder only if that is a real folder in `/home` that
+belongs to the user, with nothing mounted inside.
+
+`rde-packages` takes plain package names only: no files, addresses, versions or options. It
+uses the repositories that are set up, always with signatures, and refuses changes that
+would remove parts of the system or the desktop. Still, installing a package means trusting
+it with the whole computer.
 
 The panel treats notifications as untrusted: markup is removed, sizes are limited and
 pictures are checked against their stated size.

@@ -17,8 +17,9 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::SystemTime;
 
-/// Every key press lays out the whole text again, which takes too long beyond this.
-const LIMIT: u64 = 1_000_000;
+/// Slint lays out the whole text again after every key. With 100 KB that took a tenth of a
+/// second and 43 MB of memory on a computer of today, and it grows with the size.
+const LIMIT: u64 = 200_000;
 const UNDO_STEPS: usize = 20;
 
 /// What a file looked like when we read or wrote it.
@@ -409,7 +410,7 @@ impl App {
             Err(problem) => {
                 match problem {
                     Unreadable::TooLarge => {
-                        self.note(Note::TooLarge, &format!("{} MB", LIMIT / 1_000_000));
+                        self.note(Note::TooLarge, &format!("{} KB", LIMIT / 1000));
                     }
                     Unreadable::NotText => self.note(Note::NotText, &name),
                     Unreadable::Io(io::ErrorKind::PermissionDenied) => self.note(Note::Denied, ""),
