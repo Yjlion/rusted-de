@@ -455,11 +455,11 @@ def plymouth():
     folder.mkdir(parents=True, exist_ok=True)
     logo = ('<rect width="32" height="32" rx="6" fill="#c8553d"/><rect x="6" y="7" width="20" height="13" rx="2" fill="#fff"/>'
             '<rect x="6" y="22" width="20" height="3" rx="1.5" fill="#fff"/>')
-    bar = lambda color: (f'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="6"><rect width="200" height="6" rx="3" fill="{color}"/></svg>')
+    bar = lambda color, w: (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="6"><rect width="{w}" height="6" rx="3" fill="{color}"/></svg>')
     field = ('<svg xmlns="http://www.w3.org/2000/svg" width="280" height="36"><rect x="1" y="1" width="278" height="34" rx="5" '
              'fill="#1b1d1f" stroke="#c8553d" stroke-width="2"/></svg>')
     dot = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="4" fill="#eceff1"/></svg>'
-    for name, drawing, w, h in [("logo", svg(logo, 96, 32), 96, 96), ("track", bar("#223640"), 200, 6), ("bar", bar("#eceff1"), 200, 6),
+    for name, drawing, w, h in [("logo", svg(logo, 96, 32), 96, 96), ("track", bar("#223640", 200), 200, 6), ("bar", bar("#eceff1", 60), 60, 6),
                                 ("field", field, 280, 36), ("dot", dot, 10, 10)]:
         (folder / f"{name}.png").write_bytes(pixels(drawing, w, h, "PNG32", "-strip"))
     print("boot splash")

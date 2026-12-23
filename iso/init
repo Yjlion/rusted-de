@@ -11,11 +11,23 @@ cmdline=" $(cat /proc/cmdline) "
 option() { case $cmdline in *" $1 "*) return 0 ;; esac; return 1; }
 
 trouble() {
+	picture_off
 	echo
 	echo "Rusted DE: $1"
 	echo "This is a small shell for finding out why. 'reboot -f' restarts."
 	exec setsid cttyhack sh
 }
+
+# The picture until the real system runs; "simple graphics" does without it.
+picture_off() { :; }
+if option splash; then
+	mkdir -p /run/plymouth
+	# Nobody announces devices here, and there is only the screen of the boot loader.
+	/usr/sbin/plymouthd --mode=boot --no-boot-log --pid-file=/run/plymouth/pid \
+		--kernel-command-line="quiet splash plymouth.ignore-udev plymouth.use-simpledrm" &&
+		/usr/bin/plymouth show-splash
+	picture_off() { /usr/bin/plymouth quit; }
+fi
 
 option quiet || echo "Looking for the Rusted DE disc..."
 modprobe -a loop isofs squashfs overlay 2>/dev/null
@@ -51,6 +63,7 @@ done
 image=/disc/rusted-de/root.squashfs
 if option toram; then
 	echo "Copying to memory..."
+	! option splash || /usr/bin/plymouth display-message --text="Copying to memory..."
 	size=$(($(stat -c %s $image) / 1024 + 1024))
 	mount -t tmpfs -o size=${size}k ram /ram
 	if cp $image /ram/; then
@@ -76,6 +89,11 @@ fi
 if [ $image = /disc/rusted-de/root.squashfs ]; then
 	mkdir -p /root/media/cdrom
 	mount --move /disc /root/media/cdrom
+fi
+# The picture stays until the graphics card gets its real driver.
+if option splash; then
+	/usr/bin/plymouth quit --retain-splash
+	/usr/bin/plymouth --wait
 fi
 umount /run
 for dir in dev sys proc; do

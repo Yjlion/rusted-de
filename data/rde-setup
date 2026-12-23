@@ -17,6 +17,8 @@ usage() {
 	                        zh_CN ja he yi
 	  --keyboard LAYOUT,..  keyboard layouts, such as de or us,il
 	  --wifi                use iwd for Wi-Fi (installs it if needed)
+	  --splash              show a picture while the computer starts and stops; changes
+	                        the kernel options of GRUB or syslinux
 	  --no-start            do not start the login screen now
 	  --undo                back to the text login
 	EOF
@@ -25,12 +27,13 @@ usage() {
 say() { printf '%s\n' "rde-setup: $*"; }
 fail() { say "$*" >&2; exit 1; }
 
-language='' keyboard='' wifi='' start=yes undo='' users=''
+language='' keyboard='' wifi='' splash='' start=yes undo='' users=''
 while [ $# -gt 0 ]; do
 	case $1 in
 	--language) [ $# -gt 1 ] || fail "$1 needs a value"; language=$2; shift ;;
 	--keyboard) [ $# -gt 1 ] || fail "$1 needs a value"; keyboard=$2; shift ;;
 	--wifi) wifi=yes ;;
+	--splash) splash=yes ;;
 	--no-start) start='' ;;
 	--undo) undo=yes ;;
 	-h | --help) usage; exit ;;
@@ -41,9 +44,76 @@ while [ $# -gt 0 ]; do
 done
 [ "$(id -u)" = 0 ] || fail "please run this as root, for example: doas rde-setup"
 
+# Files with kernel options, and what turns them into a boot menu.
+update_loader() {
+	case $1 in
+	/etc/default/grub) [ ! -e /boot/grub/grub.cfg ] || grub-mkconfig -o /boot/grub/grub.cfg ;;
+	*) update-extlinux ;;
+	esac || fail "the boot menu could not be written; the old options are in $1.before-rusted-de"
+}
+options_name() {
+	case $1 in
+	/etc/default/grub) echo GRUB_CMDLINE_LINUX_DEFAULT ;;
+	*) echo default_kernel_opts ;;
+	esac
+}
+options() {
+	sed -n "s/^$(options_name "$1")=//p" "$1" | tail -n 1 | tr -d "\"'"
+}
+set_options() {
+	name=$(options_name "$1")
+	value=$(printf '%s' "$2" | sed 's/[&|\\]/\\&/g')
+	if grep -q "^$name=" "$1"; then
+		sed -i "s|^$name=.*|$name=\"$value\"|" "$1"
+	else
+		printf '%s="%s"\n' "$name" "$2" >>"$1"
+	fi
+}
+# loaders ACTION: runs it for the file of every boot loader that is in use.
+loaders() {
+	if [ -e /etc/default/grub ] && command -v grub-mkconfig >/dev/null; then
+		"$1" /etc/default/grub
+	fi
+	if [ -e /etc/update-extlinux.conf ] && command -v update-extlinux >/dev/null; then
+		"$1" /etc/update-extlinux.conf
+	fi
+}
+
+plymouth=/etc/plymouth/plymouthd.conf
+splash_on() {
+	current=$(options "$1")
+	new=$current
+	for word in quiet splash; do
+		case " $new " in *" $word "*) ;; *) new="${new:+$new }$word" ;; esac
+	done
+	changed=yes
+	[ "$new" != "$current" ] || return 0
+	cp "$1" "$1.before-rusted-de"
+	set_options "$1" "$new"
+	update_loader "$1"
+}
+splash_off() {
+	[ -e "$1.before-rusted-de" ] || return 0
+	# Only our words go, in case something else has been changed since.
+	old=" $(options "$1.before-rusted-de") "
+	new=''
+	for word in $(options "$1"); do
+		case $word in quiet | splash) case $old in *" $word "*) ;; *) continue ;; esac ;; esac
+		new="${new:+$new }$word"
+	done
+	set_options "$1" "$new"
+	rm "$1.before-rusted-de"
+	update_loader "$1"
+}
+
 if [ "$undo" ]; then
 	rc-update -q del greetd default 2>/dev/null || true
 	if [ -e "$backup" ]; then mv "$backup" "$greetd"; fi
+	rc-update -q del rde-splash sysinit 2>/dev/null || true
+	rc-update -q del rde-splash.end default 2>/dev/null || true
+	rc-update -q del rde-splash.halt shutdown 2>/dev/null || true
+	if [ -e "$plymouth.before-rusted-de" ]; then mv "$plymouth.before-rusted-de" "$plymouth"; fi
+	loaders splash_off
 	say "the login screen is off after the next restart"
 	exit
 fi
@@ -86,6 +156,25 @@ done
 if ! cmp -s "$share/greetd.toml" "$greetd"; then
 	[ ! -e "$greetd" ] || [ -e "$backup" ] || cp "$greetd" "$backup"
 	install -Dm644 "$share/greetd.toml" "$greetd"
+fi
+
+if [ "$splash" ]; then
+	apk info -e rde-plymouth >/dev/null || apk add rde-plymouth
+	if ! grep -qs '^Theme=rusted-de$' "$plymouth"; then
+		mkdir -p /etc/plymouth
+		[ ! -e "$plymouth" ] || cp "$plymouth" "$plymouth.before-rusted-de"
+		printf '[Daemon]\nTheme=rusted-de\n' >"$plymouth"
+	fi
+	changed=''
+	loaders splash_on
+	rc-update -q add rde-splash sysinit
+	rc-update -q add rde-splash.end default
+	rc-update -q add rde-splash.halt shutdown
+	if [ "$changed" ]; then
+		say "the picture appears at the next start"
+	else
+		say "neither GRUB nor syslinux found; add the kernel options 'quiet splash' yourself"
+	fi
 fi
 
 for other in sddm gdm lightdm lxdm; do

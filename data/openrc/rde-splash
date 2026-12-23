@@ -1,0 +1,52 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh disable=SC2034 # OpenRC reads the description
+# The picture while the computer starts and stops. `rde-setup --splash` turns it on.
+# One script with three names:
+#   rde-splash        shows it as soon as the graphics card has its driver
+#   rde-splash.end    ends it before the login screen, and shows it again at the end
+#   rde-splash.halt   leaves the last picture standing before all programs are ended
+
+description="Picture while the computer starts and stops"
+part=${RC_SVCNAME#rde-splash}
+pid=/run/plymouth/rde-splash.pid
+
+depend() {
+	keyword -containers
+	case ${RC_SVCNAME#rde-splash} in
+	'') need udev; after udev-trigger udev-settle ;;
+	.end) before display-manager greetd; after dbus elogind polkit iwd ;;
+	.halt) before killprocs savecache mount-ro ;;
+	esac
+}
+
+# The boot loader decides, so that there is always a way to start without it.
+wanted() {
+	grep -qw splash /proc/cmdline
+}
+
+show() {
+	mkdir -p /run/plymouth
+	/usr/sbin/plymouthd --mode="$1" --attach-to-session --no-boot-log --pid-file=$pid &&
+		/usr/bin/plymouth show-splash
+}
+
+finish() {
+	! /usr/bin/plymouth --ping || /usr/bin/plymouth quit --retain-splash
+}
+
+start() {
+	wanted || return 0
+	case $part in
+	'') show boot ;;
+	*) finish ;;
+	esac
+	# A computer without the picture still has to start.
+	return 0
+}
+
+stop() {
+	if [ "$part" = .end ] && yesno "${RC_GOINGDOWN:-no}" && wanted; then
+		show shutdown
+	fi
+	return 0
+}

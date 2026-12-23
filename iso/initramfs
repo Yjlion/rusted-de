@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes the initramfs: iso/initramfs ROOTFS KERNEL ID OUTPUT
-# It holds busybox, our init, and the drivers needed to find the disc.
+# It holds busybox, our init, the drivers needed to find the disc, and Plymouth.
 set -eu
 rootfs=${1:?} kernel=${2:?} id=${3:?} output=${4:?}
 dir=$(mktemp -d)
@@ -16,6 +16,19 @@ for name in $(/bin/busybox.static --list); do
 done
 sed "s/@ID@/$id/" "$here/init" >"$dir/init"
 chmod 755 "$dir/init"
+
+# The picture while the disc is searched, with the libraries it needs.
+for file in /usr/sbin/plymouthd /usr/bin/plymouth /usr/lib/plymouth/script.so \
+	/usr/lib/plymouth/renderers/drm.so; do
+	echo "$file"
+	chroot "$rootfs" ldd "$file" | sed -n 's/^.*=> \(\/[^ ]*\) .*/\1/p; s/^[[:space:]]*\(\/[^ ]*\) (.*/\1/p'
+done | sort -u | while read -r file; do
+	mkdir -p "$dir/$(dirname "$file")"
+	cp -L "$rootfs/$file" "$dir/$file"
+done
+mkdir -p "$dir/etc/plymouth" "$dir/usr/share/plymouth/themes"
+cp -r "$rootfs/usr/share/plymouth/themes/rusted-de" "$dir/usr/share/plymouth/themes/"
+cp "$rootfs/etc/plymouth/plymouthd.conf" "$dir/etc/plymouth/"
 
 # Drivers of these folders, and the named ones, with everything they depend on.
 folders="kernel/drivers/ata kernel/drivers/cdrom kernel/drivers/mmc kernel/drivers/nvme/host
