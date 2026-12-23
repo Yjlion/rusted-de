@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Takes the pictures in screenshots/ from the live CD: iso/screenshots [ISO]"""
+import base64
+import math
+import struct
+import sys
+import time
+import zlib
+
+from vm import ROOT, Machine
+
+OUT = ROOT / "screenshots"
+
+
+def png(width, height, colour):
+    rows = b"".join(b"\0" + b"".join(bytes(colour(x / width, y / height)) for x in range(width))
+                    for y in range(height))
+    chunk = lambda kind, data: (struct.pack(">I", len(data)) + kind + data
+                                + struct.pack(">I", zlib.crc32(kind + data)))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def hills(sky, land, phase):
+    def colour(x, y):
+        for layer in range(3):
+            edge = 0.45 + layer * 0.17 + 0.09 * math.sin(phase + x * (4 + layer * 2) + layer)
+            if y < edge:
+                break
+        else:
+            layer = 3
+        if layer == 0:
+            return [int(c + (255 - c) * y * 0.9) for c in sky]
+        return [int(c * (1.15 - layer * 0.27)) for c in land]
+    return colour
+
+
+SAMPLES = {
+    "Morning": hills((240, 150, 110), (150, 110, 120), 0),
+    "Lake": hills((90, 150, 200), (60, 110, 130), 2),
+    "Forest": hills((150, 190, 170), (60, 110, 70), 4),
+    "Evening": hills((90, 70, 130), (90, 60, 90), 1),
+    "Dunes": hills((130, 180, 210), (205, 160, 100), 3),
+    "Snow": hills((150, 175, 205), (200, 210, 220), 5),
+}
+
+with Machine(sys.argv[1] if len(sys.argv) > 1 else None) as vm:
+    vm.login(300)
+    vm.wait_for("pgrep rde-polkit", 60)
+    for name, colour in SAMPLES.items():
+        data = base64.b64encode(png(240, 160, colour)).decode()
+        lines = [data[i:i + 400] for i in range(0, len(data), 400)]
+        vm.check(": >/tmp/p")
+        for line in lines:
+            vm.check(f"printf %s {line} >>/tmp/p")
+        vm.check(f"base64 -d /tmp/p >~/Pictures/{name}.png")
+    vm.check("cd ~/Documents && mkdir Letters Taxes && echo 'Milk, bread, apples' >Shopping.txt && "
+             "head -c 48000 /dev/urandom >Manual.pdf && tar czf Backup.tar.gz Letters && cd")
+    # The serial shell is no part of the desktop, but may start programs there.
+    vm.check("export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0")
+
+    def config(text):
+        vm.check("mkdir -p ~/.config/rusted-de && printf '%s\\n' " +
+                 " ".join(f"'{line}'" for line in text.strip().split("\n")) +
+                 " >~/.config/rusted-de/config.toml")
+        time.sleep(1.5)
+
+    def start(command, wait=2.5):
+        vm.check(f"({command} >/dev/null 2>&1 &)")
+        time.sleep(wait)
+
+    def close(*names):
+        for name in names:
+            vm.run(f"pkill -x {name}")
+        time.sleep(1)
+
+    def shoot(name):
+        vm.move(1010, 700)
+        time.sleep(0.8)
+        vm.picture(OUT / f"{name}.png")
+        print(name, flush=True)
+
+    def drag(x, y, to_x, to_y):
+        vm.move(x, y)
+        press = lambda down: vm._events({"type": "btn", "data": {"down": down, "button": "left"}})
+        press(True)
+        for step in range(1, 11):
+            vm.move(x + (to_x - x) * step / 10, y + (to_y - y) * step / 10)
+        press(False)
+        time.sleep(0.5)
+
+    start("rde-files ~/Pictures")
+    vm.click(902, 140)
+    time.sleep(1.5)
+    shoot("files")
+    drag(500, 106, 430, 32)
+    vm.key("super-enter")
+    time.sleep(2.5)
+    vm.type("clear; uname -sr; free -m\n")
+    time.sleep(0.8)
+    drag(512, 116, 610, 310)
+    shoot("desktop")
+    close("rde-terminal", "rde-files")
+
+    vm.key("super")
+    time.sleep(1.5)
+    shoot("menu")
+    vm.key("esc")
+
+    vm.key("super-enter")
+    time.sleep(2.5)
+    vm.type("clear; ls -l /; top\n")
+    time.sleep(1.5)
+    shoot("terminal")
+    close("rde-terminal")
+
+    config('[appearance]\ntheme = "light"\naccent = "#2f6f9f"\nbackground = "#9db4c0"')
+    start("rde-settings appearance", 3)
+    shoot("settings")
+    close("rde-settings")
+
+    config('language = "he"\n[input]\nlayouts = ["il", "us"]')
+    start("rde-files ~/Documents")
+    vm.click(972, 752)
+    time.sleep(1)
+    shoot("hebrew")
+    vm.key("esc")
+    close("rde-files")
+
+    config('language = ""')
+    vm.key("super-enter")
+    time.sleep(2.5)
+    vm.type("labwc --exit\n")
+    vm.wait_for("pgrep -x rde-greeter", 30)
+    time.sleep(3)
+    shoot("greeter")

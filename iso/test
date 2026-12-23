@@ -137,6 +137,20 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         loudest = max(vm.sound.read_bytes()[45::2], key=lambda b: min(b, 256 - b))
         assert min(loudest, 256 - loudest) > 8, "silence"
 
+    @test("changed settings reach the compositor")
+    def _():
+        vm.type("cat >/tmp/typed\n")
+        vm.check("mkdir -p ~/.config/rusted-de; "
+                 "printf '[input]\\nlayouts = [\"de\"]\\n' >~/.config/rusted-de/config.toml")
+        time.sleep(3)
+        # On a German keyboard these two keys are \u00f6 and z.
+        vm.type(";y\n")
+        vm.key("ctrl-d")
+        vm.check("echo >~/.config/rusted-de/config.toml")
+        time.sleep(3)
+        typed = vm.check("od -An -tx1 /tmp/typed").split()
+        assert typed == ["c3", "b6", "7a", "0a"], typed
+
     @test("notifications")
     def _():
         in_window("notify-send -a Test 'A message' 'with some text'")

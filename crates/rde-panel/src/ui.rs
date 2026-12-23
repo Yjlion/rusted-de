@@ -272,6 +272,10 @@ impl Panel {
         if new.input.layouts != old.input.layouts {
             self.layout.set(0);
         }
+        // Window colours, keyboard and mouse are the compositor's business.
+        if let Err(error) = labwc::apply(&new, self.layout.get()) {
+            log!("cannot reload the compositor: {error}");
+        }
         self.close_popup();
         if let Err(error) = self.build() {
             log!("cannot rebuild the panel: {error}");
