@@ -893,6 +893,14 @@ msgstr "ロックを解除"
 msgid "The password cannot be checked."
 msgstr "パスワードを確認できません。"
 
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "バッテリーがほとんどありません"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "残り{}%です。作業を保存するか、電源につないでください。"
+
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "音量"
@@ -920,6 +928,10 @@ msgstr "システム"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "設定"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "画面をロック"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1460,6 +1472,31 @@ msgstr "バッテリー"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "充電中"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "コンピューターが使われていないとき"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "画面を消すまでの時間"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "しない"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n}分"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "パスワードを要求する"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "スリープの後と、画面が消えていた後"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

@@ -86,8 +86,14 @@ pub fn arrange_screen(arguments: &str) {
     }
 }
 
+/// Whether the locker is installed.
+pub fn can_lock() -> bool {
+    rde_common::desktop::in_path("rde-lock")
+}
+
 pub fn power(action: &str) {
     let result = match action {
+        "lock" => rde_common::desktop::spawn(&["rde-lock"]),
         "logout" => rde_common::desktop::spawn(&["labwc", "--exit"]),
         "suspend" | "reboot" | "poweroff" => rde_common::desktop::spawn(&["loginctl", action]),
         _ => return,

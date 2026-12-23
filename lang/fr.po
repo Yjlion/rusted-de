@@ -899,6 +899,14 @@ msgstr "Déverrouiller"
 msgid "The password cannot be checked."
 msgstr "Impossible de vérifier le mot de passe."
 
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "La batterie est presque vide"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "Il reste {} %. Enregistrez votre travail ou branchez l’ordinateur."
+
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "Volume"
@@ -926,6 +934,10 @@ msgstr "Système"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "Réglages"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "Verrouiller l’écran"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1466,6 +1478,32 @@ msgstr "Batterie"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "En charge"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "Quand personne n’utilise l’ordinateur"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "Éteindre l’écran après"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "Jamais"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minute"
+msgstr[1] "{n} minutes"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "Demander le mot de passe"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "Après la veille et après l’extinction de l’écran"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

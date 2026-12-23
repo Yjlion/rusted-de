@@ -893,6 +893,14 @@ msgstr "解锁"
 msgid "The password cannot be checked."
 msgstr "无法检查密码。"
 
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "电池电量即将耗尽"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "还剩 {}%。请保存您的工作或接通电源。"
+
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "音量"
@@ -920,6 +928,10 @@ msgstr "系统"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "设置"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "锁定屏幕"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1460,6 +1472,31 @@ msgstr "电池"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "正在充电"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "无人使用电脑时"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "关闭屏幕前等待"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "从不"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "要求输入密码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "睡眠后以及屏幕关闭后"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

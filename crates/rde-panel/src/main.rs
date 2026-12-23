@@ -1,12 +1,22 @@
 //! The panel. Everything except the bar is created when opened and freed when closed.
 
 mod apps;
+mod login1;
 mod notify;
 mod system;
 mod ui;
 
-const COMMANDS: &[&str] =
-    &["menu", "calendar", "next-layout", "volume-up", "volume-down", "volume-mute", "quit"];
+const COMMANDS: &[&str] = &[
+    "menu",
+    "calendar",
+    "next-layout",
+    "volume-up",
+    "volume-down",
+    "volume-mute",
+    "brightness-up",
+    "brightness-down",
+    "quit",
+];
 
 fn main() {
     let argument = std::env::args().nth(1);

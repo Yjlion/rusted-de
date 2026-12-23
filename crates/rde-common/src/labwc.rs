@@ -28,13 +28,16 @@ pub fn rc_xml(config: &Config) -> String {
         ("W-e", "rde-files"),
         ("W-i", "rde-settings"),
         ("W-period", "rde-characters"),
+        ("W-l", "rde-lock"),
         ("W-space", "rde-panel next-layout"),
         ("XF86AudioRaiseVolume", "rde-panel volume-up"),
         ("XF86AudioLowerVolume", "rde-panel volume-down"),
         ("XF86AudioMute", "rde-panel volume-mute"),
+        ("XF86MonBrightnessUp", "rde-panel brightness-up"),
+        ("XF86MonBrightnessDown", "rde-panel brightness-down"),
     ]
     .map(|(key, command)| {
-        // The password may need another layout than the one in use, and sound may be too loud.
+        // The password may need another layout than the one in use.
         let locked = command.starts_with("rde-panel ");
         format!(
             "    <keybind key=\"{key}\" allowWhenLocked=\"{}\"><action name=\"Execute\" \

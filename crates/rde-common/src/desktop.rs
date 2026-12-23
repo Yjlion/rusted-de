@@ -245,19 +245,24 @@ pub fn session_bus() -> Option<(&'static str, &'static OsString)> {
     HIDDEN_BUS.get().map(|address| (BUS, address))
 }
 
-/// Starts a program that outlives us, without leaving a zombie behind.
-pub fn spawn<S: AsRef<std::ffi::OsStr>>(args: &[S]) -> io::Result<()> {
-    let (program, rest) = args.split_first().ok_or(io::ErrorKind::InvalidInput)?;
-    let mut command = Command::new(program);
-    command.args(rest).envs(session_bus()).current_dir(xdg::home()).stdin(Stdio::null());
+/// Makes the program outlive us and gives it what `hide_session_bus` has taken away.
+pub fn detach(command: &mut Command) -> &mut Command {
+    command.envs(session_bus()).current_dir(xdg::home());
     // SAFETY: `setsid` is async-signal-safe.
     unsafe {
         command.pre_exec(|| {
             let _ = rustix::process::setsid();
             Ok(())
-        });
+        })
     }
-    let mut child = command.spawn()?;
+}
+
+/// Starts a program that outlives us, without leaving a zombie behind.
+pub fn spawn<S: AsRef<std::ffi::OsStr>>(args: &[S]) -> io::Result<()> {
+    let (program, rest) = args.split_first().ok_or(io::ErrorKind::InvalidInput)?;
+    let mut command = Command::new(program);
+    command.args(rest).stdin(Stdio::null());
+    let mut child = detach(&mut command).spawn()?;
     std::thread::Builder::new().stack_size(32 * 1024).spawn(move || child.wait())?;
     Ok(())
 }

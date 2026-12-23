@@ -899,6 +899,14 @@ msgstr "ביטול הנעילה"
 msgid "The password cannot be checked."
 msgstr "לא ניתן לבדוק את הסיסמה."
 
+#: crates/rde-panel/ui/panel.slint
+msgid "The battery is almost empty"
+msgstr "הסוללה כמעט ריקה"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "{}% left. Save your work or plug the computer in."
+msgstr "נותרו {}%. יש לשמור את העבודה או לחבר את המחשב לחשמל."
+
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Volume"
 msgstr "עוצמת קול"
@@ -926,6 +934,10 @@ msgstr "מערכת"
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
 msgstr "הגדרות"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Lock the screen"
+msgstr "נעילת המסך"
 
 #: crates/rde-panel/ui/panel.slint
 msgid "Log out"
@@ -1466,6 +1478,32 @@ msgstr "סוללה"
 #: crates/rde-settings/ui/settings.slint
 msgid "Charging"
 msgstr "בטעינה"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "When nobody uses the computer"
+msgstr "כשאיש אינו משתמש במחשב"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Switch the screen off after"
+msgstr "כיבוי המסך לאחר"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Never"
+msgstr "אף פעם"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "דקה אחת"
+msgstr[1] "{n} דקות"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Ask for the password"
+msgstr "לבקש סיסמה"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "After sleeping, and after the screen was off"
+msgstr "לאחר שינה ולאחר שהמסך היה כבוי"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Keeps your programs open and uses very little power"

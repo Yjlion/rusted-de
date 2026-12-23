@@ -291,6 +291,28 @@ component PowerPage inherits PageFrame {
         Fact { text: @tr("Battery"); value: Model.battery + "%" + (Model.charging ? "  ·  " + @tr("Charging") : ""); }
     }
     Group {
+        title: @tr("When nobody uses the computer");
+        Line {
+            text: @tr("Switch the screen off after");
+            Dropdown {
+                property <[int]> minutes: [0, 2, 5, 10, 15, 30, 60];
+                hint: @tr("Switch the screen off after");
+                options: [
+                    @tr("Never"),
+                    @tr("{n} minute" | "{n} minutes" % 2),
+                    @tr("{n} minute" | "{n} minutes" % 5),
+                    @tr("{n} minute" | "{n} minutes" % 10),
+                    @tr("{n} minute" | "{n} minutes" % 15),
+                    @tr("{n} minute" | "{n} minutes" % 30),
+                    @tr("{n} minute" | "{n} minutes" % 60),
+                ];
+                index: Model.screen-off <= 0 ? 0 : Model.screen-off <= 2 ? 1 : Model.screen-off <= 5 ? 2 : Model.screen-off <= 10 ? 3 : Model.screen-off <= 15 ? 4 : Model.screen-off <= 30 ? 5 : 6;
+                selected(i) => { Model.screen-off = self.minutes[i]; Model.save(); }
+            }
+        }
+        if Model.can-lock: SwitchLine { text: @tr("Ask for the password"); note: @tr("After sleeping, and after the screen was off"); checked <=> Model.lock; toggled => { Model.save(); } }
+    }
+    Group {
         Line { text: @tr("Sleep"); note: @tr("Keeps your programs open and uses very little power"); Button { icon: Icons.sleep; text: @tr("Sleep"); clicked => { Model.power("suspend"); } } }
         Line { text: @tr("Restart"); note: @tr("Save your work first"); Button { icon: Icons.restart; text: @tr("Restart"); clicked => { Model.power("reboot"); } } }
         Line { text: @tr("Shut down"); note: @tr("Save your work first"); Button { icon: Icons.power; text: @tr("Shut down"); clicked => { Model.power("poweroff"); } } }

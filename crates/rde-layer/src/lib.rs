@@ -4,6 +4,7 @@
 //! timer needs it, so an idle panel uses no CPU time.
 
 mod background;
+mod idle;
 mod keys;
 mod lock;
 mod state;
@@ -12,6 +13,7 @@ mod typing;
 mod window;
 
 pub use background::{Background, Pixels, background};
+pub use idle::{on_idle, power_screens};
 pub use lock::{Lock, LockEvent, lock};
 pub use smithay_client_toolkit::shell::wlr_layer::{Anchor, KeyboardInteractivity, Layer};
 pub use toplevel::{Toplevel, ToplevelAction};
@@ -113,6 +115,7 @@ impl LayerOptions {
 type Tasks = Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
 type ToplevelCallback = Rc<dyn Fn(Vec<Toplevel>)>;
 type OutputCallback = Rc<dyn Fn(Vec<String>)>;
+type IdleCallback = Rc<dyn Fn(bool)>;
 
 pub(crate) struct Shared {
     queue: RefCell<EventQueue<State>>,
@@ -127,6 +130,7 @@ pub(crate) struct Shared {
     lock: RefCell<Option<Rc<lock::Inner>>>,
     toplevel_callback: RefCell<Option<ToplevelCallback>>,
     output_callback: RefCell<Option<OutputCallback>>,
+    idle_callback: RefCell<Option<IdleCallback>>,
     key_focus: RefCell<Weak<LayerWindow>>,
     tasks: Tasks,
     wake: Arc<OwnedFd>,
@@ -164,6 +168,9 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         viewporter: globals.bind(&qh, 1..=1, Ignore).ok(),
         virtual_keyboards: globals.bind(&qh, 1..=1, Ignore).ok(),
         single_pixel: globals.bind(&qh, 1..=1, Ignore).ok(),
+        idle_notifier: globals.bind(&qh, 1..=1, Ignore).ok(),
+        idle: None,
+        power_manager: globals.bind(&qh, 1..=1, Ignore).ok(),
         toplevel_manager: state::bind_toplevels(&globals, &qh),
         toplevels: Vec::new(),
         next_toplevel: 0,
@@ -189,6 +196,7 @@ pub fn init() -> Result<(), Box<dyn Error>> {
         lock: RefCell::default(),
         toplevel_callback: RefCell::default(),
         output_callback: RefCell::default(),
+        idle_callback: RefCell::default(),
         key_focus: RefCell::default(),
         tasks: Tasks::default(),
         wake: Arc::new(eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK)?),
@@ -493,6 +501,12 @@ impl Shared {
                 let lock = self.lock.borrow().clone();
                 if let Some(lock) = lock {
                     lock.tell(event);
+                }
+            }
+            Event::Idle(idle) => {
+                let callback = self.idle_callback.borrow().clone();
+                if let Some(callback) = callback {
+                    callback(idle);
                 }
             }
             Event::Scale(surface, scale) => {

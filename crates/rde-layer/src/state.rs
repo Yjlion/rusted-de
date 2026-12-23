@@ -34,6 +34,9 @@ use wayland_client::{
         wl_buffer, wl_keyboard, wl_output, wl_pointer, wl_seat, wl_shm_pool, wl_surface, wl_touch,
     },
 };
+use wayland_protocols::ext::idle_notify::v1::client::{
+    ext_idle_notification_v1::ExtIdleNotificationV1, ext_idle_notifier_v1::ExtIdleNotifierV1,
+};
 use wayland_protocols::wp::{
     single_pixel_buffer::v1::client::wp_single_pixel_buffer_manager_v1::WpSinglePixelBufferManagerV1,
     viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter},
@@ -43,6 +46,9 @@ use wayland_protocols_misc::zwp_virtual_keyboard_v1::client::{
     zwp_virtual_keyboard_v1::ZwpVirtualKeyboardV1,
 };
 use wayland_protocols_wlr::foreign_toplevel::v1::client::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManagerV1;
+use wayland_protocols_wlr::output_power_management::v1::client::{
+    zwlr_output_power_manager_v1::ZwlrOutputPowerManagerV1, zwlr_output_power_v1::ZwlrOutputPowerV1,
+};
 
 pub(crate) enum Event {
     Configure(wl_surface::WlSurface, u32, u32),
@@ -56,6 +62,7 @@ pub(crate) enum Event {
     Toplevels,
     Outputs,
     Lock(LockEvent),
+    Idle(bool),
 }
 
 pub(crate) enum TouchEvent {
@@ -76,6 +83,9 @@ pub(crate) struct State {
     pub viewporter: Option<WpViewporter>,
     pub virtual_keyboards: Option<ZwpVirtualKeyboardManagerV1>,
     pub single_pixel: Option<WpSinglePixelBufferManagerV1>,
+    pub idle_notifier: Option<ExtIdleNotifierV1>,
+    pub idle: Option<ExtIdleNotificationV1>,
+    pub power_manager: Option<ZwlrOutputPowerManagerV1>,
     pub toplevel_manager: Option<ZwlrForeignToplevelManagerV1>,
     pub toplevels: Vec<ToplevelEntry>,
     pub next_toplevel: u32,
@@ -434,6 +444,9 @@ ignore_events!(
     WpSinglePixelBufferManagerV1,
     ZwpVirtualKeyboardManagerV1,
     ZwpVirtualKeyboardV1,
+    ExtIdleNotifierV1,
+    ZwlrOutputPowerManagerV1,
+    ZwlrOutputPowerV1,
     wl_buffer::WlBuffer,
     wl_shm_pool::WlShmPool
 );

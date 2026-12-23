@@ -151,6 +151,21 @@ pub struct Display {
     pub outputs: Vec<String>,
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Power {
+    /// Minutes without a key or a movement until the screen switches off; 0: never.
+    pub screen_off: u32,
+    /// Ask for the password after sleeping and after the screen was off.
+    pub lock: bool,
+}
+
+impl Default for Power {
+    fn default() -> Self {
+        Self { screen_off: 10, lock: true }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -162,6 +177,7 @@ pub struct Config {
     pub terminal: Terminal,
     pub files: Files,
     pub display: Display,
+    pub power: Power,
 }
 
 impl Config {
@@ -227,11 +243,13 @@ impl Config {
             terminal: take(&mut table, "terminal", &mut whole),
             files: take(&mut table, "files", &mut whole),
             display: take(&mut table, "display", &mut whole),
+            power: take(&mut table, "power", &mut whole),
         };
         config.appearance.font_size = config.appearance.font_size.clamp(9, 32);
         config.terminal.font_size = config.terminal.font_size.clamp(6, 48);
         config.terminal.scrollback = config.terminal.scrollback.min(100_000);
         config.panel.height = config.panel.height.clamp(24, 96);
+        config.power.screen_off = config.power.screen_off.min(24 * 60);
         (config, whole)
     }
 
