@@ -17,7 +17,7 @@ cp /etc/apk/keys/* /tmp/iso/rootfs/etc/apk/keys/
 # The packages may carry the throwaway signature of the build or the real one.
 cp $src/site/keys/rusted-de.rsa.pub "$src/out/repo/$arch/throwaway.rsa.pub" /tmp/iso/rootfs/etc/apk/keys/
 mkdir /tmp/iso/repo
-cp -r "$src/out/repo/$arch" /tmp/iso/repo/
+cp -R "$src/out/repo/$arch" /tmp/iso/repo/
 # shellcheck disable=SC2046
 apk --root /tmp/iso/rootfs --initdb --no-cache --no-progress \
 	-X /tmp/iso/repo -X $mirror/main -X $mirror/community \
@@ -28,7 +28,7 @@ rm /tmp/iso/rootfs/etc/apk/keys/throwaway.rsa.pub
 echo "== settings"
 printf '%s\n' $mirror/main $mirror/community https://yjlion.github.io/rusted-de/alpine/v3.25 \
 	>/tmp/iso/rootfs/etc/apk/repositories
-cp -r $src/iso/files/. /tmp/iso/rootfs/
+cp -R $src/iso/files/. /tmp/iso/rootfs/
 chmod 755 /tmp/iso/rootfs/etc/local.d/*.start
 chmod 640 /tmp/iso/rootfs/etc/doas.d/live.conf
 sh $src/iso/configure /tmp/iso/rootfs

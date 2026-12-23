@@ -1,0 +1,22 @@
+# Prepared for an SD card image of our own for the Raspberry Pi. Nothing reads this file
+# yet and nobody has tried it. Until then: Alpine's image for the Raspberry Pi, and our
+# packages on top. See "Other computers" in docs/src/building.md.
+#
+# Like iso/packages, but with the kernel and boot files of the Raspberry Pi, and without
+# GRUB and the firmware of PCs.
+
+# alpine-base alpine-conf busybox-openrc doas kbd-bkeymaps
+# linux-rpi raspberrypi-bootloader kmod eudev eudev-openrc udev-init-scripts-openrc
+# rusted-de rusted-de-doc rusted-de-fonts-cjk
+# greetd-openrc elogind-openrc polkit-openrc dbus-openrc
+# udisks2 libnotify
+
+# Network
+# dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
+# linux-firmware-brcm linux-firmware-cypress
+
+# Sound
+# alsa-ucm-conf alsa-utils
+
+# Drawing with the graphics chip, for "gpu = true"
+# mesa-dri-gallium

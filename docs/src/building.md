@@ -6,8 +6,8 @@ The build environment is an Alpine container, so any Linux system with Docker wo
 git clone https://github.com/Yjlion/rusted-de
 cd rusted-de
 tools/dev cargo build        # makes the container on first use
-tools/dev cargo test
-tools/dev cargo clippy --all-targets
+tools/dev cargo test --workspace
+tools/dev cargo clippy --workspace --all-targets
 ```
 
 `tools/dev` runs a command inside the container as your own user. The results are in
@@ -35,7 +35,7 @@ git commit …                  # packages are built from the last commit
 tools/dev packaging/build
 ```
 
-The repository is in `out/repo`, signed with a throwaway key. `packaging/sign KEY`
+The repository is in `out/repo/x86_64`, signed with a throwaway key. `packaging/sign KEY`
 replaces the signatures with real ones.
 
 ## Live CD
@@ -48,14 +48,55 @@ iso/screenshots               # takes the pictures in screenshots/
 iso/test-install ALPINE-ISO   # follows the installation guide on a fresh Alpine
 ```
 
-`iso/build` needs Docker (an ordinary container, not a privileged one)
+`iso/test` also needs QEMU. `iso/build` needs Docker (an ordinary container, not a privileged one)
 and about 3 GB of free disk space.
+
+## Other computers
+
+Releases are for 64-bit PCs (x86_64). The files are prepared for others, but switched
+off with `#`:
+
+| `RDE_ARCH` | For | How it is built |
+|---|---|---|
+| `x86` | 32-bit PCs | Directly on every PC |
+| `aarch64` | Raspberry Pi 3, 4, 5 and Zero 2 | On a computer with ARM, or emulated |
+| `armv7` | Raspberry Pi 2 | Emulated |
+| `armhf` | Raspberry Pi 1 and Zero | Emulated |
+
+@STATUS@
+
+To switch one on:
+
+1. `packaging/APKBUILD`: use the other `arch=` line, with only what you need.
+2. Build:
+
+   ```sh
+   git commit …
+   RDE_ARCH=x86 tools/dev packaging/build
+   RDE_ARCH=x86 iso/build                 # PCs only
+   iso/test --iso out/iso/rusted-de-…-x86.iso
+   ```
+
+   Emulating ARM on a PC needs `qemu-user-static` with `binfmt` and takes hours.
+3. For the releases: remove the `#` in `packages.yml`, `iso.yml` and `pages.yml`, all in
+   `.github/workflows`.
+
+### Raspberry Pi
+
+There is no ISO, because a Raspberry Pi starts from an SD card without GRUB. Write
+[Alpine's own image](https://alpinelinux.org/downloads/) for the Raspberry Pi to the card,
+install Alpine with `setup-alpine`, then follow [Installing](install.md) with a repository
+that contains the packages for its processor. `iso/rpi` holds a list of packages and the
+boot files for an image of our own later. **None of this has run on a Raspberry Pi.**
 
 ## Release
 
 1. Set the version in `Cargo.toml` and add it to `CHANGELOG.md`.
 2. Push a tag `vX.Y.Z`. The workflow `iso.yml` builds the ISO, tests it and adds it to
    a release.
+
+The same workflow runs without a release after every push to `main`. `audit.yml` looks
+once a week for known security holes in the crates we use.
 
 `pages.yml` publishes the website and the package repository from `main`. It signs
 with the secret `RDE_SIGNING_KEY`.

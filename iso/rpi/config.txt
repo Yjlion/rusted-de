@@ -1,0 +1,19 @@
+# Prepared for the first partition of an SD card, not tested. The firmware of the
+# Raspberry Pi reads this file; https://www.raspberrypi.com/documentation/computers/config_txt.html
+
+#[all]
+#kernel=boot/vmlinuz-rpi
+#initramfs boot/initramfs-rpi
+#disable_splash=1
+
+# 64-bit packages (aarch64): Raspberry Pi 3, 4, 5 and Zero 2.
+# Leave this out for armv7 and armhf.
+#arm_64bit=1
+
+# The kernel's own graphics driver. The compositor needs one.
+#dtoverlay=vc4-kms-v3d
+#disable_fw_kms_setup=1
+
+# No black border on old monitors, and sound on the headphone socket.
+#disable_overscan=1
+#dtparam=audio=on
