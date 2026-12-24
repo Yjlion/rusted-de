@@ -1,0 +1,312 @@
+import { Theme, Icons, Icon, Label, Paragraph, Button, Slider, MenuBar, MenuEntry } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog, ChooserRow } from "@rde/chooser.slint";
+export { Theme, Chooser, ChooserRow, MenuEntry }
+
+export enum VideoNote { none, missing, unreadable, codec, failed }
+
+component Controls inherits Rectangle {
+    in property <bool> opened;
+    in property <bool> several;
+    in property <bool> playing;
+    in property <bool> full;
+    in property <string> elapsed;
+    in property <string> length;
+    in-out property <float> place;
+    in-out property <float> volume;
+    in-out property <bool> muted;
+    in property <float> speed;
+    out property <bool> dragging;
+    callback toggle();
+    callback step(int);
+    callback jump(float);
+    callback volume-changed();
+    callback normal-speed();
+    callback toggle-full();
+    // Somebody is here, so the controls stay for a while.
+    callback used();
+    // The keys belong to the player again.
+    callback done();
+    property <bool> wide: self.width > Theme.font-size * 34;
+
+    height: Theme.control + 12px;
+    background: Theme.surface;
+    // Clicks beside the buttons do not reach the picture.
+    TouchArea { changed mouse-x => { root.used(); } clicked => { root.used(); } }
+    HorizontalLayout {
+        padding: 6px;
+        spacing: 6px;
+        Button {
+            layout-order: Theme.rtl ? -0 : 0;
+            icon: root.playing ? Icons.pause : Icons.play;
+            hint: root.playing ? @tr("Pause") : @tr("Play");
+            clicked => { root.used(); root.toggle(); root.done(); }
+        }
+        if root.several: Button {
+            layout-order: Theme.rtl ? -1 : 1;
+            icon: Theme.rtl ? Icons.next : Icons.previous;
+            hint: @tr("Previous");
+            clicked => { root.used(); root.step(-1); root.done(); }
+        }
+        if root.several: Button {
+            layout-order: Theme.rtl ? -2 : 2;
+            icon: Theme.rtl ? Icons.previous : Icons.next;
+            hint: @tr("Next");
+            clicked => { root.used(); root.step(1); root.done(); }
+        }
+        if root.opened: Label { layout-order: Theme.rtl ? -3 : 3; text: root.elapsed; vertical-alignment: center; }
+        Slider {
+            layout-order: Theme.rtl ? -4 : 4;
+            value <=> root.place;
+            step: 0.02;
+            enabled: root.opened && root.length != "";
+            hint: @tr("Position");
+            changed(to) => { root.dragging = true; root.used(); root.jump(to); }
+            released(to) => { root.dragging = false; root.used(); root.done(); }
+        }
+        if root.opened: Label { layout-order: Theme.rtl ? -5 : 5; text: root.length; vertical-alignment: center; }
+        if root.speed != 1: Button {
+            layout-order: Theme.rtl ? -6 : 6;
+            text: root.speed + "×";
+            hint: @tr("Normal speed");
+            clicked => { root.used(); root.normal-speed(); root.done(); }
+        }
+        Button {
+            layout-order: Theme.rtl ? -7 : 7;
+            icon: root.muted || root.volume == 0 ? Icons.muted : Icons.volume;
+            hint: root.muted ? @tr("Sound on") : @tr("Sound off");
+            clicked => { root.used(); root.muted = !root.muted; root.volume-changed(); root.done(); }
+        }
+        if root.wide: Rectangle {
+            layout-order: Theme.rtl ? -8 : 8;
+            horizontal-stretch: 0;
+            width: Theme.font-size * 7;
+            Slider {
+                width: 100%;
+                value <=> root.volume;
+                hint: @tr("Volume");
+                changed => { root.used(); root.muted = false; root.volume-changed(); }
+                released => { root.done(); }
+            }
+        }
+        Button {
+            layout-order: Theme.rtl ? -9 : 9;
+            icon: Icons.fit;
+            hint: @tr("Full screen");
+            clicked => { root.toggle-full(); root.done(); }
+        }
+    }
+}
+
+export component VideoWindow inherits Window {
+    in property <image> picture;
+    in property <bool> has-picture;
+    in property <string> name;
+    in property <string> artist;
+    in property <VideoNote> note;
+    // What is missing, in the words of GStreamer.
+    in property <string> codec;
+    in property <bool> opened;
+    in property <bool> several;
+    in property <bool> playing;
+    in property <string> elapsed;
+    in property <string> length;
+    // From 0 to 1.
+    in-out property <float> place;
+    out property <bool> dragging: bar.dragging;
+    in-out property <float> volume: 0.8;
+    in-out property <bool> muted;
+    in property <float> speed: 1;
+    in property <[MenuEntry]> sounds;
+    in property <[MenuEntry]> texts;
+    in-out property <bool> full;
+    in-out property <bool> menu-bar;
+    callback menu-bar-switched(bool);
+    callback quit();
+    callback open();
+    callback toggle();
+    callback step(int);
+    callback skip(int);
+    callback jump(float);
+    callback volume-changed();
+    // Faster, slower, or 0 for normal.
+    callback change-speed(int);
+    callback resized(int, int);
+    // Sound or subtitles, and which; empty for none.
+    callback pick-track(bool, string);
+    callback toggle-full();
+    public pure function track-name(number: int) -> string { return @tr("Track {}", number); }
+    public pure function no-text() -> string { return @tr("Off"); }
+
+    title: (root.name == "" ? "" : root.name + " – ") + @tr("Video player");
+    background: root.has-picture || root.full ? black : Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 800px;
+    preferred-height: 560px;
+    min-width: 320px;
+    min-height: 200px;
+    forward-focus: keys;
+    changed height => { root.make-room(); }
+    init => { root.make-room(); }
+    function make-room() { Chooser.room = clamp(root.height - Theme.font-size * 18, Theme.font-size * 6, Theme.font-size * 20); }
+    function change-volume(by: float) {
+        root.muted = false;
+        root.volume = clamp(root.volume + by, 0, 1);
+        root.volume-changed();
+    }
+    // In full screen the controls go away when nobody moves the pointer.
+    property <bool> controls: true;
+    property <int> quiet-seconds;
+    function show-controls() { root.controls = true; root.quiet-seconds = 0; }
+    changed full => { root.show-controls(); }
+    changed playing => { root.show-controls(); }
+    Timer {
+        interval: 1s;
+        running: root.full && root.playing && root.controls && !root.dragging;
+        triggered => {
+            root.quiet-seconds += 1;
+            if (root.quiet-seconds >= 3) { root.controls = false; }
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (Chooser.shown) { return reject; }
+            if (!root.full && menus.handle(event)) { return accept; }
+            if (event.modifiers.control && (event.text == "o" || event.text == "щ" || event.text == "ם")) { root.open(); return accept; }
+            if (event.text == " ") { root.toggle(); return accept; }
+            if (event.text == (Theme.rtl ? Key.LeftArrow : Key.RightArrow)) { root.skip(10); return accept; }
+            if (event.text == (Theme.rtl ? Key.RightArrow : Key.LeftArrow)) { root.skip(-10); return accept; }
+            if (event.text == Key.UpArrow) { root.change-volume(0.05); return accept; }
+            if (event.text == Key.DownArrow) { root.change-volume(-0.05); return accept; }
+            if (event.text == Key.PageDown) { root.step(1); return accept; }
+            if (event.text == Key.PageUp) { root.step(-1); return accept; }
+            if (event.text == "+" || event.text == "=") { root.change-speed(1); return accept; }
+            if (event.text == "-") { root.change-speed(-1); return accept; }
+            if (event.text == "0") { root.change-speed(0); return accept; }
+            if (!event.modifiers.control && (event.text == "m" || event.text == "ь" || event.text == "צ")) { root.muted = !root.muted; root.volume-changed(); return accept; }
+            if (event.text == Key.F11 || event.text == "f" || event.text == "а" || event.text == "כ") { root.toggle-full(); return accept; }
+            if (event.text == Key.Escape && root.full) { root.toggle-full(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            padding-bottom: root.full ? 0px : bar.height;
+            menus := MenuBar {
+                shown: root.menu-bar && !root.full;
+                switched => { root.menu-bar = !root.menu-bar; root.menu-bar-switched(root.menu-bar); }
+                closed => { keys.focus(); }
+                menus: [
+                    { title: @tr("File"), entries: [
+                        { id: "open", text: @tr("Open…"), note: "Ctrl+O" },
+                        { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                    ] },
+                    { title: @tr("Playback"), entries: [
+                        { id: "toggle", text: root.playing ? @tr("Pause") : @tr("Play"), note: @tr("Space"), off: !root.opened },
+                        { id: "back", text: @tr("Ten seconds back"), note: Theme.rtl ? "→" : "←", off: !root.opened },
+                        { id: "forward", text: @tr("Ten seconds forward"), note: Theme.rtl ? "←" : "→", off: !root.opened },
+                        { id: "previous", text: @tr("Previous"), note: "PgUp", off: !root.several, line: true },
+                        { id: "next", text: @tr("Next"), note: "PgDn", off: !root.several },
+                        { id: "faster", text: @tr("Faster"), note: "+", off: !root.opened, line: true },
+                        { id: "slower", text: @tr("Slower"), note: "-", off: !root.opened },
+                        { id: "normal", text: @tr("Normal speed"), note: "0", off: !root.opened },
+                    ] },
+                    { title: @tr("Sound"), checks: true, entries: root.sounds },
+                    { title: @tr("Subtitles"), checks: true, entries: root.texts },
+                    { title: @tr("View"), checks: true, entries: [
+                        { id: "full", text: @tr("Full screen"), note: "F11" },
+                        { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true },
+                    ] },
+                ];
+                chosen-in(menu, id) => {
+                    if (menu == 2) { root.pick-track(true, id); }
+                    else if (menu == 3) { root.pick-track(false, id); }
+                    else if (id == "open") { root.open(); }
+                    else if (id == "quit") { root.quit(); }
+                    else if (id == "toggle") { root.toggle(); }
+                    else if (id == "back") { root.skip(-10); }
+                    else if (id == "forward") { root.skip(10); }
+                    else if (id == "previous") { root.step(-1); }
+                    else if (id == "next") { root.step(1); }
+                    else if (id == "faster") { root.change-speed(1); }
+                    else if (id == "slower") { root.change-speed(-1); }
+                    else if (id == "normal") { root.change-speed(0); }
+                    else if (id == "full") { root.toggle-full(); }
+                    else if (id == "menu-bar") { menus.switch(); }
+                }
+            }
+            view := Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                changed width => { root.report-size(); }
+                changed height => { root.report-size(); }
+                init => { root.report-size(); }
+                // The pictures come in the right size, except for a moment after a change.
+                if root.has-picture: Image {
+                    source: root.picture;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: contain;
+                    accessible-role: image;
+                    accessible-label: root.name;
+                }
+                touch := TouchArea {
+                    mouse-cursor: root.full && !root.controls ? none : default;
+                    moved => { root.show-controls(); }
+                    changed mouse-x => { root.show-controls(); }
+                    changed mouse-y => { root.show-controls(); }
+                    clicked => { keys.focus(); root.show-controls(); if (root.has-picture) { root.toggle(); } }
+                    double-clicked => { root.toggle-full(); }
+                    scroll-event(event) => { root.change-volume(event.delta-y > 0 ? 0.05 : -0.05); accept }
+                }
+                if !root.has-picture || root.note != VideoNote.none: VerticalLayout {
+                    alignment: center;
+                    spacing: 12px;
+                    padding: 20px;
+                    if root.opened && root.note == VideoNote.none: HorizontalLayout {
+                        alignment: center;
+                        Icon { icon: Icons.audio; size: Theme.font-size * 6; ink: Theme.dim; }
+                    }
+                    if root.opened && root.note == VideoNote.none: Label { horizontal-alignment: center; text: root.name; font-size: Theme.font-size * 1.4; }
+                    if root.opened && root.note == VideoNote.none && root.artist != "": Label { horizontal-alignment: center; text: root.artist; color: Theme.dim; }
+                    if !root.opened || root.note != VideoNote.none: Paragraph {
+                        horizontal-alignment: center;
+                        color: root.has-picture ? #ccc : Theme.dim;
+                        text: !root.opened ? @tr("Nothing is open")
+                            : root.note == VideoNote.missing ? @tr("This file cannot be opened")
+                            : root.note == VideoNote.unreadable ? @tr("This file is broken or neither video nor sound")
+                            : root.note == VideoNote.codec ? @tr("A part of this file needs something that is not installed: {}. The package “gst-plugins-bad” knows more kinds of files.", root.codec)
+                            : @tr("Playing did not work");
+                    }
+                    if !root.opened: HorizontalLayout {
+                        alignment: center;
+                        Button { primary: true; text: @tr("Open"); clicked => { root.open(); } }
+                    }
+                }
+            }
+        }
+        // Over the picture in full screen, so that it does not change its size every time.
+        bar := Controls {
+            y: parent.height - self.height;
+            visible: !root.full || root.controls;
+            opened: root.opened;
+            several: root.several;
+            playing: root.playing;
+            full: root.full;
+            elapsed: root.elapsed;
+            length: root.length;
+            place <=> root.place;
+            volume <=> root.volume;
+            muted <=> root.muted;
+            speed: root.speed;
+            toggle => { root.toggle(); }
+            step(by) => { root.step(by); }
+            jump(to) => { root.jump(to); }
+            volume-changed => { root.volume-changed(); }
+            normal-speed => { root.change-speed(0); }
+            toggle-full => { root.toggle-full(); }
+            used => { root.show-controls(); }
+            done => { keys.focus(); }
+        }
+    }
+    if Chooser.shown: ChooserDialog { }
+    function report-size() { root.resized(view.width / 1phx, view.height / 1phx); }
+}

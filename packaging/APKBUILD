@@ -28,6 +28,8 @@ makedepends="
 	cargo
 	fontconfig-dev
 	freetype-dev
+	gst-plugins-base-dev
+	gstreamer-dev
 	libxkbcommon-dev
 	linux-pam-dev
 	wayland-dev
@@ -45,6 +47,7 @@ subpackages="
 	rde-settings:_settings
 	rde-software:_software
 	rde-terminal:_terminal
+	rde-video:_video
 	$pkgname-fonts-cjk:_cjk:noarch
 	$pkgname-doc
 	"
@@ -186,6 +189,14 @@ _software() {
 	_entry rde-software
 	_root rde-packages packages
 	install -Dm644 -t "$subpkgdir"/usr/share/xdg-desktop-portal "$builddir"/data/rde-portals.conf
+}
+
+# Not among the dependencies of the desktop: the decoders need some 90 MB.
+_video() {
+	pkgdesc="Rusted DE: video player"
+	depends="gst-libav gst-plugins-base gst-plugins-good gst-plugins-ugly"
+	_program rde-video
+	_entry rde-video
 }
 
 _artwork() {

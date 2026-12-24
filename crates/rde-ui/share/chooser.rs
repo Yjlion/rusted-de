@@ -1,4 +1,5 @@
-//! The dialog for opening and saving files.
+//! The dialog for opening and saving files. Every program that uses it takes this file into
+//! its own crate, because the types of its window are made there.
 
 use crate::{Chooser, ChooserRow, common};
 use rde_common::{sort::natural, xdg};

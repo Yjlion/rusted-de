@@ -233,6 +233,7 @@ export component Slider inherits Rectangle {
     in property <float> step: 0.05;
     in-out property <float> value;
     in property <string> hint;
+    in property <bool> enabled: true;
     callback changed(float);   // while dragging
     callback released(float);  // once, at the end
 
@@ -246,6 +247,8 @@ export component Slider inherits Rectangle {
     }
     forward-focus: scope;
     accessible-role: slider;
+    accessible-enabled: enabled;
+    opacity: enabled ? 1 : 0.4;
     accessible-label: hint;
     accessible-value: value;
     accessible-value-minimum: minimum;
@@ -275,6 +278,7 @@ export component Slider inherits Rectangle {
         border-color: Theme.accent;
     }
     scope := FocusScope {
+        enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == Key.UpArrow || event.text == (Theme.rtl ? Key.LeftArrow : Key.RightArrow)) {
                 root.set(root.value + root.step);
@@ -290,6 +294,7 @@ export component Slider inherits Rectangle {
         }
     }
     touch := TouchArea {
+        enabled: root.enabled;
         moved => { if (self.pressed) { root.pointer-at(self.mouse-x); } }
         pointer-event(event) => {
             if (event.button == PointerEventButton.left) {
@@ -638,6 +643,8 @@ export component MenuBar inherits Rectangle {
     // The keys that show and hide the bar.
     out property <string> toggle-keys: root.with-shift ? "Ctrl+Shift+M" : "Ctrl+M";
     callback chosen(string);
+    // The same with the number of the menu, for entries whose ids come from elsewhere.
+    callback chosen-in(int, string);
     // A menu is about to show: time to find out what is possible now.
     callback opening();
     callback switched(bool);
@@ -678,7 +685,7 @@ export component MenuBar inherits Rectangle {
             index: i;
             wanted: root.wanted;
             asked: root.asked;
-            chosen(id) => { root.chosen(id); }
+            chosen(id) => { root.chosen(id); root.chosen-in(i, id); }
             opening => { root.opening(); }
             closed => { root.closed(); }
             turn(by) => {

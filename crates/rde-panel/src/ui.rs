@@ -1,4 +1,5 @@
 use crate::apps::{self, TaskIcons};
+use crate::inhibit;
 use crate::login1;
 use crate::notify::{self, Notification, Request};
 use crate::system::{self, Volume};
@@ -68,6 +69,8 @@ struct Panel {
     osd_timer: Timer,
     network: connect::Network,
     bluetooth: connect::Bluetooth,
+    /// A program shows something that nobody touches the computer for.
+    keep_on: Cell<bool>,
 }
 
 thread_local! {
@@ -118,8 +121,19 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         osd_timer: Timer::default(),
         network: connect::Network::default(),
         bluetooth: connect::Bluetooth::default(),
+        keep_on: Cell::new(false),
     });
     PANEL.set(Some(panel.clone()));
+    inhibit::serve(&panel.bus, |keep_on| {
+        on_ui_thread(move |panel| {
+            panel.keep_on.set(keep_on);
+            panel.watch_idle();
+            if keep_on {
+                // They may be off already, and nobody would tell us to switch them on.
+                rde_layer::power_screens(true);
+            }
+        })
+    });
     look::apply(&panel.config.borrow());
     // Inherited ones may be others than the last time; without any there is nothing to tell.
     if proxy::inherited().iter().any(|value| !value.is_empty()) {
@@ -334,7 +348,10 @@ impl Panel {
 
     /// Switches the screens off when nobody is there. The compositor watches for that.
     fn watch_idle(&self) {
-        let minutes = self.config.borrow().power.screen_off;
+        let minutes = match self.keep_on.get() {
+            true => 0,
+            false => self.config.borrow().power.screen_off,
+        };
         rde_layer::on_idle(Duration::from_secs(u64::from(minutes) * 60), |idle| {
             let Some(panel) = panel() else { return };
             if idle && panel.config.borrow().power.lock && system::can_lock() {

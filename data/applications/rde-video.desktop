@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Video player
+Name[es]=Reproductor de vídeo
+Name[fr]=Lecteur vidéo
+Name[de]=Videoplayer
+Name[pt_BR]=Reprodutor de vídeo
+Name[ru]=Видеоплеер
+Name[zh_CN]=视频播放器
+Name[ja]=動画プレーヤー
+Name[he]=נגן וידאו
+Name[yi]=ווידעאָ־שפּילער
+Comment=Play films and music
+Comment[es]=Reproducir películas y música
+Comment[fr]=Lire des films et de la musique
+Comment[de]=Filme und Musik abspielen
+Comment[pt_BR]=Reproduzir filmes e músicas
+Comment[ru]=Просмотр фильмов и прослушивание музыки
+Comment[zh_CN]=播放影片和音乐
+Comment[ja]=動画や音楽を再生する
+Comment[he]=ניגון סרטים ומוזיקה
+Comment[yi]=שפּילן פֿילמען און מוזיק
+Exec=rde-video %F
+Icon=rde-video
+Categories=AudioVideo;Video;Player;
+StartupNotify=false
+MimeType=video/mp4;video/x-m4v;video/x-matroska;video/webm;video/x-msvideo;video/vnd.avi;video/quicktime;video/mpeg;video/ogg;video/x-ms-wmv;video/x-flv;video/3gpp;video/mp2t;video/x-ogm+ogg;video/x-theora+ogg;audio/mpeg;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/opus;audio/flac;audio/x-flac;audio/x-wav;audio/vnd.wave;audio/wav;audio/mp4;audio/aac;audio/x-ms-wma;audio/x-matroska;

@@ -3,6 +3,7 @@
 
 mod calculator;
 mod characters;
+#[path = "../../rde-ui/share/chooser.rs"]
 mod chooser;
 mod common;
 mod editor;

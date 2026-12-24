@@ -1,7 +1,7 @@
 # Packages of the live system, besides their dependencies.
 alpine-base alpine-conf busybox-openrc doas kbd-bkeymaps
 linux-lts kmod eudev eudev-openrc udev-init-scripts-openrc
-rusted-de rusted-de-doc rusted-de-fonts-cjk
+rusted-de rusted-de-doc rusted-de-fonts-cjk rde-video
 greetd-openrc elogind-openrc polkit-openrc dbus-openrc
 udisks2 xwayland libnotify
 

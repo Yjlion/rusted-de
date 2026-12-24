@@ -141,7 +141,7 @@ def icon_theme():
         "rde-calculator": (TEAL, "calculator"), "rde-editor": (RUST, "pen"), "rde-viewer": (GREEN, "image"),
         "rde-characters": (PURPLE, "omega"), "rde-keyboard": (SLATE, "keyboard"), "rde-software": (PINK, "bag"),
         "rde-screenshot": (PURPLE, "camera"), "rde-magnifier": (TEAL, "zoom-in"), "rde-logs": (SLATE, "list"),
-        "rde-services": (GREEN, "gear"),
+        "rde-services": (GREEN, "gear"), "rde-video": (PURPLE, "play"),
     }
     # Names other programs use for the same things.
     apps |= {
@@ -149,7 +149,7 @@ def icon_theme():
         "accessories-calculator": apps["rde-calculator"], "accessories-text-editor": apps["rde-editor"],
         "image-viewer": apps["rde-viewer"], "accessories-character-map": apps["rde-characters"],
         "preferences-desktop-keyboard": apps["rde-keyboard"], "system-software-install": apps["rde-software"],
-        "web-browser": (BLUE, "world"), "internet-mail": (TEAL, "mail"), "multimedia-player": (PURPLE, "play"),
+        "web-browser": (BLUE, "world"), "internet-mail": (TEAL, "mail"), "multimedia-player": apps["rde-video"],
         "help-browser": (BLUE, "help"), "system-users": (GREEN, "users"), "office-calendar": (RUST, "calendar"),
         "preferences-desktop-wallpaper": (GREEN, "image"), "preferences-desktop-display": (BLUE, "display"),
         "preferences-desktop-sound": (OCHRE, "volume"), "preferences-desktop-locale": (TEAL, "world"),
