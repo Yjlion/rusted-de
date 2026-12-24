@@ -3622,7 +3622,7 @@ dependencies = [
 
 [[package]]
 name = "rde-polkit-agent"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "futures-channel",
  "rde-common",

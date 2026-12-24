@@ -26,8 +26,29 @@ the output of `aplay -l`. Newer laptops need the package `sof-firmware`.
 The program needs polkit: `rc-service polkit status`. Only members of `wheel` can
 answer: `addgroup NAME wheel`, then log in again.
 
-**Wi-Fi says that your account may not change it.**
-`addgroup NAME netdev`, then log in again.
+**Settings says that your account may not change the network.**
+`addgroup NAME plugdev`, then log in again.
+
+**There is no button for the network in the panel.**
+It needs NetworkManager: `doas rde-setup --network`, then restart. It can also be switched off
+in Settings, Panel.
+
+**Wi-Fi finds no networks.**
+The computer may need firmware; `dmesg | grep firmware` names the missing file. The packages
+start with `linux-firmware-`. A key or switch on the computer can also turn Wi-Fi off;
+Settings, Network says so.
+
+**There is no button for Bluetooth.**
+Run `doas rde-setup --bluetooth`. If Settings, Bluetooth then finds no adapter, its firmware
+may be missing: try `linux-firmware-qca`, `linux-firmware-rtl_bt` or `linux-firmware-ar3k`.
+
+**A film stutters or does not play.**
+If a part is missing, the player says which. If it stutters, the processor is too slow for this
+film; try one with a smaller picture, or in H.264 instead of H.265 or AV1.
+
+**Remote login does not work.**
+Settings, Remote login shows the address. Both computers have to be in the same network. On the
+live CD a new password has to be chosen first.
 
 **The picture while starting is missing, or the computer hangs behind it.**
 Press Esc to see the messages. To start without it, remove `splash` from the kernel options
@@ -60,5 +81,5 @@ Previews show PNG, JPEG, GIF, WebP and BMP up to 40 MB, in the icon view only.
 
 ## What is missing
 
-There are no tray icons, no Bluetooth, no printer setup and no graphical installer. The
+There are no tray icons, no printer setup, no settings for VPNs and no graphical installer. The
 panel is on one screen only. Files cannot open archives.

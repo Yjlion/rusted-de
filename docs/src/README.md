@@ -12,10 +12,12 @@ in case. What has to run all the time is a short, fixed list, described in
 You get:
 
 - a login screen,
-- a panel with menu, open windows, calendar, volume, battery and notifications,
+- a panel with menu, open windows, calendar, network, Bluetooth, volume, battery and
+  notifications,
 - a file manager with trash, previews and removable drives,
 - a terminal with tabs,
-- settings for the look, languages, keyboard, screens, sound, network, time and more,
+- a video player, an editor, a calculator, a magnifier and other small programs,
+- settings for the look, languages, keyboard, screens, sound, network, services and more,
 - ten languages, two of them written from right to left.
 
 It works without a usable graphics card.
