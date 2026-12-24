@@ -9,6 +9,7 @@ license = "GPL-3.0-only"
 
 [workspace.dependencies]
 rde-common = { path = "crates/rde-common" }
+rde-connect = { path = "crates/rde-connect" }
 rde-keys = { path = "crates/rde-keys" }
 rde-packages = { path = "crates/rde-packages" }
 rde-layer = { path = "crates/rde-layer" }

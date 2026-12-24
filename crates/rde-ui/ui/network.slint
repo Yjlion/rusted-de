@@ -1,0 +1,108 @@
+// The networks in range, for the panel and the settings.
+import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Item } from "widgets.slint";
+
+export enum ConnectFailed { none, password, not-found, not-allowed, other }
+
+export struct Network {
+    name: string,
+    secured: bool,
+    // Needs more than a password.
+    enterprise: bool,
+    connected: bool,
+    known: bool,
+    strength: int,
+}
+
+export component NetworkList inherits VerticalLayout {
+    in property <[Network]> networks;
+    // The name of the one that is being connected.
+    in property <string> connecting;
+    in-out property <ConnectFailed> failed;
+    // Also offers to forget and to change saved networks.
+    in property <bool> manage;
+    callback connect(int, string);
+    callback disconnect(int);
+    callback forget(int);
+    callback change(int);
+    // The field for the password has gone, and the focus with it.
+    callback field-closed();
+    callback escape();
+    changed connecting => { if (root.connecting == "" && root.failed == ConnectFailed.none) { root.field-closed(); } }
+    property <string> open-name;
+    property <string> secret;
+
+    for network[i] in root.networks: VerticalLayout {
+        property <bool> open: root.open-name == network.name;
+        // Also when the saved password turned out to be wrong.
+        property <bool> ask: !network.connected && network.secured && !network.enterprise
+            && (!network.known || root.failed == ConnectFailed.password);
+        Item {
+            height: Theme.control * 1.2;
+            hint: network.name;
+            active: parent.open;
+            clicked => {
+                root.secret = "";
+                root.field-closed();
+                root.failed = ConnectFailed.none;
+                root.open-name = parent.open ? "" : network.name;
+            }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 10px;
+                VerticalLayout {
+                    layout-order: Theme.rtl ? 4 : 1;
+                    alignment: center;
+                    Icon { icon: Icons.wifi; opacity: 0.35 + 0.65 * network.strength / 100; ink: network.connected ? Theme.accent : Theme.text; }
+                }
+                Label { layout-order: Theme.rtl ? 3 : 2; text: network.name; horizontal-stretch: 1; min-width: 0; font-weight: network.connected ? 600 : 400; }
+                Label {
+                    layout-order: Theme.rtl ? 2 : 3;
+                    color: Theme.dim;
+                    font-size: Theme.small;
+                    text: root.connecting == network.name ? @tr("Connecting…") : network.connected ? @tr("Connected") : network.known ? @tr("Saved") : "";
+                }
+                VerticalLayout { layout-order: Theme.rtl ? 1 : 4; alignment: center; Icon { icon: network.secured ? Icons.lock : ""; size: Theme.font-size; ink: Theme.dim; } }
+            }
+        }
+        if self.open: VerticalLayout {
+            padding: 6px;
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 6px;
+            property <string> problem: network.enterprise && !network.known ? @tr("This company network has to be set up by hand.")
+                : root.failed == ConnectFailed.password ? @tr("The password is wrong.")
+                : root.failed == ConnectFailed.not-found ? @tr("The network does not answer.")
+                : root.failed == ConnectFailed.not-allowed ? @tr("Your account may not change the network.")
+                : root.failed == ConnectFailed.other ? @tr("Connecting did not work.") : "";
+            if self.problem != "": Paragraph { text: parent.problem; color: Theme.dim; font-size: Theme.small; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: ask ? stretch : Theme.row-end;
+                if ask: TextField {
+                    layout-order: Theme.rtl ? 4 : 1;
+                    horizontal-stretch: 1;
+                    password: true;
+                    placeholder: @tr("Password");
+                    init => { root.secret = ""; self.focus(); }
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) { root.escape(); return accept; }
+                        reject
+                    }
+                    edited(text) => { root.secret = text; }
+                    accepted(text) => { if (text.character-count >= 8 && root.connecting == "") { root.connect(i, text); } }
+                }
+                if network.known && root.manage: Button { layout-order: Theme.rtl ? 3 : 2; text: @tr("Forget"); clicked => { root.forget(i); } }
+                if network.known && root.manage: Button { layout-order: Theme.rtl ? 2 : 3; text: @tr("Address…"); clicked => { root.change(i); } }
+                if network.connected: Button { layout-order: Theme.rtl ? 1 : 4; text: @tr("Disconnect"); clicked => { root.disconnect(i); } }
+                if !network.connected && !(network.enterprise && !network.known): Button {
+                    layout-order: Theme.rtl ? 1 : 4;
+                    primary: true;
+                    text: @tr("Connect");
+                    enabled: root.connecting == "" && (!ask || root.secret.character-count >= 8);
+                    clicked => { root.connect(i, ask ? root.secret : ""); }
+                }
+            }
+        }
+    }
+}

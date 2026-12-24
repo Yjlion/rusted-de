@@ -1,12 +1,15 @@
 use crate::displays::{self, SCALES};
 use crate::keyboards;
-use crate::network::{self, Event, Failure, Request, State as WifiState};
+use crate::network;
 use crate::sound::{self, Devices};
 use crate::system::{self, Outcome};
 use rde_common::config::{Config, Edge, Theme as Shade, parse_color};
 use rde_common::desktop::{self, App as Program};
 use rde_common::proxy::{self, Mode, Proxy};
 use rde_common::{apply_theme, battery, locale, log, mime, time, xdg};
+use rde_connect::network::{
+    Absent, Details, Event, Failure, Network as Found, Request, State as NetworkState,
+};
 use rde_users::{Refusal, valid_name};
 use slint::{ComponentHandle, Model as _, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
@@ -76,8 +79,9 @@ struct App {
     outputs: RefCell<Vec<displays::Output>>,
     trial: RefCell<Option<Trial>>,
     devices: RefCell<Devices>,
-    wifi: RefCell<Option<Sender<Request>>>,
-    networks: RefCell<Vec<network::Network>>,
+    connections: RefCell<Option<Sender<Request>>>,
+    network: RefCell<NetworkState>,
+    details: RefCell<Details>,
     /// Runs only while a page shows something that changes by itself.
     timer: Timer,
     message: Timer,
@@ -129,8 +133,9 @@ pub fn run(page: Page) -> Result<(), Box<dyn Error>> {
         outputs: RefCell::default(),
         trial: RefCell::default(),
         devices: RefCell::default(),
-        wifi: RefCell::default(),
-        networks: RefCell::default(),
+        connections: RefCell::default(),
+        network: RefCell::default(),
+        details: RefCell::default(),
         timer: Timer::default(),
         message: Timer::default(),
         shown: Cell::new(None),
@@ -206,34 +211,73 @@ impl App {
                 })
             })
         });
-        model.on_scan(|| {
+        model.on_scan(|| with(|app| app.scan()));
+        model.on_connect(|index, password| {
             with(|app| {
-                app.model().set_scanning(true);
-                app.wifi(Request::Scan);
+                let network = app.network.borrow().networks.get(index as usize).cloned();
+                if let Some(network) = network {
+                    app.connecting(&network.name);
+                    app.ask(Request::Connect { network, password: password.into() });
+                }
             })
         });
-        model.on_connect(|index, passphrase| {
+        model.on_connect_hidden(|name, password| {
             with(|app| {
-                let network = app.networks.borrow().get(index as usize).cloned();
+                let Some(device) = app.network.borrow().wifi_device.clone() else { return };
+                app.connecting(&name);
+                app.model().set_task(Task::Busy);
+                let (name, password) = (name.into(), password.into());
+                app.ask(Request::ConnectHidden { device, name, password });
+            })
+        });
+        model.on_disconnect(|index| {
+            with(|app| {
+                let network = app.network.borrow().networks.get(index as usize).cloned();
                 if let Some(network) = network {
-                    app.model().set_connecting(network.name.as_str().into());
-                    app.model().set_connect_failed(Failed::None);
-                    app.wifi(Request::Connect {
-                        path: network.path,
-                        passphrase: passphrase.into(),
+                    app.ask(Request::Disconnect(network.device));
+                }
+            })
+        });
+        model.on_forget(|index| {
+            with(|app| {
+                let network = app.network.borrow().networks.get(index as usize).cloned();
+                if let Some(profile) = network.and_then(|network| network.profile) {
+                    app.ask(Request::Forget(profile));
+                }
+            })
+        });
+        model.on_switch_wifi(|on| with(|app| app.ask(Request::SwitchWifi(on))));
+        model.on_plug(|index, on| {
+            with(|app| {
+                let wire = app.network.borrow().wires.get(index as usize).cloned();
+                if let Some(wire) = wire {
+                    let (device, profile) = (wire.device, wire.profile);
+                    app.ask(if on {
+                        Request::Plug { device, profile }
+                    } else {
+                        Request::Disconnect(device)
                     });
                 }
             })
         });
-        model.on_disconnect(|| with(|app| app.wifi(Request::Disconnect)));
-        model.on_forget(|index| {
+        model.on_read_details(|cable, index| {
             with(|app| {
-                let known = app.networks.borrow().get(index as usize).and_then(|n| n.known.clone());
-                if let Some(path) = known {
-                    app.wifi(Request::Forget(path));
+                let (network, index) = (app.network.borrow().clone(), index as usize);
+                let profile = if cable {
+                    network.wires.get(index).and_then(|wire| wire.profile.clone())
+                } else {
+                    network.networks.get(index).and_then(|network| network.profile.clone())
+                };
+                if let Some(profile) = profile {
+                    app.ask(Request::Read(profile));
                 }
             })
         });
+        model.on_valid_details(|automatic, address, gateway, dns| {
+            let (address, gateway, dns) = (address.into(), gateway.into(), dns.into());
+            Details { automatic, address, gateway, dns, ..Details::default() }.valid()
+        });
+        model.on_save_details(|| with(App::save_details));
         model.on_valid_proxy(|text| proxy::address(&text).is_some());
         model.on_valid_exceptions(|text| proxy::exceptions(&text).is_some());
         model.on_proxy_has_login(|text| proxy::has_login(&text));
@@ -391,6 +435,8 @@ impl App {
         model.set_clock_24h(config.panel.clock_24h);
         model.set_quiet(config.panel.do_not_disturb);
         model.set_keyboard_button(config.panel.keyboard_button);
+        model.set_network_button(config.panel.network_button);
+        model.set_bluetooth_button(config.panel.bluetooth_button);
         let pinned = self.programs.borrow();
         model.set_pinned(crate::window::model(pinned.iter().map(|program| Pinned {
             name: program.name.as_str().into(),
@@ -450,6 +496,8 @@ impl App {
             panel.clock_24h = model.get_clock_24h();
             panel.do_not_disturb = model.get_quiet();
             panel.keyboard_button = model.get_keyboard_button();
+            panel.network_button = model.get_network_button();
+            panel.bluetooth_button = model.get_bluetooth_button();
             config.language = language.into();
             let input = &mut config.input;
             input.repeat_delay = model.get_repeat_delay().clamp(100, 2000) as u32;
@@ -481,8 +529,9 @@ impl App {
             Page::Display => self.load_outputs(),
             Page::Sound => self.load_sound(),
             Page::Network => {
-                self.refresh_network(Request::Scan);
-                self.every(4, || with(|app| app.refresh_network(Request::Refresh)));
+                self.show_wires();
+                self.scan();
+                self.every(4, || with(|app| app.ask(Request::Refresh)));
             }
             Page::Proxy => self.load_proxy(),
             Page::Remote => {
@@ -692,86 +741,148 @@ impl App {
 
     // --- Network ---
 
-    fn wifi(&self, request: Request) {
-        let mut wifi = self.wifi.borrow_mut();
-        let sender = wifi.get_or_insert_with(|| {
-            network::start(|event| {
+    fn ask(&self, request: Request) {
+        // They would pile up behind a connection attempt.
+        if matches!(request, Request::Refresh) && !self.model().get_connecting().is_empty() {
+            return;
+        }
+        let mut connections = self.connections.borrow_mut();
+        let sender = connections.get_or_insert_with(|| {
+            rde_connect::network::start(|event| {
                 post(move |app| match event {
-                    Event::State(state) => app.show_wifi(state),
+                    Event::State(state) => app.show_network(state),
                     Event::Connected(result) => app.connected(result),
+                    Event::Details(details) => app.show_details(details),
+                    Event::Saved(result) => app.saved(result),
                 })
             })
         });
         let _ = sender.send(request);
     }
 
-    fn refresh_network(&self, request: Request) {
-        self.model().set_wires(model(network::wires().into_iter().map(|wire| Wire {
-            name: wire.name.into(),
-            up: wire.up,
-            address: wire.address.into(),
-        })));
-        // The station is only known after the first answer.
-        if matches!(request, Request::Scan) {
-            self.wifi(Request::Refresh);
-        }
-        // Requests would pile up behind a connection attempt.
-        if self.model().get_connecting().is_empty() {
-            self.wifi(request);
-        }
-    }
-
-    fn connected(&self, result: Result<(), Failure>) {
-        self.model().set_connecting("".into());
-        self.model().set_connect_failed(match result {
-            Ok(()) => Failed::None,
-            Err(Failure::Passphrase) => Failed::Passphrase,
-            Err(Failure::Other) => Failed::Other,
+    fn scan(&self) {
+        self.model().set_scanning(true);
+        self.ask(Request::Scan);
+        // Nobody says when it is finished.
+        Timer::single_shot(Duration::from_secs(6), || {
+            with(|app| {
+                app.model().set_scanning(false);
+                app.ask(Request::Refresh);
+            })
         });
     }
 
-    fn show_wifi(&self, state: WifiState) {
-        let window_model = self.model();
-        let (networks, scanning) = match state {
-            WifiState::Ready { networks, scanning } => {
-                window_model.set_wifi(Wifi::Ready);
-                (networks, scanning)
-            }
-            WifiState::NoDevice => {
-                window_model.set_wifi(Wifi::NoDevice);
-                (Vec::new(), false)
-            }
-            WifiState::NotRunning => {
-                window_model.set_wifi(Wifi::NotRunning);
-                (Vec::new(), false)
-            }
-            WifiState::NotAllowed => {
-                window_model.set_wifi(Wifi::NotAllowed);
-                (Vec::new(), false)
-            }
+    fn connecting(&self, name: &str) {
+        self.model().set_connecting(name.into());
+        self.model().set_connect_failed(ConnectFailed::None);
+    }
+
+    fn connected(&self, result: Result<(), Failure>) {
+        let model = self.model();
+        let name = model.get_connecting();
+        model.set_connecting("".into());
+        model.set_connect_failed(match result {
+            Ok(()) => ConnectFailed::None,
+            Err(Failure::Password) => ConnectFailed::Password,
+            Err(Failure::NotFound) => ConnectFailed::NotFound,
+            Err(Failure::NotAllowed) => ConnectFailed::NotAllowed,
+            Err(Failure::Other) => ConnectFailed::Other,
+        });
+        // A hidden network has no row that could tell.
+        if model.get_task() == Task::Busy {
+            log!("{name}: {result:?}");
+            self.saved(result);
+        }
+    }
+
+    fn saved(&self, result: Result<(), Failure>) {
+        self.show_task(match result {
+            Ok(()) => Task::Done,
+            Err(Failure::NotAllowed) => Task::NotAllowed,
+            Err(_) => Task::Failed,
+        });
+    }
+
+    fn show_details(&self, details: Details) {
+        let model = self.model();
+        model.set_details_automatic(details.automatic);
+        model.set_details_address(details.address.as_str().into());
+        model.set_details_gateway(details.gateway.as_str().into());
+        model.set_details_dns(details.dns.as_str().into());
+        model.set_details_autoconnect(details.autoconnect);
+        model.set_details_name(details.name.as_str().into());
+        *self.details.borrow_mut() = details;
+    }
+
+    fn save_details(&self) {
+        let model = self.model();
+        let details = Details {
+            automatic: model.get_details_automatic(),
+            address: model.get_details_address().trim().into(),
+            gateway: model.get_details_gateway().trim().into(),
+            dns: model.get_details_dns().into(),
+            autoconnect: model.get_details_autoconnect(),
+            ..self.details.borrow().clone()
         };
-        window_model.set_scanning(scanning);
+        model.set_details_name("".into());
+        model.set_task(Task::Busy);
+        self.ask(Request::Save(details));
+    }
+
+    /// Those of NetworkManager can be changed; others are only shown.
+    fn show_wires(&self) {
+        let network = self.network.borrow();
+        let managed = network.wires.iter().map(|wire| Wire {
+            name: wire.name.as_str().into(),
+            plugged: wire.plugged,
+            connected: wire.connected,
+            managed: true,
+            address: wire.address.as_str().into(),
+        });
+        let mut others = network::wires();
+        others.retain(|wire| {
+            let known = network.wires.iter().any(|w| w.name == wire.name);
+            !known && !(wire.wireless && network.has_wifi)
+        });
+        let others = others.into_iter().map(|wire| Wire {
+            name: wire.name.into(),
+            plugged: wire.plugged,
+            connected: !wire.address.is_empty(),
+            managed: false,
+            address: wire.address.into(),
+        });
+        let rows: Vec<Wire> = managed.chain(others).collect();
+        if !self.model().get_wires().iter().eq(rows.iter().cloned()) {
+            self.model().set_wires(model(rows));
+        }
+    }
+
+    fn show_network(&self, state: Result<NetworkState, Absent>) {
+        let window_model = self.model();
+        window_model.set_wifi(match &state {
+            Ok(state) if state.has_wifi => Wifi::Ready,
+            Ok(_) => Wifi::NoDevice,
+            Err(Absent::NotRunning) => Wifi::NotRunning,
+            Err(Absent::NotAllowed) => Wifi::NotAllowed,
+        });
+        let state = state.unwrap_or_default();
+        if window_model.get_wifi_switch().row_data(0) != Some(state.wifi_on) {
+            window_model.set_wifi_switch(model([state.wifi_on]));
+        }
+        window_model.set_wifi_blocked(state.wifi_blocked);
+        let old = self.network.replace(state);
+        self.show_wires();
+        let network = self.network.borrow();
         // Replacing the rows would throw away a password being typed.
-        if *self.networks.borrow() == networks {
+        if old.networks == network.networks {
             return;
         }
-        let rows: Vec<Network> = networks
-            .iter()
-            .map(|network| Network {
-                name: network.name.as_str().into(),
-                secured: network.kind != "open",
-                enterprise: network.kind == "8021x",
-                connected: network.connected,
-                known: network.known.is_some(),
-                strength: network.strength,
-            })
-            .collect();
-        *self.networks.borrow_mut() = networks;
-        let old = window_model.get_networks();
-        let same = old.row_count() == rows.len()
-            && old.iter().zip(&rows).all(|(old, new)| old.name == new.name);
+        let rows: Vec<Network> = network.networks.iter().map(row).collect();
+        let shown = window_model.get_networks();
+        let same = shown.row_count() == rows.len()
+            && shown.iter().zip(&rows).all(|(old, new)| old.name == new.name);
         if same {
-            rows.into_iter().enumerate().for_each(|(i, row)| old.set_row_data(i, row));
+            rows.into_iter().enumerate().for_each(|(i, row)| shown.set_row_data(i, row));
         } else {
             window_model.set_networks(model(rows));
         }
@@ -1083,6 +1194,17 @@ impl App {
         self.message.start(TimerMode::SingleShot, Duration::from_secs(5), || {
             with(|app| app.model().set_task(Task::Idle))
         });
+    }
+}
+
+fn row(network: &Found) -> Network {
+    Network {
+        name: network.name.as_str().into(),
+        secured: network.secured,
+        enterprise: network.enterprise,
+        connected: network.connected,
+        known: network.profile.is_some(),
+        strength: network.strength,
     }
 }
 

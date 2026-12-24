@@ -23,7 +23,7 @@ Usage: rde-users COMMAND        passwords are read from standard input
   manage password NAME
   manage remove NAME keep|delete       what to do with the files";
 /// What a person at the computer needs, as `rde-setup` gives it.
-const GROUPS: [&str; 3] = ["audio", "video", "netdev"];
+const GROUPS: [&str; 4] = ["audio", "video", "netdev", "plugdev"];
 
 #[derive(Debug, PartialEq)]
 enum Task {
@@ -141,14 +141,16 @@ fn other_admin(name: &str) -> bool {
     list().iter().any(|user| user.admin && user.name != name)
 }
 
+/// Whether `/etc/passwd` or `/etc/group` has a line for this name.
+fn in_file(file: &str, name: &str) -> bool {
+    let text = fs::read_to_string(file).unwrap_or_default();
+    text.lines().any(|line| line.split(':').next() == Some(name))
+}
+
 fn add(name: &str, admin: bool, full_name: &str) -> Done {
     let password = read_password()?;
-    let taken = |file: &str| {
-        let text = fs::read_to_string(file).unwrap_or_default();
-        text.lines().any(|line| line.split(':').next() == Some(name))
-    };
     // Groups too: every user gets one of the same name.
-    if taken("/etc/passwd") || taken("/etc/group") {
+    if in_file("/etc/passwd", name) || in_file("/etc/group", name) {
         return Err(Refusal::Exists.into());
     }
     let home = format!("/home/{name}");
@@ -158,7 +160,8 @@ fn add(name: &str, admin: bool, full_name: &str) -> Done {
     }
     run("adduser", &["-D", "-g", full_name, "-h", &home, "-s", "/bin/sh", name])?;
     let rest = || -> Done {
-        for group in GROUPS {
+        // `plugdev` only exists where something needs it.
+        for group in GROUPS.into_iter().filter(|group| in_file("/etc/group", group)) {
             run("addgroup", &[name, group])?;
         }
         set_password(name, &password)?;

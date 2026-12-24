@@ -1,0 +1,10 @@
+[package]
+name = "rde-connect"
+description = "Talks to NetworkManager and BlueZ, for the panel and the settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rde-common.workspace = true
+zbus.workspace = true

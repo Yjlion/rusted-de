@@ -1,19 +1,20 @@
+import { Network, ConnectFailed } from "@rde/network.slint";
+
 // Everything the pages show and change. The program fills it in; pages call
 // `save` after changing a value that belongs to the configuration file.
 
 export enum Page { appearance, panel, language, keyboard, display, sound, network, proxy, remote, time, power, programs, users, about }
 // From `users-exists` on: why `rde-users` did not do something.
-export enum Task { idle, busy, done, refused, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
+export enum Task { idle, busy, done, refused, not-allowed, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
 export enum Wifi { looking, ready, no-device, not-running, not-allowed }
 export enum Remote { off, on, not-installed }
-export enum Failed { none, passphrase, other }
 export enum FileKind { web, mail, text, images, audio, video, documents, folders }
 
 export struct Pinned { name: string, on: bool }
 export struct Layout { name: string, code: string }
 export struct Output { name: string, description: string, on: bool, modes: [string], mode: int, scales: [string], scale: int }
-export struct Network { name: string, secured: bool, enterprise: bool, connected: bool, known: bool, strength: int }
-export struct Wire { name: string, up: bool, address: string }
+// `managed`: it can be changed here.
+export struct Wire { name: string, plugged: bool, connected: bool, managed: bool, address: string }
 export struct Person { name: string, full-name: string, admin: bool, you: bool }
 export struct Handler { kind: FileKind, options: [string], index: int }
 
@@ -47,6 +48,8 @@ export global Model {
     in-out property <bool> clock-24h;
     in-out property <bool> quiet;
     in-out property <bool> keyboard-button;
+    in-out property <bool> network-button;
+    in-out property <bool> bluetooth-button;
     in property <[Pinned]> pinned;
     callback pin(int, bool);
 
@@ -99,11 +102,28 @@ export global Model {
     in property <[Wire]> wires;
     in property <bool> scanning;
     in property <string> connecting;
-    in property <Failed> connect-failed;
+    in-out property <ConnectFailed> connect-failed;
+    // One value, so that it can be put back.
+    in property <[bool]> wifi-switch;
+    // By a key or switch on the computer.
+    in property <bool> wifi-blocked;
     callback scan();
     callback connect(int, string);
-    callback disconnect();
+    callback connect-hidden(string, string);
+    callback disconnect(int);
     callback forget(int);
+    callback switch-wifi(bool);
+    callback plug(int, bool);
+    // How a saved connection gets its address; the name is empty while nobody asks.
+    in-out property <string> details-name;
+    in-out property <bool> details-automatic;
+    in-out property <string> details-address;
+    in-out property <string> details-gateway;
+    in-out property <string> details-dns;
+    in-out property <bool> details-autoconnect;
+    callback read-details(bool, int);      // cable?, index
+    pure callback valid-details(bool, string, string, string) -> bool;
+    callback save-details();
 
     // Proxy
     // 0: as the session was started, 1: none, 2: the ones below

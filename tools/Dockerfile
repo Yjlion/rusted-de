@@ -9,3 +9,6 @@ RUN apk add --no-cache \
       xkeyboard-config mesa-dri-gallium strace \
       imagemagick wireplumber pipewire pipewire-tools \
       squashfs-tools xorriso mtools grub grub-bios grub-efi mdbook
+RUN apk add --no-cache \
+      gstreamer-dev gst-plugins-base-dev gst-plugins-good gst-libav gstreamer-tools \
+      networkmanager networkmanager-wifi bluez py3-dbusmock

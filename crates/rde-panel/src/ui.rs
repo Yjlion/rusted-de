@@ -17,6 +17,8 @@ use std::rc::Rc;
 use std::time::Duration;
 use zbus::blocking::Connection;
 
+mod connect;
+
 slint::include_modules!();
 
 const HISTORY: usize = 50;
@@ -64,6 +66,7 @@ struct Panel {
     /// The last level of the battery there was a warning about.
     warned: Cell<Option<i32>>,
     osd_timer: Timer,
+    network: connect::Network,
 }
 
 thread_local! {
@@ -112,6 +115,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         unread: Cell::new(0),
         warned: Cell::new(None),
         osd_timer: Timer::default(),
+        network: connect::Network::default(),
     });
     PANEL.set(Some(panel.clone()));
     look::apply(&panel.config.borrow());
@@ -232,6 +236,7 @@ impl Panel {
                 log!("rde-keyboard: {error}");
             }
         });
+        bar.on_network(|x| later(move |p| p.toggle_network(x)));
         bar.on_launch(|index| {
             if let Some(panel) = panel()
                 && let Some(app) = panel.favorites.borrow().get(index as usize)
@@ -272,6 +277,7 @@ impl Panel {
         self.tick();
         let volume = system::volume();
         self.show_volume(volume);
+        self.show_connection();
         Ok(())
     }
 
@@ -449,6 +455,7 @@ impl Panel {
     // Popups
 
     fn close_popup(&self) {
+        self.network.closed();
         if let Some(popup) = self.popup.take() {
             (popup.hide)();
         }

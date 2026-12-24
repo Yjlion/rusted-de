@@ -3270,6 +3270,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-connect"
+version = "0.3.0"
+dependencies = [
+ "rde-common",
+ "zbus",
+]
+
+[[package]]
 name = "rde-files"
 version = "0.3.0"
 dependencies = [
@@ -3342,6 +3350,7 @@ version = "0.3.0"
 dependencies = [
  "i-slint-core",
  "rde-common",
+ "rde-connect",
  "rde-layer",
  "rde-picture",
  "rde-ui",
@@ -3390,6 +3399,7 @@ name = "rde-settings"
 version = "0.3.0"
 dependencies = [
  "rde-common",
+ "rde-connect",
  "rde-services",
  "rde-ui",
  "rde-users",

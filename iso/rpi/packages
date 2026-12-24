@@ -12,7 +12,7 @@
 # udisks2 libnotify
 
 # Network
-# dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
+# networkmanager networkmanager-openrc networkmanager-wifi iwd iwd-openrc ca-certificates-bundle wireless-regdb
 # linux-firmware-brcm linux-firmware-cypress
 
 # Sound

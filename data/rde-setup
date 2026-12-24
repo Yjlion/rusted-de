@@ -11,28 +11,30 @@ usage() {
 	cat <<-EOF
 	Usage: rde-setup [OPTION]... [USER]...
 	Turns on the login screen and the services the desktop needs, and lets the
-	USERs use sound and Wi-Fi. Without USER: everybody with a home in /home.
+	USERs use sound and change the network. Without USER: everybody with a home in /home.
 
 	  --language CODE       language of the login screen: en es fr de pt_BR ru
 	                        zh_CN ja he yi
 	  --keyboard LAYOUT,..  keyboard layouts, such as de or us,il
-	  --wifi                use iwd for Wi-Fi (installs it if needed)
+	  --network             let NetworkManager take care of cables and Wi-Fi, so that the
+	                        panel and Settings can change them; installs it if needed
 	  --splash              show a picture while the computer starts and stops; changes
 	                        the kernel options of GRUB or syslinux
 	  --no-start            do not start the login screen now
-	  --undo                back to the text login
+	  --undo                back to the text login, and to the network as it was
 	EOF
 }
 
 say() { printf '%s\n' "rde-setup: $*"; }
 fail() { say "$*" >&2; exit 1; }
 
-language='' keyboard='' wifi='' splash='' start=yes undo='' users=''
+language='' keyboard='' network='' splash='' start=yes undo='' users=''
 while [ $# -gt 0 ]; do
 	case $1 in
 	--language) [ $# -gt 1 ] || fail "$1 needs a value"; language=$2; shift ;;
 	--keyboard) [ $# -gt 1 ] || fail "$1 needs a value"; keyboard=$2; shift ;;
-	--wifi) wifi=yes ;;
+	# The name it had when iwd did this alone.
+	--network | --wifi) network=yes ;;
 	--splash) splash=yes ;;
 	--no-start) start='' ;;
 	--undo) undo=yes ;;
@@ -106,7 +108,63 @@ splash_off() {
 	update_loader "$1"
 }
 
+# Only one program can take care of the network. All of this counts from the next start of
+# the computer, because somebody may be connected through the network right now.
+interfaces=/etc/network/interfaces
+iwd=/etc/iwd/main.conf
+nm=/etc/NetworkManager/conf.d/rusted-de.conf
+# Services that were on, with their runlevels.
+before=/var/lib/rusted-de/network-before
+network_on() {
+	if grep -Eqs '^[[:space:]]*iface[[:space:]].*[[:space:]]static' $interfaces; then
+		fail "$interfaces has fixed addresses, which would be lost. Take them out of the file, run this again, and enter them in Settings after the next start."
+	fi
+	apk info -e networkmanager networkmanager-wifi networkmanager-openrc iwd iwd-openrc >/dev/null ||
+		apk add networkmanager networkmanager-wifi networkmanager-openrc iwd iwd-openrc
+	mkdir -p "${before%/*}" "${nm%/*}" /etc/iwd
+	if [ ! -e $before ]; then
+		: >$before
+		for service in dhcpcd wpa_supplicant iwd; do
+			for level in /etc/runlevels/*/"$service"; do
+				[ -e "$level" ] || continue
+				level=${level%/*}
+				echo "$service ${level##*/}" >>$before
+			done
+		done
+		[ ! -e $interfaces ] || cp $interfaces $interfaces.before-rusted-de
+		[ ! -e $iwd ] || cp $iwd $iwd.before-rusted-de-network
+	fi
+	while read -r service level; do
+		[ "$service" = iwd ] || rc-update -q del "$service" "$level" 2>/dev/null || true
+	done <$before
+	# The service "networking" stays for the computer's own address.
+	[ ! -e $interfaces ] || printf 'auto lo\niface lo inet loopback\n' >$interfaces
+	# iwd finds and joins networks for NetworkManager, which gets the addresses.
+	printf '[device]\nwifi.backend=iwd\n' >$nm
+	printf '[General]\nEnableNetworkConfiguration=false\n' >$iwd
+	rc-update -q add iwd default
+	rc-update -q add networkmanager default
+	say "NetworkManager takes care of the network from the next start on"
+}
+network_off() {
+	[ -e $before ] || return 0
+	rc-update -q del networkmanager default 2>/dev/null || true
+	rc-update -q del iwd default 2>/dev/null || true
+	while read -r service level; do
+		rc-update -q add "$service" "$level" || true
+	done <$before
+	[ ! -e $interfaces.before-rusted-de ] || mv $interfaces.before-rusted-de $interfaces
+	if [ -e $iwd.before-rusted-de-network ]; then
+		mv $iwd.before-rusted-de-network $iwd
+	else
+		rm -f $iwd
+	fi
+	rm -f $nm $before
+	say "the network is as it was after the next restart"
+}
+
 if [ "$undo" ]; then
+	network_off
 	rc-update -q del greetd default 2>/dev/null || true
 	if [ -e "$backup" ]; then mv "$backup" "$greetd"; fi
 	rc-update -q del rde-splash sysinit 2>/dev/null || true
@@ -134,21 +192,10 @@ if ! rc-update show sysinit | grep -q "^ *udev "; then
 	setup-devd udev
 fi
 
-if [ "$wifi" ]; then
-	apk info -e iwd openresolv >/dev/null || apk add iwd openresolv
-	# wpa_supplicant would fight over the adapter.
-	rc-update -q del wpa_supplicant boot 2>/dev/null || true
-	rc-update -q del wpa_supplicant default 2>/dev/null || true
-	if ! grep -qs '^EnableNetworkConfiguration=true' /etc/iwd/main.conf; then
-		mkdir -p /etc/iwd
-		[ ! -e /etc/iwd/main.conf ] || cp /etc/iwd/main.conf /etc/iwd/main.conf.before-rusted-de
-		printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n' >/etc/iwd/main.conf
-	fi
-	rc-update -q add iwd default
-fi
+[ ! "$network" ] || network_on
 
 for user in $users; do
-	for group in audio video netdev; do
+	for group in audio video netdev plugdev; do
 		! getent group "$group" >/dev/null || addgroup "$user" "$group" >/dev/null
 	done
 	say "$user can use the desktop"
@@ -191,7 +238,6 @@ done
 
 if [ "$start" ]; then
 	say "starting the login screen"
-	[ ! "$wifi" ] || rc-service iwd start
 	for service in dbus elogind polkit greetd; do
 		rc-service --ifstopped "$service" start
 	done

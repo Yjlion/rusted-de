@@ -1,7 +1,8 @@
+import { NetworkList, Network, ConnectFailed } from "@rde/network.slint";
 import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
-import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote } from "model.slint";
+import { Model, Page, Task, Wifi, FileKind, Pinned, Layout, Output, Wire, Handler, Person, Remote } from "model.slint";
 import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, ColorDialog, PageFrame } from "parts.slint";
-export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote }
+export { Theme, Model, Page, Task, Wifi, ConnectFailed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote }
 
 // Which colour the dialog is about; it covers the whole window.
 global ColorChoice {
@@ -84,6 +85,8 @@ component PanelPage inherits PageFrame {
         SwitchLine { text: @tr("24-hour clock"); checked <=> Model.clock-24h; toggled => { Model.save(); } }
         SwitchLine { text: @tr("Do not disturb"); note: @tr("Keeps notifications in the list without showing them"); checked <=> Model.quiet; toggled => { Model.save(); } }
         SwitchLine { text: @tr("Button for the on-screen keyboard"); checked <=> Model.keyboard-button; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Network"); checked <=> Model.network-button; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Bluetooth"); note: @tr("Only on computers that have it"); checked <=> Model.bluetooth-button; toggled => { Model.save(); } }
     }
     Group {
         title: @tr("Programs on the panel");
@@ -208,71 +211,87 @@ component SoundPage inherits PageFrame {
     }
 }
 
+// Filled in by the page, shown above everything else.
+global HiddenNetwork { in-out property <bool> open; }
+
 component NetworkPage inherits PageFrame {
     title: @tr("Network");
-    property <string> open-name;
     if Model.wires.length > 0: Group {
-        title: @tr("Connections");
-        for wire in Model.wires: Fact {
+        title: @tr("Cable");
+        for wire[i] in Model.wires: Line {
             text: wire.name;
-            value: !wire.up ? @tr("Not connected") : wire.address == "" ? @tr("Connected, no address yet") : wire.address;
+            note: !wire.plugged ? @tr("Not connected") : wire.managed && !wire.connected ? @tr("Off") : wire.address == "" ? @tr("Connected, no address yet") : wire.address;
+            if wire.managed: Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Address…"); clicked => { Model.read-details(true, i); } }
+            if wire.managed && wire.plugged: Button { layout-order: Theme.rtl ? 1 : 2; text: wire.connected ? @tr("Disconnect") : @tr("Connect"); clicked => { Model.plug(i, !wire.connected); } }
         }
     }
-    if Model.wifi == Wifi.not-running: Paragraph { text: @tr("Wi-Fi needs the “iwd” service. The user guide shows how to install it."); color: Theme.dim; }
-    if Model.wifi == Wifi.not-allowed: Paragraph { text: @tr("Your account may not change Wi-Fi. Add it to the “netdev” group."); color: Theme.dim; }
+    if Model.wifi == Wifi.not-running: Paragraph { text: @tr("To change connections here, this computer needs NetworkManager. An administrator can set it up in a terminal with:"); color: Theme.dim; }
+    if Model.wifi == Wifi.not-running: Paragraph { text: "doas rde-setup --network"; }
+    if Model.wifi == Wifi.not-allowed: Paragraph { text: @tr("Your account may not change the network."); color: Theme.dim; }
     if Model.wifi == Wifi.no-device: Paragraph { text: @tr("No Wi-Fi adapter was found."); color: Theme.dim; }
     if Model.wifi == Wifi.ready: Group {
         title: @tr("Wi-Fi");
-        for network[i] in Model.networks: VerticalLayout {
-            Item {
-                height: Theme.control * 1.2;
-                hint: network.name;
-                active: root.open-name == network.name;
-                clicked => { root.open-name = root.open-name == network.name ? "" : network.name; }
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    spacing: 10px;
-                    VerticalLayout { layout-order: Theme.rtl ? 4 : 1; alignment: center; Icon { icon: Icons.wifi; opacity: 0.35 + 0.65 * network.strength / 100; ink: network.connected ? Theme.accent : Theme.text; } }
-                    Label { layout-order: Theme.rtl ? 3 : 2; text: network.name; horizontal-stretch: 1; min-width: 0; font-weight: network.connected ? 600 : 400; }
-                    Label {
-                        layout-order: Theme.rtl ? 2 : 3;
-                        color: Theme.dim;
-                        font-size: Theme.small;
-                        text: Model.connecting == network.name ? @tr("Connecting…") : network.connected ? @tr("Connected") : network.known ? @tr("Saved") : "";
-                    }
-                    VerticalLayout { layout-order: Theme.rtl ? 1 : 4; alignment: center; Icon { icon: network.secured ? Icons.lock : ""; size: Theme.font-size; ink: Theme.dim; } }
-                }
-            }
-            if root.open-name == network.name: Line {
-                note: network.enterprise && !network.known ? @tr("This company network has to be set up by hand.")
-                    : Model.connect-failed == Failed.passphrase ? @tr("The password is wrong.")
-                    : Model.connect-failed == Failed.other ? @tr("Connecting did not work.") : "";
-                if !network.connected && !network.known && network.secured && !network.enterprise: secret := TextField {
-                    layout-order: Theme.rtl ? 3 : 1;
-                    width: Theme.font-size * 14;
-                    password: true;
-                    placeholder: @tr("Password");
-                    init => { self.focus(); }
-                    accepted(text) => { Model.connect(i, text); }
-                    edited(text) => { root.secret-text = text; }
-                }
-                if network.known: Button { layout-order: Theme.rtl ? 3 : 1; text: @tr("Forget"); clicked => { Model.forget(i); } }
-                if network.connected: Button { layout-order: 2; text: @tr("Disconnect"); clicked => { Model.disconnect(); } }
-                if !network.connected && !(network.enterprise && !network.known): Button {
-                    layout-order: Theme.rtl ? 1 : 3;
-                    text: @tr("Connect");
-                    primary: true;
-                    enabled: Model.connecting == "" && (network.known || !network.secured || root.secret-text.character-count >= 8);
-                    clicked => { Model.connect(i, root.secret-text); }
-                }
-            }
+        for on in Model.wifi-switch: SwitchLine {
+            text: @tr("Use Wi-Fi");
+            note: Model.wifi-blocked ? @tr("It is off by a key or a switch on the computer.") : "";
+            checked: on;
+            toggled(new) => { Model.switch-wifi(new); }
         }
-        if Model.networks.length == 0: Line { note: Model.scanning ? @tr("Searching…") : @tr("No network in range."); }
-        Line { Button { text: Model.scanning ? @tr("Searching…") : @tr("Search again"); enabled: !Model.scanning; clicked => { Model.scan(); } } }
+        if Model.wifi-switch[0]: NetworkList {
+            manage: true;
+            networks: Model.networks;
+            connecting: Model.connecting;
+            failed <=> Model.connect-failed;
+            connect(i, password) => { Model.connect(i, password); }
+            disconnect(i) => { Model.disconnect(i); }
+            forget(i) => { Model.forget(i); }
+            change(i) => { Model.read-details(false, i); }
+        }
+        if Model.wifi-switch[0] && Model.networks.length == 0: Line { note: Model.scanning ? @tr("Searching…") : @tr("No network in range."); }
+        if Model.wifi-switch[0]: Line {
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Hidden network…"); clicked => { HiddenNetwork.open = true; } }
+            Button { layout-order: Theme.rtl ? 1 : 2; text: Model.scanning ? @tr("Searching…") : @tr("Search again"); enabled: !Model.scanning; clicked => { Model.scan(); } }
+        }
     }
-    property <string> secret-text;
-    changed open-name => { root.secret-text = ""; }
+}
+
+component HiddenNetworkDialog inherits Modal {
+    title: @tr("Hidden network");
+    dismissed => { HiddenNetwork.open = false; }
+    property <bool> valid: name.text != "" && (secret.text == "" || secret.text.character-count >= 8);
+    function go() {
+        if (root.valid) { Model.connect-hidden(name.text, secret.text); HiddenNetwork.open = false; }
+    }
+    name := TextField { placeholder: @tr("Name of the network"); accepted => { secret.focus(); } }
+    secret := TextField { placeholder: @tr("Password"); password: true; accepted => { root.go(); } }
+    Paragraph { text: @tr("Leave the password empty if the network has none."); color: Theme.dim; font-size: Theme.small; }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Connect"); primary: true; enabled: root.valid; clicked => { root.go(); } }
+    }
+    init => { name.focus(); }
+}
+
+component DetailsDialog inherits Modal {
+    title: Model.details-name;
+    card-width: 32 * Theme.font-size;
+    dismissed => { Model.details-name = ""; }
+    property <bool> valid: Model.valid-details(Model.details-automatic, Model.details-address, Model.details-gateway, Model.details-dns);
+    Group {
+        SwitchLine { text: @tr("Connect automatically"); checked <=> Model.details-autoconnect; }
+        SwitchLine { text: @tr("Get the address from the network"); checked <=> Model.details-automatic; }
+        if !Model.details-automatic: Line { text: @tr("Address"); TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "192.168.1.20/24"; text <=> Model.details-address; } }
+        if !Model.details-automatic: Line { text: @tr("Router"); TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "192.168.1.1"; text <=> Model.details-gateway; } }
+        Line { text: @tr("DNS servers"); note: Model.details-automatic ? @tr("Empty: those of the network") : ""; TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "9.9.9.9, 1.1.1.1"; text <=> Model.details-dns; } }
+    }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Apply"); primary: true; enabled: root.valid; clicked => { Model.save-details(); } }
+    }
 }
 
 component TimePage inherits PageFrame {
@@ -659,6 +678,7 @@ export component SettingsWindow inherits Window {
                 width: parent.width - 28px;
                 text: Model.task == Task.busy ? @tr("Waiting for permission…") : Model.task == Task.done ? @tr("Done")
                     : Model.task == Task.refused ? @tr("Not changed: permission was not given")
+                    : Model.task == Task.not-allowed ? @tr("Your account may not change this")
                     : Model.task == Task.users-exists ? @tr("This login name is taken")
                     : Model.task == Task.users-unknown ? @tr("This user no longer exists")
                     : Model.task == Task.users-last-admin ? @tr("One administrator has to remain")
@@ -691,6 +711,8 @@ export component SettingsWindow inherits Window {
         }
         init => { keep-files.focus(); }
     }
+    if HiddenNetwork.open: HiddenNetworkDialog { }
+    if Model.details-name != "": DetailsDialog { }
     if Model.confirming: Modal {
         title: @tr("Keep this display setting?");
         Paragraph { text: @tr("The old setting returns in {n} second." | "The old setting returns in {n} seconds." % Model.seconds-left); }

@@ -77,7 +77,7 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
 
     @test("nothing unexpected runs")
     def _():
-        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd dhcpcd-run-hook udevd
+        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd NetworkManager udevd
             getty login ash sh rde-session dbus-run-session labwc rde-panel rde-polkit-agent pipewire wireplumber
             pipewire-pulse ps awk sort logger Xwayland dconf-service""".split()
         names = vm.check("ps -o ppid,comm | awk '$1 != 2 && $2 != \"kthreadd\" { print $2 }' | sort -u").split()
