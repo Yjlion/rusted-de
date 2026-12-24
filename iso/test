@@ -367,20 +367,21 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         vm.send(ROOT / "iso/access-point", "/tmp/access-point")
         vm.check("doas sh /tmp/access-point Lighthouse sevenwaves >/tmp/access-point.log 2>&1 || "
                  "{ cat /tmp/access-point.log; false; }", 120)
+        card = vm.check("ls /sys/class/net | grep wlan")
         in_window("rde-settings network")
         vm.wait_for("pgrep -x rde-settings", 10)
         # The first search after a new device needs a while.
         time.sleep(12)
         vm.picture(pictures / "wifi-list.png")
-        assert "Lighthouse" in vm.check("doas iwctl station wlan1 get-networks"), \
+        assert "Lighthouse" in vm.check(f"doas iwctl station {card} get-networks"), \
             vm.run("doas iwctl device list; doas grep -E 'iwd|Network' /var/log/messages | grep -v MCS | tail -40")[1]
         vm.click(600, 349)
         vm.type("wrongwaves\n")
         time.sleep(12)
         vm.picture(pictures / "wifi-wrong.png")
-        assert vm.run("ip -4 -o addr show wlan1 | grep inet")[0] != 0
+        assert vm.run(f"ip -4 -o addr show {card} | grep inet")[0] != 0
         vm.type("sevenwaves\n")
-        vm.wait_for("ip -4 -o addr show wlan1 | grep -q 'inet 10\\.77\\.'", 40)
+        vm.wait_for(f"ip -4 -o addr show {card} | grep -q 'inet 10\\.77\\.'", 40)
         time.sleep(2)
         vm.picture(pictures / "wifi.png")
         vm.key("alt-f4")

@@ -21,9 +21,7 @@ OVMF = [
     "/usr/share/ovmf/OVMF.fd",
     "/usr/share/qemu/OVMF.fd",
 ]
-# Here the SSH server of the machine can be reached.
-SSH_PORT = 2222
-KEYS = {" ": "spc", "\n": "ret", "-": "minus", "=": "equal", ".": "dot", ",": "comma", "/": "slash",
+KEYS = {" ": "spc", "\t": "tab", "\n": "ret", "-": "minus", "=": "equal", ".": "dot", ",": "comma", "/": "slash",
         ";": "semicolon", "'": "apostrophe", "[": "bracket_left", "]": "bracket_right", "\\": "backslash"}
 SHIFTED = dict(zip('!@#$%^&*()_+{}|:"<>?~', "1 2 3 4 5 6 7 8 9 0 minus equal bracket_left bracket_right "
                    "backslash semicolon apostrophe comma dot slash grave_accent".split()))
@@ -41,6 +39,10 @@ class Machine:
         self.dir = tempfile.TemporaryDirectory(prefix="rde-vm-")
         base = Path(self.dir.name)
         self.size = size
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            # Here the SSH server of the machine can be reached.
+            self.ssh_port = free.getsockname()[1]
         command = [
             "qemu-system-x86_64", "-m", str(memory), "-smp", str(cpus), "-display", "none",
             "-smbios", "type=1,product=rde-test",
@@ -48,7 +50,7 @@ class Machine:
             "-serial", f"unix:{base}/serial,server=on,wait=off",
             "-vga", "none", "-device", f"VGA,xres={size[0]},yres={size[1]},vgamem_mb=32",
             "-device", "qemu-xhci", "-device", "usb-tablet",
-            "-nic", f"user,model=e1000,hostfwd=tcp:127.0.0.1:{SSH_PORT}-:22",
+            "-nic", f"user,model=e1000,hostfwd=tcp:127.0.0.1:{self.ssh_port}-:22",
             "-audiodev", f"wav,id=sound,path={base}/sound.wav",
             "-device", "intel-hda", "-device", "hda-output,audiodev=sound",
         ]
@@ -255,7 +257,7 @@ class Machine:
         ask.write_text(f"#!/bin/sh\necho {shlex.quote(password)}\n")
         ask.chmod(0o700)
         done = subprocess.run(
-            ["ssh", "-F", "none", "-p", str(SSH_PORT), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+            ["ssh", "-F", "none", "-p", str(self.ssh_port), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
              "-o", "PreferredAuthentications=password,keyboard-interactive", "-o", "NumberOfPasswordPrompts=1",
              "-o", "ConnectTimeout=10", "-o", "LogLevel=ERROR", f"{user}@127.0.0.1", command],
             env={**os.environ, "SSH_ASKPASS": str(ask), "SSH_ASKPASS_REQUIRE": "force"},

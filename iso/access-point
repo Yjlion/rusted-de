@@ -3,17 +3,41 @@
 # space of its own. As root in the live system: access-point NAME PASSWORD
 set -eu
 apk add -q hostapd iw busybox-extras
+# iwd makes the interfaces of every new radio anew. Ours is out of its reach before it looks.
+rc-service iwd stop
 modprobe mac80211_hwsim radios=2
-sleep 3
+sleep 2
 unshare -n sleep 100000 &
 space=$!
 sleep 1
-radio=$(iw dev | awk '/^phy#/ { p = $1 } END { sub("#", "", p); print p }')
-card=$(iw dev | awk '/Interface/ { i = $2 } END { print i }')
+radio=$(iw phy | awk '/^Wiphy/ { print $2; exit }')
 iw phy "$radio" set netns "$space"
-printf 'interface=%s\nssid=%s\nchannel=6\nhw_mode=g\nwpa=2\nwpa_key_mgmt=WPA-PSK\nrsn_pairwise=CCMP\nwpa_passphrase=%s\n' \
-	"$card" "$1" "$2" >/tmp/hostapd.conf
-printf 'interface %s\nstart 10.77.0.10\nend 10.77.0.20\nopt subnet 255.255.255.0\nopt router 10.77.0.1\n' "$card" >/tmp/udhcpd.conf
+nsenter -t "$space" -n sh -eu -s "$1" "$2" <<'EOF'
+card=$(iw dev | awk '/Interface/ { print $2; exit }')
+cat >/tmp/hostapd.conf <<END
+interface=$card
+ssid=$1
+channel=6
+hw_mode=g
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=$2
+END
+cat >/tmp/udhcpd.conf <<END
+interface $card
+start 10.77.0.10
+end 10.77.0.20
+opt subnet 255.255.255.0
+opt router 10.77.0.1
+END
 mkdir -p /var/lib/misc
 : >/var/lib/misc/udhcpd.leases
-nsenter -t "$space" -n sh -c "ip link set $card up; hostapd -B /tmp/hostapd.conf; ip addr add 10.77.0.1/24 dev $card; udhcpd /tmp/udhcpd.conf"
+ip link set "$card" up
+hostapd -B /tmp/hostapd.conf
+ip addr add 10.77.0.1/24 dev "$card"
+udhcpd /tmp/udhcpd.conf
+EOF
+rc-service iwd start
+# It gives up on Wi-Fi if a card appears while there is no iwd.
+rc-service networkmanager restart
