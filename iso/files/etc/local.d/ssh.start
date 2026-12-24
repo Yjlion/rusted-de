@@ -18,4 +18,6 @@ echo "live:$password" | chpasswd 2>/dev/null
   password: $password"
 	# Now, and above the question for the name.
 	printf '\n%s\n\n' "$text" | tee -a /etc/issue >/dev/console
+	# The consoles that are already waiting for a name start again, with this above.
+	pkill -x getty
 ) &

@@ -5,9 +5,9 @@ use crate::{Objects, Properties, Requests, error_name, flag, number, path, text,
 use std::collections::HashMap;
 use std::net::Ipv4Addr;
 use std::path::Path;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
-use zbus::blocking::{Connection, Proxy};
+use zbus::blocking::{Connection, MessageIterator, Proxy};
 use zbus::zvariant::{ObjectPath, OwnedObjectPath, OwnedValue, Value};
 
 const SERVICE: &str = "org.freedesktop.NetworkManager";
@@ -25,6 +25,7 @@ const DEVICE_UNMANAGED: u32 = 10;
 /// From here on a device is connecting, at the second one it is connected.
 const DEVICE_PREPARE: u32 = 40;
 const DEVICE_ACTIVATED: u32 = 100;
+const DEVICE_FAILED: u32 = 120;
 
 type Section = HashMap<String, OwnedValue>;
 type Profile = HashMap<String, Section>;
@@ -364,24 +365,24 @@ impl Client {
     }
 
     /// Waits until a connection stands or has failed.
-    fn wait(&self, active: &str, device: &str) -> Result<(), Failure> {
+    fn wait(&self, active: &str, failures: &Failures) -> Result<(), Failure> {
         const UP: u32 = 2;
         let end = Instant::now() + Duration::from_secs(60);
-        let state = |path: &str, interface: &str, name: &str| -> Option<u32> {
-            self.proxy(path, interface).ok()?.get_property(name).ok()
-        };
+        let state =
+            || -> Option<u32> { self.proxy(active, ACTIVE).ok()?.get_property("State").ok() };
         while Instant::now() < end {
-            match state(active, ACTIVE, "State") {
+            match state() {
                 Some(UP) => return Ok(()),
                 // Gone, or on its way down.
                 None | Some(3 | 4) => {
-                    let reason: Option<(u32, u32)> = self
-                        .proxy(device, DEVICE)
-                        .ok()
-                        .and_then(|device| device.get_property("StateReason").ok());
-                    return Err(explain(reason.map_or(0, |(_, reason)| reason)));
+                    let reason = failures.next(Duration::from_millis(500));
+                    return Err(explain(reason.unwrap_or(0)));
                 }
-                _ => std::thread::sleep(Duration::from_millis(300)),
+                _ => {
+                    if let Some(reason) = failures.next(Duration::from_millis(300)) {
+                        return Err(explain(reason));
+                    }
+                }
             }
         }
         Err(Failure::Other)
@@ -395,11 +396,12 @@ impl Client {
         begun: &dyn Fn(),
     ) -> Result<(), Failure> {
         if let Some(profile) = network.profile.as_deref().filter(|_| password.is_empty()) {
+            let failures = Failures::of(&network.device);
             let active = self
                 .activate(profile, &network.device, &network.access_point)
                 .map_err(|error| failure(&error))?;
             begun();
-            return self.wait(&active, &network.device);
+            return self.wait(&active, &failures);
         }
         // What the profile leaves out NetworkManager reads from the access point.
         let mut profile = Profile::new();
@@ -446,9 +448,10 @@ impl Client {
         point: &str,
         begun: &dyn Fn(),
     ) -> Result<(), Failure> {
+        let failures = Failures::of(device);
         let (saved, active) = self.add(profile, device, point).map_err(|error| failure(&error))?;
         begun();
-        let result = self.wait(&active, device);
+        let result = self.wait(&active, &failures);
         if result.is_err() {
             let _ = self.forget(&saved);
         }
@@ -480,6 +483,61 @@ impl Client {
             Ok(())
         };
         run().map_err(|error| failure(&error))
+    }
+}
+
+/// Why a device could not connect. NetworkManager forgets it within milliseconds, too fast
+/// for asking, so this has to listen from before the attempt.
+struct Failures {
+    bus: Option<Connection>,
+    reasons: Receiver<u32>,
+}
+
+impl Failures {
+    fn of(device: &str) -> Self {
+        let (sender, reasons) = channel();
+        let rule = format!(
+            "type='signal',sender='{SERVICE}',path='{device}',interface='{DEVICE}',\
+             member='StateChanged'"
+        );
+        let listen = || -> zbus::Result<Connection> {
+            let bus = Connection::system()?;
+            let messages = MessageIterator::from(&bus);
+            zbus::blocking::fdo::DBusProxy::new(&bus)?.add_match_rule(rule.as_str().try_into()?)?;
+            std::thread::spawn(move || {
+                for message in messages.map_while(Result::ok) {
+                    // Every other message has another shape.
+                    if let Ok((DEVICE_FAILED, _, reason)) =
+                        message.body().deserialize::<(u32, u32, u32)>()
+                        && sender.send(reason).is_err()
+                    {
+                        break;
+                    }
+                }
+            });
+            Ok(bus)
+        };
+        let bus = listen().inspect_err(|e| rde_common::log!("system bus: {e}")).ok();
+        Self { bus, reasons }
+    }
+
+    fn next(&self, patience: Duration) -> Option<u32> {
+        let before = Instant::now();
+        let reason = self.reasons.recv_timeout(patience).ok();
+        // Without a connection to the bus nobody sends, and the answer comes at once.
+        if reason.is_none() {
+            std::thread::sleep(patience.saturating_sub(before.elapsed()));
+        }
+        reason
+    }
+}
+
+impl Drop for Failures {
+    fn drop(&mut self) {
+        // This ends the thread, too.
+        if let Some(bus) = self.bus.take() {
+            let _ = bus.close();
+        }
     }
 }
 

@@ -307,8 +307,9 @@ impl Client {
 
     fn state(&self) -> Result<State, Absent> {
         let objects = Objects::load(&self.bus, SERVICE, "/").map_err(|error| {
-            // Without the service this is no news.
-            if !error_name(&error).ends_with(".ServiceUnknown") {
+            // Without the service this is no news. Under OpenRC, D-Bus tries `/bin/false`.
+            let name = error_name(&error);
+            if !name.ends_with(".ServiceUnknown") && !name.contains(".Spawn.") {
                 rde_common::log!("BlueZ: {error}");
             }
             Absent::NotRunning

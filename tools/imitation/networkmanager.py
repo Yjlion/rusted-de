@@ -107,7 +107,9 @@ def activate(_root, profile, device, point):
         "State": dbus.UInt32(2 if works else 4),
     }, [])
     if not works:
+        # The real one does not stay in this state, either.
         move(device, 120, 7)
+        move(device, 30)
         return active
     change(device, DEVICE, {"ActiveConnection": dbus.ObjectPath(active)})
     if device.path == RADIO:
