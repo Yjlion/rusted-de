@@ -111,11 +111,11 @@ msgstr "字符"
 msgid "Search in English, such as “arrow” or “euro”"
 msgstr "用英语搜索，例如“arrow”或“euro”"
 
-#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/notice.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint crates/rde-video/ui/video.slint
 msgid "Close"
 msgstr "关闭"
 
-#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
 msgid "Nothing found"
 msgstr "未找到任何内容"
 
@@ -127,61 +127,25 @@ msgstr "您用过的字符显示在这里"
 msgid "A click types the character, a right click copies it"
 msgstr "单击输入字符，右击复制"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
-msgid "Save as"
-msgstr "另存为"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Open"
-msgstr "打开"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/files.slint
-msgid "Parent folder"
-msgstr "上级文件夹"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
-msgid "You do not have permission"
-msgstr "您没有权限"
-
-#: crates/rde-apps/ui/chooser.slint
-msgid "Nothing here"
-msgstr "这里没有内容"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Name"
-msgstr "名称"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint
-msgid "“{}” is already here. Replace it?"
-msgstr "这里已有“{}”。要替换吗？"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint
-msgid "Cancel"
-msgstr "取消"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
-msgid "Replace"
-msgstr "替换"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
-msgid "Save"
-msgstr "保存"
-
 #: crates/rde-apps/ui/editor.slint
 msgid "Find"
 msgstr "查找"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
 msgid "Previous"
 msgstr "上一个"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint crates/rde-video/ui/video.slint
 msgid "Next"
 msgstr "下一步"
 
 #: crates/rde-apps/ui/editor.slint
 msgid "Replace with"
 msgstr "替换为"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "Replace"
+msgstr "替换"
 
 #: crates/rde-apps/ui/editor.slint
 msgid "Replace all"
@@ -191,11 +155,11 @@ msgstr "全部替换"
 msgid "Untitled"
 msgstr "未命名"
 
-#: crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-settings/ui/settings.slint
 msgid "Text editor"
 msgstr "文本编辑器"
 
-#: crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint
 msgid "Save as…"
 msgstr "另存为…"
 
@@ -211,7 +175,7 @@ msgstr "重做"
 msgid "Cut"
 msgstr "剪切"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "复制"
 
@@ -219,7 +183,7 @@ msgstr "复制"
 msgid "Paste"
 msgstr "粘贴"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-files/ui/files.slint
 msgid "Select all"
 msgstr "全选"
 
@@ -235,13 +199,45 @@ msgstr "放大文字"
 msgid "Smaller text"
 msgstr "缩小文字"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "Menu bar"
+msgstr "菜单栏"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "File"
+msgstr "文件"
+
 #: crates/rde-apps/ui/editor.slint
 msgid "New"
 msgstr "新建"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
+msgid "Open…"
+msgstr "打开…"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-ui/ui/chooser.slint
+msgid "Save"
+msgstr "保存"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Edit"
+msgstr "编辑"
+
 #: crates/rde-apps/ui/editor.slint
 msgid "Find and replace"
 msgstr "查找和替换"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "View"
+msgstr "查看"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Normal text size"
+msgstr "正常文字大小"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint crates/rde-video/ui/video.slint
+msgid "Open"
+msgstr "打开"
 
 #: crates/rde-apps/ui/editor.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Menu"
@@ -254,6 +250,10 @@ msgstr "此文件太大，无法编辑。上限为 {}。"
 #: crates/rde-apps/ui/editor.slint
 msgid "“{}” is not a text file in UTF-8."
 msgstr "“{}”不是 UTF-8 文本文件。"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "You do not have permission"
+msgstr "您没有权限"
 
 #: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
 msgid "It no longer exists"
@@ -291,9 +291,126 @@ msgstr "“{}”有未保存的更改。"
 msgid "Do not save"
 msgstr "不保存"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint crates/rde-ui/ui/chooser.slint
+msgid "Cancel"
+msgstr "取消"
+
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "System"
+msgstr "系统"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Kernel, while starting"
+msgstr "内核（启动时）"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Desktop"
+msgstr "桌面"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-settings/ui/settings.slint
+msgid "Logs"
+msgstr "日志"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-files/ui/files.slint
+msgid "Refresh"
+msgstr "刷新"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Show older messages"
+msgstr "显示更早的消息"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "Search"
+msgstr "搜索"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only “{}”"
+msgstr "仅“{}”"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only this program"
+msgstr "仅此程序"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Newest messages"
+msgstr "最新消息"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Log"
+msgstr "日志"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Importance"
+msgstr "重要性"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "All messages"
+msgstr "所有消息"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Warnings and errors"
+msgstr "警告和错误"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only errors"
+msgstr "仅错误"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only messages of “{}”"
+msgstr "仅“{}”的消息"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "That did not work: {}"
+msgstr "未能完成：{}"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only administrators may read this log."
+msgstr "只有管理员可以读取此日志。"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "This log does not exist."
+msgstr "此日志不存在。"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "No messages"
+msgstr "没有消息"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "{n} message"
+msgid_plural "{n} messages"
+msgstr[0] "{n} 条消息"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-panel/ui/panel.slint
+msgid "Magnifier"
+msgstr "放大镜"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-apps/ui/viewer.slint
+msgid "Smaller"
+msgstr "缩小"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-apps/ui/viewer.slint
+msgid "Larger"
+msgstr "放大"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Small"
+msgstr "小"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Medium"
+msgstr "中"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Large"
+msgstr "大"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Hide this bar"
+msgstr "隐藏此栏"
 
 #: crates/rde-apps/ui/screenshot.slint
 msgid "Screenshot"
@@ -360,9 +477,109 @@ msgstr "已复制"
 msgid "Not saved: {}"
 msgstr "未保存：{}"
 
+#: crates/rde-apps/ui/screenshot.slint crates/rde-ui/ui/chooser.slint
+msgid "Save as"
+msgstr "另存为"
+
 #: crates/rde-apps/ui/screenshot.slint
 msgid "Draw a box around the area"
 msgstr "在区域周围画一个框"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Running"
+msgstr "正在运行"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Changing…"
+msgstr "正在更改…"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Did not start"
+msgstr "未能启动"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Ended by itself"
+msgstr "自行结束"
+
+#: crates/rde-apps/ui/services.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
+msgid "Off"
+msgstr "关闭"
+
+#: crates/rde-apps/ui/services.slint
+msgid "At start"
+msgstr "开机时"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Working…"
+msgstr "正在处理…"
+
+#: crates/rde-apps/ui/services.slint
+msgid "The system needs this service, so it cannot be stopped here."
+msgstr "系统需要此服务，因此不能在这里停止它。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Stop"
+msgstr "停止"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Start"
+msgstr "启动"
+
+#: crates/rde-apps/ui/services.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Restart"
+msgstr "重新启动"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Messages"
+msgstr "消息"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Start together with the computer"
+msgstr "随计算机一起启动"
+
+#: crates/rde-apps/ui/services.slint crates/rde-settings/ui/settings.slint
+msgid "Services"
+msgstr "服务"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Service"
+msgstr "服务"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Only running ones"
+msgstr "仅正在运行的"
+
+#: crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "All"
+msgstr "全部"
+
+#: crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "Nothing was changed, because the password was not given."
+msgstr "没有输入密码，因此未做任何更改。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "First change the password in Settings, Remote login: everybody knows the one of the live system."
+msgstr "请先在“设置”的“远程登录”中更改密码：所有人都知道 Live 系统的密码。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "There is no such service any more."
+msgstr "此服务已不存在。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Restart “{}”?"
+msgstr "重新启动“{}”？"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Stop “{}”?"
+msgstr "停止“{}”？"
+
+#: crates/rde-apps/ui/services.slint
+msgid "This computer may lose its connection to the network."
+msgstr "此计算机可能会失去网络连接。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "This also stops: {}"
+msgstr "这也会停止：{}"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -410,7 +627,7 @@ msgstr "您自己的文件会保留。"
 msgid "Flathub is a collection of programs on the internet, made by many people. They are larger than packages of Alpine and bring their own libraries."
 msgstr "Flathub 是互联网上的程序集合，由许多人制作。它们比 Alpine 的软件包更大，并自带程序库。"
 
-#: crates/rde-apps/ui/software.slint
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
 msgid "Install"
 msgstr "安装"
 
@@ -425,10 +642,6 @@ msgstr "更新"
 #: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
 msgid "Add"
 msgstr "添加"
-
-#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
-msgid "All"
-msgstr "全部"
 
 #: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
 msgid "Internet"
@@ -479,16 +692,8 @@ msgid "Updates"
 msgstr "更新"
 
 #: crates/rde-apps/ui/software.slint
-msgid "Search"
-msgstr "搜索"
-
-#: crates/rde-apps/ui/software.slint
 msgid "This is the live system: what you install is gone after a restart."
 msgstr "这是现场系统：安装的软件在重启后会消失。"
-
-#: crates/rde-apps/ui/software.slint
-msgid "Nothing was changed, because the password was not given."
-msgstr "没有输入密码，因此未做任何更改。"
 
 #: crates/rde-apps/ui/software.slint
 msgid "The list of programs could not be fetched. Is this computer online?"
@@ -505,10 +710,6 @@ msgstr "其他程序需要“{}”，因此保留。"
 #: crates/rde-apps/ui/software.slint
 msgid "Everything is up to date."
 msgstr "一切都是最新的。"
-
-#: crates/rde-apps/ui/software.slint
-msgid "That did not work: {}"
-msgstr "未能完成：{}"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Category"
@@ -599,9 +800,29 @@ msgstr "正在更新…"
 msgid "{} free"
 msgstr "可用 {}"
 
-#: crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/viewer.slint crates/rde-settings/ui/settings.slint
 msgid "Image viewer"
 msgstr "图片查看器"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Use as wallpaper"
+msgstr "用作壁纸"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Fit into the window"
+msgstr "适应窗口"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Rotate the view"
+msgstr "旋转视图"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
+msgid "Full screen"
+msgstr "全屏"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint
+msgid "Go"
+msgstr "转到"
 
 #: crates/rde-apps/ui/viewer.slint
 msgid "No picture is open"
@@ -611,7 +832,7 @@ msgstr "没有打开图片"
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
 msgid "This file cannot be opened"
 msgstr "无法打开此文件"
 
@@ -627,29 +848,9 @@ msgstr "此文件已损坏或不是图片"
 msgid "This is your wallpaper now"
 msgstr "已设为您的壁纸"
 
-#: crates/rde-apps/ui/viewer.slint
-msgid "Smaller"
-msgstr "缩小"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Fit into the window"
-msgstr "适应窗口"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Larger"
-msgstr "放大"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Rotate the view"
-msgstr "旋转视图"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Use as wallpaper"
-msgstr "用作壁纸"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Full screen"
-msgstr "全屏"
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint
+msgid "Name"
+msgstr "名称"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
@@ -683,6 +884,10 @@ msgstr "已存在"
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder named “{}” is already here. Merge the two folders?"
 msgstr "这里已有名为“{}”的文件夹。要合并这两个文件夹吗？"
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "“{}” is already here. Replace it?"
+msgstr "这里已有“{}”。要替换吗？"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
@@ -793,17 +998,45 @@ msgstr "新建文件夹"
 msgid "Trash"
 msgstr "回收站"
 
-#: crates/rde-files/ui/files.slint
+#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Files"
 msgstr "文件"
 
 #: crates/rde-files/ui/files.slint
-msgid "Forward"
-msgstr "前进"
+msgid "New window"
+msgstr "新建窗口"
 
 #: crates/rde-files/ui/files.slint
-msgid "Filter"
-msgstr "筛选"
+msgid "Open with…"
+msgstr "打开方式…"
+
+#: crates/rde-files/ui/files.slint
+msgid "Open terminal here"
+msgstr "在此处打开终端"
+
+#: crates/rde-files/ui/files.slint
+msgid "Properties"
+msgstr "属性"
+
+#: crates/rde-files/ui/files.slint
+msgid "Rename"
+msgstr "重命名"
+
+#: crates/rde-files/ui/files.slint
+msgid "Put back"
+msgstr "还原"
+
+#: crates/rde-files/ui/files.slint
+msgid "Move to trash"
+msgstr "移到回收站"
+
+#: crates/rde-files/ui/files.slint
+msgid "Delete forever"
+msgstr "永久删除"
+
+#: crates/rde-files/ui/files.slint
+msgid "Empty trash"
+msgstr "清空回收站"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as list"
@@ -812,6 +1045,26 @@ msgstr "以列表显示"
 #: crates/rde-files/ui/files.slint
 msgid "Show as icons"
 msgstr "以图标显示"
+
+#: crates/rde-files/ui/files.slint
+msgid "Show hidden files"
+msgstr "显示隐藏文件"
+
+#: crates/rde-files/ui/files.slint
+msgid "Filter"
+msgstr "筛选"
+
+#: crates/rde-files/ui/files.slint
+msgid "Forward"
+msgstr "前进"
+
+#: crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint
+msgid "Parent folder"
+msgstr "上级文件夹"
+
+#: crates/rde-files/ui/files.slint
+msgid "Type a path"
+msgstr "输入路径"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
@@ -862,46 +1115,6 @@ msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] "已选择 {n} 个"
 
-#: crates/rde-files/ui/files.slint
-msgid "Put back"
-msgstr "还原"
-
-#: crates/rde-files/ui/files.slint
-msgid "Delete forever"
-msgstr "永久删除"
-
-#: crates/rde-files/ui/files.slint
-msgid "Properties"
-msgstr "属性"
-
-#: crates/rde-files/ui/files.slint
-msgid "Empty trash"
-msgstr "清空回收站"
-
-#: crates/rde-files/ui/files.slint
-msgid "Refresh"
-msgstr "刷新"
-
-#: crates/rde-files/ui/files.slint
-msgid "Open with…"
-msgstr "打开方式…"
-
-#: crates/rde-files/ui/files.slint
-msgid "Rename"
-msgstr "重命名"
-
-#: crates/rde-files/ui/files.slint
-msgid "Move to trash"
-msgstr "移到回收站"
-
-#: crates/rde-files/ui/files.slint
-msgid "Show hidden files"
-msgstr "显示隐藏文件"
-
-#: crates/rde-files/ui/files.slint
-msgid "Open terminal here"
-msgstr "在此处打开终端"
-
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Log in"
 msgstr "登录"
@@ -910,7 +1123,7 @@ msgstr "登录"
 msgid "User name"
 msgstr "用户名"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
 msgid "Password"
 msgstr "密码"
 
@@ -926,7 +1139,7 @@ msgstr "登录未成功。"
 msgid "Someone else"
 msgstr "其他用户"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-ui/ui/bluetooth.slint
 msgid "Please wait…"
 msgstr "请稍候…"
 
@@ -945,10 +1158,6 @@ msgstr "会话"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "睡眠"
-
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Restart"
-msgstr "重新启动"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
@@ -971,10 +1180,18 @@ msgid "{}% left. Save your work or plug the computer in."
 msgstr "还剩 {}%。请保存您的工作或接通电源。"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Network"
+msgstr "网络"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Bluetooth"
+msgstr "蓝牙"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
 msgid "Volume"
 msgstr "音量"
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-ui/ui/bluetooth.slint
 msgid "Battery {}%"
 msgstr "电池 {}%"
 
@@ -989,10 +1206,6 @@ msgstr "附件"
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
 msgstr "影音"
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "System"
-msgstr "系统"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
@@ -1146,6 +1359,46 @@ msgstr "没有声音设备"
 msgid "Sound settings"
 msgstr "声音设置"
 
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Cable"
+msgstr "有线"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Not connected"
+msgstr "未连接"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-ui/ui/network.slint
+msgid "Connecting…"
+msgstr "正在连接…"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "No network in range."
+msgstr "附近没有网络。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "No network adapter"
+msgstr "没有网络适配器"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Network settings"
+msgstr "网络设置"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "“{}” does not answer. Is it switched on?"
+msgstr "“{}”没有响应。它打开了吗？"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "New devices are added in the settings."
+msgstr "新设备在设置中添加。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Bluetooth settings"
+msgstr "蓝牙设置"
+
 #: crates/rde-panel/ui/panel.slint
 msgid "Show"
 msgstr "显示"
@@ -1161,6 +1414,18 @@ msgstr "还原大小"
 #: crates/rde-panel/ui/panel.slint
 msgid "Maximize"
 msgstr "最大化"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-terminal/ui/terminal.slint
+msgid "Terminal"
+msgstr "终端"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Change the background"
+msgstr "更换背景"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Display"
+msgstr "显示器"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Password needed"
@@ -1209,6 +1474,18 @@ msgstr "亮度"
 #: crates/rde-settings/ui/parts.slint
 msgid "Another colour"
 msgstr "其他颜色"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Menu bars"
+msgstr "菜单栏"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
+msgid "Video player"
+msgstr "视频播放器"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "For terminals opened from now on"
+msgstr "适用于此后打开的终端"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
@@ -1265,6 +1542,10 @@ msgstr "把通知保留在列表中而不弹出"
 #: crates/rde-settings/ui/settings.slint
 msgid "Button for the on-screen keyboard"
 msgstr "屏幕键盘按钮"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Only on computers that have it"
+msgstr "仅在具备此功能的计算机上"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
@@ -1359,10 +1640,6 @@ msgid "Swaps the mouse buttons"
 msgstr "交换鼠标按键"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Display"
-msgstr "显示器"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Use this display"
 msgstr "使用此显示器"
 
@@ -1390,7 +1667,7 @@ msgstr "可能更快，但并非在每台旧电脑上都能用。下次登录后
 msgid "Device"
 msgstr "设备"
 
-#: crates/rde-settings/ui/settings.slint
+#: crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
 msgid "Sound"
 msgstr "声音"
 
@@ -1411,84 +1688,152 @@ msgid "Microphones"
 msgstr "麦克风"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Network"
-msgstr "网络"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connections"
-msgstr "连接"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Not connected"
-msgstr "未连接"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Connected, no address yet"
 msgstr "已连接，尚无地址"
 
-#: crates/rde-settings/ui/settings.slint
-msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
-msgstr "Wi-Fi 需要“iwd”服务。用户指南中有安装方法。"
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Address…"
+msgstr "地址…"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Disconnect"
+msgstr "断开连接"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Connect"
+msgstr "连接"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
-msgstr "您的账户不能更改 Wi-Fi。请将其加入“netdev”组。"
+msgid "To change connections here, this computer needs NetworkManager. An administrator can set it up in a terminal with:"
+msgstr "要在这里更改连接，此计算机需要 NetworkManager。管理员可以在终端中用以下命令进行设置："
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Your account may not change the network."
+msgstr "您的帐户不能更改网络。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No Wi-Fi adapter was found."
 msgstr "未找到 Wi-Fi 适配器。"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
+msgid "Use Wi-Fi"
+msgstr "使用 Wi-Fi"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Connecting…"
-msgstr "正在连接…"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connected"
-msgstr "已连接"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Saved"
-msgstr "已保存"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "This company network has to be set up by hand."
-msgstr "此企业网络需要手动设置。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "The password is wrong."
-msgstr "密码错误。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connecting did not work."
-msgstr "连接未成功。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Forget"
-msgstr "忘记"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Disconnect"
-msgstr "断开连接"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connect"
-msgstr "连接"
+msgid "It is off by a key or a switch on the computer."
+msgstr "它已被计算机上的按键或开关关闭。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Searching…"
 msgstr "正在搜索…"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "No network in range."
-msgstr "附近没有网络。"
+msgid "Hidden network…"
+msgstr "隐藏的网络…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Search again"
 msgstr "重新搜索"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Hidden network"
+msgstr "隐藏的网络"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Name of the network"
+msgstr "网络名称"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Leave the password empty if the network has none."
+msgstr "如果网络没有密码，请留空。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connect automatically"
+msgstr "自动连接"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Get the address from the network"
+msgstr "从网络获取地址"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Address"
+msgstr "地址"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Router"
+msgstr "路由器"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "DNS servers"
+msgstr "DNS 服务器"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Empty: those of the network"
+msgstr "留空：使用网络提供的"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Bluetooth is not set up on this computer. An administrator can do that in a terminal with:"
+msgstr "此计算机尚未设置蓝牙。管理员可以在终端中用以下命令进行设置："
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No Bluetooth adapter was found."
+msgstr "未找到蓝牙适配器。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Use Bluetooth"
+msgstr "使用蓝牙"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Other devices see this computer as “{}” while this page is open."
+msgstr "此页面打开时，其他设备看到的此计算机名称为“{}”。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Pairing with “{}” was refused."
+msgstr "与“{}”的配对被拒绝。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This did not work with “{}”."
+msgstr "与“{}”的操作未成功。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "My devices"
+msgstr "我的设备"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Other devices"
+msgstr "其他设备"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Searching… Switch the device on and make it visible; most have a button for that."
+msgstr "正在搜索… 请打开设备并使其可见；多数设备有专门的按钮。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Does the device show the same number?"
+msgstr "设备显示的是同一个数字吗？"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Type this number on the device and press Enter there."
+msgstr "请在设备上输入此数字，然后在设备上按回车键。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Which PIN does the device have? It is in its manual, often 0000 or 1234."
+msgstr "设备的 PIN 码是什么？它在说明书中，通常是 0000 或 1234。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "May this device connect to this computer?"
+msgstr "允许此设备连接到此计算机吗？"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "PIN"
+msgstr "PIN 码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No"
+msgstr "否"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Yes"
+msgstr "是"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date and time"
@@ -1692,6 +2037,114 @@ msgid "Rusted DE is free software under the GNU General Public License, version 
 msgstr "Rusted DE 是自由软件，采用 GNU 通用公共许可证第 3 版。不提供任何担保。"
 
 #: crates/rde-settings/ui/settings.slint
+msgid "This is not possible. An example: {}"
+msgstr "这不可行。示例：{}"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Proxy"
+msgstr "代理"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Some networks reach the internet only through a proxy. Programs that are started from now on use these settings; those that are open already do not."
+msgstr "有些网络只能通过代理访问互联网。此后启动的程序使用这些设置；已经打开的程序则不使用。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "As the system says"
+msgstr "按系统设定"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "from http_proxy"
+msgstr "来自 http_proxy"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No proxy"
+msgstr "无代理"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The following"
+msgstr "使用以下代理"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "What the system says"
+msgstr "系统的设定"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Everything else"
+msgstr "其他所有"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not for"
+msgstr "不用于"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "HTTP for all"
+msgstr "HTTP 用于全部"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Also for installing software"
+msgstr "也用于安装软件"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not possible with a name and password in the address, because everybody on this computer could read them."
+msgstr "地址中含有用户名和密码时无法使用，因为此计算机上的所有人都能读到它们。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "For all users of this computer. It uses the addresses for HTTP and HTTPS."
+msgstr "适用于此计算机的所有用户。使用 HTTP 和 HTTPS 的地址。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Remote login"
+msgstr "远程登录"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "With SSH you can use this computer from another one: with a terminal there, or to copy files. Whoever logs in needs the name and the password of a user of this computer."
+msgstr "通过 SSH，您可以从另一台计算机使用此计算机：在那里使用终端，或复制文件。登录者需要此计算机上某个用户的名称和密码。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The SSH server is not installed."
+msgstr "未安装 SSH 服务器。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "It is in the package “{}”."
+msgstr "它在软件包“{}”中。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Allow logging in from other computers"
+msgstr "允许从其他计算机登录"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Also after a restart. The administrator account “root” is never allowed."
+msgstr "重新启动后仍然有效。管理员帐户“root”始终不被允许。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "First choose a password"
+msgstr "请先设置密码"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Everybody knows the password of the live system: it is “{}”."
+msgstr "所有人都知道 Live 系统的密码：“{}”。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Apply and allow"
+msgstr "应用并允许"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "On the other computer"
+msgstr "在另一台计算机上"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Type this in a terminal"
+msgstr "在终端中输入"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This computer is not connected to a network."
+msgstr "此计算机未连接到网络。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "At the first time it shows this fingerprint: {}"
+msgstr "首次连接时会显示此指纹：{}"
+
+#: crates/rde-settings/ui/settings.slint
 msgid "None"
 msgstr "无"
 
@@ -1710,6 +2163,10 @@ msgstr "完成"
 #: crates/rde-settings/ui/settings.slint
 msgid "Not changed: permission was not given"
 msgstr "未更改：没有获得授权"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Your account may not change this"
+msgstr "您的帐户不能更改此项"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This login name is taken"
@@ -1773,16 +2230,20 @@ msgid "Keep"
 msgstr "保留"
 
 #: crates/rde-terminal/ui/terminal.slint
-msgid "Terminal"
-msgstr "终端"
+msgid "New tab"
+msgstr "新建标签页"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Close tab"
 msgstr "关闭标签页"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "New tab"
-msgstr "新建标签页"
+#: crates/rde-ui/ui/bluetooth.slint crates/rde-ui/ui/network.slint
+msgid "Connected"
+msgstr "已连接"
+
+#: crates/rde-ui/ui/chooser.slint
+msgid "Nothing here"
+msgstr "这里没有内容"
 
 #: crates/rde-ui/ui/keyboard.slint
 msgid "Tab"
@@ -1816,7 +2277,7 @@ msgstr "Ctrl"
 msgid "Alt"
 msgstr "Alt"
 
-#: crates/rde-ui/ui/keyboard.slint
+#: crates/rde-ui/ui/keyboard.slint crates/rde-video/ui/video.slint
 msgid "Space"
 msgstr "空格"
 
@@ -1843,3 +2304,95 @@ msgstr "右"
 #: crates/rde-ui/ui/keyboard.slint
 msgid "Hide the keyboard"
 msgstr "隐藏键盘"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Saved"
+msgstr "已保存"
+
+#: crates/rde-ui/ui/network.slint
+msgid "This company network has to be set up by hand."
+msgstr "此企业网络需要手动设置。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "The password is wrong."
+msgstr "密码错误。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "The network does not answer."
+msgstr "网络没有响应。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Connecting did not work."
+msgstr "连接未成功。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Forget"
+msgstr "忘记"
+
+#: crates/rde-video/ui/video.slint
+msgid "Pause"
+msgstr "暂停"
+
+#: crates/rde-video/ui/video.slint
+msgid "Play"
+msgstr "播放"
+
+#: crates/rde-video/ui/video.slint
+msgid "Position"
+msgstr "位置"
+
+#: crates/rde-video/ui/video.slint
+msgid "Normal speed"
+msgstr "正常速度"
+
+#: crates/rde-video/ui/video.slint
+msgid "Sound on"
+msgstr "打开声音"
+
+#: crates/rde-video/ui/video.slint
+msgid "Sound off"
+msgstr "关闭声音"
+
+#: crates/rde-video/ui/video.slint
+msgid "Track {}"
+msgstr "轨道 {}"
+
+#: crates/rde-video/ui/video.slint
+msgid "Playback"
+msgstr "播放"
+
+#: crates/rde-video/ui/video.slint
+msgid "Ten seconds back"
+msgstr "后退十秒"
+
+#: crates/rde-video/ui/video.slint
+msgid "Ten seconds forward"
+msgstr "前进十秒"
+
+#: crates/rde-video/ui/video.slint
+msgid "Faster"
+msgstr "加快"
+
+#: crates/rde-video/ui/video.slint
+msgid "Slower"
+msgstr "减慢"
+
+#: crates/rde-video/ui/video.slint
+msgid "Subtitles"
+msgstr "字幕"
+
+#: crates/rde-video/ui/video.slint
+msgid "Nothing is open"
+msgstr "没有打开任何文件"
+
+#: crates/rde-video/ui/video.slint
+msgid "This file is broken or neither video nor sound"
+msgstr "此文件已损坏，或者既不是视频也不是音频"
+
+#: crates/rde-video/ui/video.slint
+msgid "A part of this file needs something that is not installed: {}. The package “gst-plugins-bad” knows more kinds of files."
+msgstr "此文件的一部分需要尚未安装的组件：{}。软件包“gst-plugins-bad”支持更多类型的文件。"
+
+#: crates/rde-video/ui/video.slint
+msgid "Playing did not work"
+msgstr "无法播放"
