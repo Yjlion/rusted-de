@@ -5,6 +5,8 @@
 //! way to choose repositories or to skip signature checks. Nothing the system or the
 //! desktop needs is removed, whatever the program that asked says.
 
+use rde_common::config::Config;
+use rde_common::proxy::Mode;
 use rde_packages::{Plan, needed, valid_name};
 use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
@@ -55,6 +57,13 @@ impl Task {
     }
 }
 
+fn proxy(config: &Config) -> Vec<(String, String)> {
+    if config.proxy.mode != Mode::Manual {
+        return Vec::new();
+    }
+    config.proxy.variables().into_iter().filter(|(_, value)| !value.is_empty()).collect()
+}
+
 fn apk(task: &Task) -> Command {
     let mut command = Command::new(APK);
     command
@@ -63,6 +72,8 @@ fn apk(task: &Task) -> Command {
         .env_clear()
         // For the scripts of the packages.
         .env("PATH", "/usr/sbin:/usr/bin:/sbin:/bin")
+        // Of the whole computer, checked once more when read; never from the caller.
+        .envs(proxy(&Config::load_from(Path::new(Config::SYSTEM))))
         .current_dir("/")
         .stdin(Stdio::null());
     command
@@ -173,6 +184,17 @@ mod tests {
         ] {
             assert_eq!(check(args), None, "{args:?}");
         }
+    }
+
+    #[test]
+    fn proxy_of_the_computer() {
+        let variables = |text: &str| proxy(&Config::parse(text));
+        assert!(variables("").is_empty());
+        assert!(variables("[proxy]\nmode = \"inherit\"\nhttp = \"http://a:1\"").is_empty());
+        let found = variables("[proxy]\nmode = \"manual\"\nhttp = \"a:1\"");
+        assert_eq!(found[0], ("http_proxy".into(), "http://a:1".into()));
+        assert_eq!(found.len(), 2);
+        assert!(variables("[proxy]\nmode = \"manual\"\nhttp = \"a:1\\nX=1\"").is_empty());
     }
 
     #[test]

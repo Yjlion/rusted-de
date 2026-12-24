@@ -6,6 +6,7 @@ use rustix::fs::inotify;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{self, Write};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -322,7 +323,11 @@ impl Config {
 
     fn save_to(&self, path: &Path) -> io::Result<()> {
         let text = toml::to_string_pretty(self).map_err(io::Error::other)?;
-        write_atomic(path, text.as_bytes())
+        if path == Path::new(Self::SYSTEM) {
+            return write_atomic(path, text.as_bytes());
+        }
+        // The address of a proxy may have a password in it.
+        write_private(path, text.as_bytes())
     }
 
     /// Applies one change to the file as it is now, not to a stale copy.
@@ -357,13 +362,26 @@ impl Config {
 
 /// Replaces a file so that readers see either the old or the new content.
 pub fn write_atomic(path: &Path, content: &[u8]) -> io::Result<()> {
+    replace(path, content, 0o666)
+}
+
+/// The same for what is nobody else's business.
+pub fn write_private(path: &Path, content: &[u8]) -> io::Result<()> {
+    replace(path, content, 0o600)
+}
+
+/// What `mode` allows is limited further by the umask.
+fn replace(path: &Path, content: &[u8], mode: u32) -> io::Result<()> {
     let dir = path.parent().ok_or(io::ErrorKind::InvalidInput)?;
     fs::create_dir_all(dir)?;
     let mut name = path.file_name().ok_or(io::ErrorKind::InvalidInput)?.to_owned();
     name.push(format!(".{}.tmp", std::process::id()));
     let temporary = dir.join(name);
     let result = (|| {
-        let mut file = fs::File::create(&temporary)?;
+        // Left behind by a crash; the rights of an old file would stay.
+        let _ = fs::remove_file(&temporary);
+        let mut file =
+            fs::OpenOptions::new().write(true).create_new(true).mode(mode).open(&temporary)?;
         file.write_all(content)?;
         file.sync_all()?;
         fs::rename(&temporary, path)

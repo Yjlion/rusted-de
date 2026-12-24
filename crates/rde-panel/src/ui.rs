@@ -4,7 +4,7 @@ use crate::notify::{self, Notification, Request};
 use crate::system::{self, Volume};
 use rde_common::config::{self, Config, Edge};
 use rde_common::desktop::{self, App};
-use rde_common::{apply_theme, battery, labwc, locale, log, look, time};
+use rde_common::{apply_theme, battery, labwc, locale, log, look, proxy, time};
 use rde_layer::{
     Anchor, Background, DesktopPress, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel,
     ToplevelAction,
@@ -115,6 +115,10 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     });
     PANEL.set(Some(panel.clone()));
     look::apply(&panel.config.borrow());
+    // Inherited ones may be others than the last time; without any there is nothing to tell.
+    if proxy::inherited().iter().any(|value| !value.is_empty()) {
+        proxy::tell(&panel.config.borrow().proxy);
+    }
     panel.build()?;
     rde_layer::on_toplevels(|windows| {
         if let Some(panel) = self::panel() {
@@ -309,6 +313,9 @@ impl Panel {
             log!("cannot reload the compositor: {error}");
         }
         look::apply(&new);
+        if new.proxy != old.proxy {
+            proxy::tell(&new.proxy);
+        }
         self.close_popup();
         if let Err(error) = self.build() {
             log!("cannot rebuild the panel: {error}");

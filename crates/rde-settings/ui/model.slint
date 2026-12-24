@@ -1,7 +1,7 @@
 // Everything the pages show and change. The program fills it in; pages call
 // `save` after changing a value that belongs to the configuration file.
 
-export enum Page { appearance, panel, language, keyboard, display, sound, network, remote, time, power, programs, users, about }
+export enum Page { appearance, panel, language, keyboard, display, sound, network, proxy, remote, time, power, programs, users, about }
 // From `users-exists` on: why `rde-users` did not do something.
 export enum Task { idle, busy, done, refused, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
 export enum Wifi { looking, ready, no-device, not-running, not-allowed }
@@ -104,6 +104,22 @@ export global Model {
     callback connect(int, string);
     callback disconnect();
     callback forget(int);
+
+    // Proxy
+    // 0: as the session was started, 1: none, 2: the ones below
+    in-out property <int> proxy-mode;
+    in-out property <string> proxy-http;
+    in-out property <string> proxy-https;
+    in-out property <string> proxy-all;
+    in-out property <string> proxy-exceptions;
+    in property <[string]> proxy-inherited;
+    // Software updates use one of their own.
+    in property <[bool]> proxy-updates;
+    pure callback valid-proxy(string) -> bool;
+    pure callback valid-exceptions(string) -> bool;
+    pure callback proxy-has-login(string) -> bool;
+    callback save-proxy();
+    callback proxy-for-updates(bool);
 
     // Logging in from other computers
     in property <Remote> remote;

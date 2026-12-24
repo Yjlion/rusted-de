@@ -464,6 +464,60 @@ component AboutPage inherits PageFrame {
     }
 }
 
+component ProxyField inherits Line {
+    in-out property <string> value;
+    in property <string> example;
+    in property <bool> valid: true;
+    callback accepted();
+    note: valid ? "" : @tr("This is not possible. An example: {}", root.example);
+    TextField { width: Theme.font-size * 18; force-ltr: true; placeholder: root.example; text <=> root.value; accepted => { root.accepted(); } }
+}
+
+component ProxyPage inherits PageFrame {
+    title: @tr("Proxy");
+    property <bool> valid: http.valid && https.valid && others.valid && direct.valid;
+    property <bool> some: Model.proxy-http != "" || Model.proxy-https != "" || Model.proxy-all != "";
+    property <bool> login: Model.proxy-has-login(Model.proxy-http) || Model.proxy-has-login(Model.proxy-https);
+    function pick(mode: int) {
+        Model.proxy-mode = mode;
+        if (mode != 2 || (root.valid && root.some)) { Model.save-proxy(); }
+    }
+    Paragraph {
+        color: Theme.dim;
+        text: @tr("Some networks reach the internet only through a proxy. Programs that are started from now on use these settings; those that are open already do not.");
+    }
+    Group {
+        MenuRow { indent: true; icon: Model.proxy-mode == 0 ? Icons.check : ""; text: @tr("As the system says"); note: @tr("from http_proxy"); clicked => { root.pick(0); } }
+        MenuRow { indent: true; icon: Model.proxy-mode == 1 ? Icons.check : ""; text: @tr("No proxy"); clicked => { root.pick(1); } }
+        MenuRow { indent: true; icon: Model.proxy-mode == 2 ? Icons.check : ""; text: @tr("The following"); clicked => { root.pick(2); } }
+    }
+    if Model.proxy-mode == 0: Group {
+        title: @tr("What the system says");
+        for line in Model.proxy-inherited: Line { note: line; }
+        if Model.proxy-inherited.length == 0: Line { note: @tr("No proxy"); }
+    }
+    Group {
+        visible: Model.proxy-mode == 2;
+        height: Model.proxy-mode == 2 ? self.preferred-height : 0px;
+        http := ProxyField { text: "HTTP"; example: "proxy.example:3128"; value <=> Model.proxy-http; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        https := ProxyField { text: "HTTPS"; example: "proxy.example:3128"; value <=> Model.proxy-https; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        others := ProxyField { text: @tr("Everything else"); example: "socks5h://proxy.example:1080"; value <=> Model.proxy-all; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        direct := ProxyField { text: @tr("Not for"); example: "localhost, .lan, 192.168.0.0/16"; value <=> Model.proxy-exceptions; valid: Model.valid-exceptions(self.value); accepted => { root.pick(2); } }
+        Line {
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("HTTP for all"); enabled: Model.proxy-http != "" && http.valid; clicked => { Model.proxy-https = Model.proxy-http; Model.proxy-all = Model.proxy-http; } }
+            Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("Apply"); enabled: root.valid && root.some; clicked => { root.pick(2); } }
+        }
+    }
+    Group {
+        for on in Model.proxy-updates: SwitchLine {
+            text: @tr("Also for installing software");
+            note: root.login && Model.proxy-mode == 2 ? @tr("Not possible with a name and password in the address, because everybody on this computer could read them.") : @tr("For all users of this computer. It uses the addresses for HTTP and HTTPS.");
+            checked: on;
+            toggled(new) => { Model.proxy-for-updates(new); }
+        }
+    }
+}
+
 component RemotePage inherits PageFrame {
     title: @tr("Remote login");
     property <bool> busy: Model.task == Task.busy;
@@ -564,6 +618,7 @@ export component SettingsWindow inherits Window {
             Side { page: Page.display; icon: Icons.display; label: @tr("Display"); wide: root.wide; }
             Side { page: Page.sound; icon: Icons.volume; label: @tr("Sound"); wide: root.wide; }
             Side { page: Page.network; icon: Icons.wifi; label: @tr("Network"); wide: root.wide; }
+            Side { page: Page.proxy; icon: Icons.proxy; label: @tr("Proxy"); wide: root.wide; }
             Side { page: Page.remote; icon: Icons.link; label: @tr("Remote login"); wide: root.wide; }
             Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
             Side { page: Page.power; icon: Icons.power; label: @tr("Power"); wide: root.wide; }
@@ -583,6 +638,7 @@ export component SettingsWindow inherits Window {
         if root.page == Page.display: DisplayPage { y: 0px; }
         if root.page == Page.sound: SoundPage { y: 0px; }
         if root.page == Page.network: NetworkPage { y: 0px; }
+        if root.page == Page.proxy: ProxyPage { y: 0px; }
         if root.page == Page.remote: RemotePage { y: 0px; }
         if root.page == Page.time: TimePage { y: 0px; }
         if root.page == Page.power: PowerPage { y: 0px; }

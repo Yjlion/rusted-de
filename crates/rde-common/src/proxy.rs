@@ -1,5 +1,6 @@
 //! The proxy: checked, and turned into the variables that programs look at.
 
+use crate::desktop;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -26,6 +27,9 @@ pub struct Proxy {
 }
 
 pub const NAMES: [&str; 4] = ["http_proxy", "https_proxy", "all_proxy", "no_proxy"];
+
+/// The originals of `NAMES`, because the others follow the settings.
+const KEPT: [&str; 4] = ["RDE_HTTP_PROXY", "RDE_HTTPS_PROXY", "RDE_ALL_PROXY", "RDE_NO_PROXY"];
 
 /// Completes `proxy.example:3128` to an address. `None` if it cannot be one.
 pub fn address(text: &str) -> Option<String> {
@@ -95,10 +99,14 @@ impl Proxy {
     }
 
     /// The variables, in both spellings. An empty value takes one away. With `Inherit`
-    /// there is nothing to change.
+    /// they are the ones the session began with.
     pub fn variables(&self) -> Vec<(String, String)> {
         let values = match self.mode {
-            Mode::Inherit => return Vec::new(),
+            Mode::Inherit => match std::env::var_os(KEPT[0]) {
+                Some(_) => inherited(),
+                // Not in a session of ours, so nobody has changed them.
+                None => return Vec::new(),
+            },
             Mode::None => [const { String::new() }; 4],
             // The file may have been edited by hand.
             Mode::Manual => match self.valid() {
@@ -127,14 +135,83 @@ impl Proxy {
     }
 }
 
+/// The variables that carry what the session was started with to all its programs.
+pub fn kept() -> [(String, String); 4] {
+    let values = inherited();
+    let mut index = 0;
+    values.map(|value| {
+        index += 1;
+        (KEPT[index - 1].to_string(), value)
+    })
+}
+
 /// What the session was started with.
 pub fn inherited() -> [String; 4] {
+    if std::env::var_os(KEPT[0]).is_some() {
+        return KEPT.map(|name| std::env::var(name).unwrap_or_default());
+    }
     NAMES.map(|name| {
         [name.to_string(), name.to_uppercase()]
             .iter()
             .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()))
             .unwrap_or_default()
     })
+}
+
+/// An address as it may be shown to somebody who looks over the shoulder.
+pub fn without_password(address: &str) -> String {
+    match (address.split_once("://"), address.rsplit_once('@')) {
+        (Some((scheme, _)), Some((_, place))) => format!("{scheme}://…@{place}"),
+        _ => address.into(),
+    }
+}
+
+/// Tells programs that do not look at the variables: those that D-Bus starts, and those
+/// that ask GNOME, such as Firefox.
+pub fn tell(proxy: &Proxy) {
+    let variables = proxy.variables();
+    if !variables.is_empty() {
+        let mut command = vec!["dbus-update-activation-environment".to_string()];
+        command.extend(variables.iter().map(|(name, value)| format!("{name}={value}")));
+        if let Err(error) = desktop::spawn(&command) {
+            crate::log!("dbus-update-activation-environment: {error}");
+        }
+    }
+    if desktop::in_path("gsettings") {
+        let script = gnome(&variables).join("; ");
+        if let Err(error) = desktop::spawn(&["sh", "-c", &script]) {
+            crate::log!("gsettings: {error}");
+        }
+    }
+}
+
+/// The values have been checked, so none has a character that means something to a shell.
+fn gnome(variables: &[(String, String)]) -> Vec<String> {
+    let get = |name: &str| {
+        let found = variables.iter().find(|(n, _)| n == name);
+        found.map(|(_, value)| value.as_str()).unwrap_or_default()
+    };
+    let set =
+        |key: &str, value: &str| format!("gsettings set org.gnome.system.proxy{key} \"{value}\"");
+    let parts = [("http", "http_proxy"), ("https", "https_proxy"), ("socks", "all_proxy")];
+    let mut commands = Vec::new();
+    let mut any = false;
+    for (kind, name) in parts {
+        // Also those of the session have to be fit for a command line.
+        let checked = address(get(name)).unwrap_or_default();
+        let (host, port) = host_and_port(&checked).unwrap_or(("", 0));
+        any |= !host.is_empty();
+        commands.push(set(&format!(".{kind} host"), &format!("'{host}'")));
+        commands.push(set(&format!(".{kind} port"), &port.to_string()));
+    }
+    let direct = exceptions(get("no_proxy")).unwrap_or_default();
+    let direct: Vec<String> =
+        direct.split(',').filter(|e| !e.is_empty()).map(|e| format!("'{e}'")).collect();
+    if !direct.is_empty() {
+        commands.push(set(" ignore-hosts", &format!("[{}]", direct.join(","))));
+    }
+    commands.push(set(" mode", if any { "'manual'" } else { "'none'" }));
+    commands
 }
 
 /// Host and port, for programs that want them apart.
@@ -204,6 +281,36 @@ mod tests {
         assert_eq!(get(&proxy, "http_proxy").as_deref(), Some(""));
         proxy = Proxy { mode: Mode::Manual, all: "x\ny".into(), ..Proxy::default() };
         assert!(proxy.variables().is_empty());
+    }
+
+    #[test]
+    fn settings_of_gnome() {
+        let proxy = Proxy {
+            mode: Mode::Manual,
+            http: "http://a:b@p.example:80".into(),
+            exceptions: "localhost, *.lan".into(),
+            ..Proxy::default()
+        };
+        let commands = gnome(&proxy.variables());
+        for expected in [
+            "gsettings set org.gnome.system.proxy.http host \"'p.example'\"",
+            "gsettings set org.gnome.system.proxy.http port \"80\"",
+            "gsettings set org.gnome.system.proxy.https host \"''\"",
+            "gsettings set org.gnome.system.proxy ignore-hosts \"['localhost','*.lan']\"",
+            "gsettings set org.gnome.system.proxy mode \"'manual'\"",
+        ] {
+            assert!(commands.iter().any(|c| c == expected), "{expected}");
+        }
+        assert!(gnome(&[]).last().unwrap().ends_with("\"'none'\""));
+        // From the environment, where anything can be.
+        let bad = gnome(&[("http_proxy".into(), "http://$(reboot):80".into())]);
+        assert!(!bad.join("").contains("reboot"));
+    }
+
+    #[test]
+    fn hides_passwords() {
+        assert_eq!(without_password("http://a:b@p:80"), "http://…@p:80");
+        assert_eq!(without_password("http://p:80"), "http://p:80");
     }
 
     #[test]

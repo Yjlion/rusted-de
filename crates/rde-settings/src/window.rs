@@ -5,6 +5,7 @@ use crate::sound::{self, Devices};
 use crate::system::{self, Outcome};
 use rde_common::config::{Config, Edge, Theme as Shade, parse_color};
 use rde_common::desktop::{self, App as Program};
+use rde_common::proxy::{self, Mode, Proxy};
 use rde_common::{apply_theme, battery, locale, log, mime, time, xdg};
 use rde_users::{Refusal, valid_name};
 use slint::{ComponentHandle, Model as _, ModelRc, SharedString, Timer, TimerMode, VecModel};
@@ -28,6 +29,7 @@ pub fn page(name: &str) -> Option<Page> {
         "display" => Page::Display,
         "sound" => Page::Sound,
         "network" => Page::Network,
+        "proxy" => Page::Proxy,
         "remote" => Page::Remote,
         "time" => Page::Time,
         "power" => Page::Power,
@@ -232,6 +234,11 @@ impl App {
                 }
             })
         });
+        model.on_valid_proxy(|text| proxy::address(&text).is_some());
+        model.on_valid_exceptions(|text| proxy::exceptions(&text).is_some());
+        model.on_proxy_has_login(|text| proxy::has_login(&text));
+        model.on_save_proxy(|| with(App::save_proxy));
+        model.on_proxy_for_updates(|on| with(|app| app.proxy_for_updates(on)));
         model.on_set_remote(|on| with(|app| app.remote(on, None)));
         model
             .on_set_remote_password(|password| with(|app| app.remote(true, Some(password.into()))));
@@ -477,6 +484,7 @@ impl App {
                 self.refresh_network(Request::Scan);
                 self.every(4, || with(|app| app.refresh_network(Request::Refresh)));
             }
+            Page::Proxy => self.load_proxy(),
             Page::Remote => {
                 self.load_remote(true);
                 // The address may come later.
@@ -876,6 +884,66 @@ impl App {
         });
     }
 
+    fn load_proxy(&self) {
+        let model = self.model();
+        let proxy = self.config.borrow().proxy.clone();
+        model.set_proxy_mode(match proxy.mode {
+            Mode::Inherit => 0,
+            Mode::None => 1,
+            Mode::Manual => 2,
+        });
+        model.set_proxy_http(proxy.http.into());
+        model.set_proxy_https(proxy.https.into());
+        model.set_proxy_all(proxy.all.into());
+        model.set_proxy_exceptions(proxy.exceptions.replace(',', ", ").into());
+        let lines = proxy::NAMES.iter().zip(proxy::inherited()).filter(|(_, v)| !v.is_empty());
+        let lines =
+            lines.map(|(name, value)| format!("{name}={}", proxy::without_password(&value)));
+        model.set_proxy_inherited(strings(lines));
+        let system = Config::load_from(Path::new(Config::SYSTEM)).proxy;
+        model.set_proxy_updates(crate::window::model([system.mode == Mode::Manual]));
+    }
+
+    fn save_proxy(&self) {
+        let model = self.model();
+        let new = Proxy {
+            mode: match model.get_proxy_mode() {
+                0 => Mode::Inherit,
+                1 => Mode::None,
+                _ => Mode::Manual,
+            },
+            http: model.get_proxy_http().into(),
+            https: model.get_proxy_https().into(),
+            all: model.get_proxy_all().into(),
+            exceptions: model.get_proxy_exceptions().into(),
+        };
+        if let Some(new) = new.valid() {
+            self.change(|config| config.proxy = new);
+            self.load_proxy();
+            // Without a question: the switch says that it follows.
+            self.show_task(Task::Done);
+        }
+    }
+
+    /// The software program works for the whole computer and has settings of its own.
+    fn proxy_for_updates(&self, on: bool) {
+        let proxy = self.config.borrow().proxy.clone();
+        let [http, https] = match proxy.mode {
+            Mode::Manual => [proxy.http, proxy.https],
+            Mode::Inherit => {
+                let [http, https, ..] = proxy::inherited();
+                [http, https]
+            }
+            Mode::None => Default::default(),
+        };
+        let value = if on { format!("{http},{https}") } else { "none".into() };
+        if on && (value == "," || proxy::has_login(&value)) {
+            self.show_task(Task::Failed);
+            return self.load_proxy();
+        }
+        self.admin("proxy", value);
+    }
+
     fn load_remote(&self, again: bool) {
         let model = self.model();
         let server = rde_services::find(rde_services::SSH);
@@ -962,6 +1030,7 @@ impl App {
                 match command {
                     "hostname" => app.load_about(),
                     "timezone" | "clock" => app.show_time(),
+                    "proxy" => app.load_proxy(),
                     _ => {}
                 }
             });

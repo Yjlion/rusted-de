@@ -6,6 +6,7 @@
 
 use rde_common::config::{Config, write_atomic};
 use rde_common::locale;
+use rde_common::proxy::{self, Mode, Proxy};
 use rustix::time::{ClockId, Timespec, clock_settime};
 use std::fs;
 use std::io::{self, Read};
@@ -21,7 +22,8 @@ Usage: rde-admin COMMAND
   clock SECONDS          since 1970, UTC
   hostname NAME
   login-language CODE    language of the login screen and of new users
-  login-keyboard LAYOUT[,LAYOUT]...";
+  login-keyboard LAYOUT[,LAYOUT]...
+  proxy none|HTTP,HTTPS  addresses for software updates, without a password";
 
 #[derive(Debug, PartialEq)]
 enum Task {
@@ -30,6 +32,8 @@ enum Task {
     Hostname(String),
     Language(&'static str),
     Keyboard(Vec<String>),
+    /// For HTTP and HTTPS.
+    Proxy(Option<(String, String)>),
 }
 
 fn parse(args: &[String]) -> Option<Task> {
@@ -50,6 +54,14 @@ fn parse(args: &[String]) -> Option<Task> {
             let layouts: Vec<String> = value.split(',').map(String::from).collect();
             let valid = layouts.len() <= 8 && layouts.iter().all(|l| valid_layout(l));
             valid.then_some(Task::Keyboard(layouts))
+        }
+        "proxy" if value == "none" => Some(Task::Proxy(None)),
+        "proxy" => {
+            let (http, https) = value.split_once(',')?;
+            // Everybody can read the file.
+            let checked = |text: &str| proxy::address(text).filter(|a| !proxy::has_login(a));
+            let (http, https) = (checked(http)?, checked(https)?);
+            (!http.is_empty() || !https.is_empty()).then_some(Task::Proxy(Some((http, https))))
         }
         _ => None,
     }
@@ -126,6 +138,10 @@ fn run(task: Task) -> io::Result<()> {
             }
             change_system_config(|config| config.input.layouts = layouts)
         }
+        Task::Proxy(None) => change_system_config(|config| config.proxy = Proxy::default()),
+        Task::Proxy(Some((http, https))) => change_system_config(|config| {
+            config.proxy = Proxy { mode: Mode::Manual, http, https, ..Proxy::default() };
+        }),
     }
 }
 
@@ -173,6 +189,11 @@ mod tests {
         assert!(check("hostname", "old-laptop2").is_some());
         assert_eq!(check("login-language", "pt_BR"), Some(Task::Language("pt_BR")));
         assert!(check("login-keyboard", "us(intl),il").is_some());
+        assert_eq!(check("proxy", "none"), Some(Task::Proxy(None)));
+        assert_eq!(
+            check("proxy", "p.example:3128,"),
+            Some(Task::Proxy(Some(("http://p.example:3128".into(), String::new()))))
+        );
     }
 
     #[test]
@@ -192,6 +213,10 @@ mod tests {
         }
         for layout in ["", "us,", "../us", "us(", "us()", "us(a)b", "us;id", "us\nX=1"] {
             assert_eq!(check("login-keyboard", layout), None, "{layout:?}");
+        }
+        for proxy in ["", ",", "a:1", "http://me:secret@a:1,", "a:1,b", "a:1\nX=1,", "a:1,b:1,c:1"]
+        {
+            assert_eq!(check("proxy", proxy), None, "{proxy:?}");
         }
         assert_eq!(parse(&["hostname".into()]), None);
         assert_eq!(parse(&["hostname".into(), "a".into(), "b".into()]), None);

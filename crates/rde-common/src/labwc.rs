@@ -1,6 +1,6 @@
 //! Generates the compositor configuration from ours, so there is one place to edit.
 
-use crate::config::{Config, Magnifier, Theme, parse_color, write_atomic};
+use crate::config::{Config, Magnifier, Theme, parse_color, write_atomic, write_private};
 use crate::{locale, xdg};
 use std::io;
 use std::path::PathBuf;
@@ -215,7 +215,7 @@ pub fn theme(config: &Config) -> String {
 pub fn write(config: &Config, layout: usize) -> io::Result<()> {
     let dir = dir();
     write_atomic(&dir.join("rc.xml"), rc_xml(config).as_bytes())?;
-    write_atomic(&dir.join("environment"), environment(config, layout).as_bytes())?;
+    write_private(&dir.join("environment"), environment(config, layout).as_bytes())?;
     write_atomic(&dir.join("themerc-override"), theme(config).as_bytes())
 }
 

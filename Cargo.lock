@@ -3332,6 +3332,7 @@ dependencies = [
 name = "rde-packages"
 version = "0.3.0"
 dependencies = [
+ "rde-common",
  "rustix 1.1.7",
 ]
 

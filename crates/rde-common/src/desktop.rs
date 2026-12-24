@@ -1,6 +1,6 @@
 //! Desktop entries: finding, parsing and starting applications.
 
-use crate::look;
+use crate::{config::Config, look};
 use crate::{locale::Language, xdg};
 use std::collections::{BTreeMap, HashSet};
 use std::ffi::OsString;
@@ -245,8 +245,10 @@ pub fn session_bus() -> Option<(&'static str, &'static OsString)> {
     HIDDEN_BUS.get().map(|address| (BUS, address))
 }
 
-/// Makes the program outlive us and gives it what `hide_session_bus` has taken away.
+/// Makes the program outlive us and gives it what `hide_session_bus` has taken away. It
+/// uses the proxy of the settings as they are now.
 pub fn detach(command: &mut Command) -> &mut Command {
+    Config::load().proxy.apply(command);
     command.envs(session_bus()).current_dir(xdg::home());
     // SAFETY: `setsid` is async-signal-safe.
     unsafe {

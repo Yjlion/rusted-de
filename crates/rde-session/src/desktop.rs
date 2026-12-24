@@ -50,6 +50,7 @@ pub fn run() -> io::Result<()> {
         .lines()
         .filter_map(|line| line.split_once('='))
         .map(|(name, value)| (name.into(), value.into()))
+        .chain(rde_common::proxy::kept())
         .collect();
     let command = |program: &str| {
         let mut command = Command::new(program);
