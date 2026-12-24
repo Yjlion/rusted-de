@@ -13,7 +13,7 @@ This **erases the stick**. Find its name with `lsblk`; it looks like `/dev/sdX`,
 without a number at the end.
 
 ```sh
-dd if=rusted-de-0.3.0-x86_64.iso of=/dev/sdX bs=4M conv=fsync
+dd if=rusted-de-0.4.0-x86_64.iso of=/dev/sdX bs=4M conv=fsync
 ```
 
 The same file can be burned to a DVD. It starts on computers with BIOS and with UEFI.
@@ -30,6 +30,15 @@ The same file can be burned to a DVD. It starts on computers with BIOS and with 
 The desktop opens by itself. The user is `live` with the password `live`, which is
 also what password dialogs ask for. Everything you change is gone after switching off.
 The live CD does not lock the screen by itself; Settings, Power changes that.
+
+## From another computer
+
+Logging in with SSH is off. Settings, Remote login allows it, but only with a new password,
+because everybody knows `live`.
+
+If the computer has no usable screen, press `e` in the boot menu and add `rde.ssh` to the end
+of the line that starts with `linux`. SSH is then on from the start, with a random password.
+It appears on the text console (Ctrl+Alt+F1), together with the address.
 
 ## Installing to the hard disk
 

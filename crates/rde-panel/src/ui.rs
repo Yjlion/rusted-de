@@ -1,12 +1,14 @@
 use crate::apps::{self, TaskIcons};
+use crate::inhibit;
 use crate::login1;
 use crate::notify::{self, Notification, Request};
 use crate::system::{self, Volume};
 use rde_common::config::{self, Config, Edge};
 use rde_common::desktop::{self, App};
-use rde_common::{apply_theme, battery, labwc, locale, log, look, time};
+use rde_common::{apply_theme, battery, labwc, locale, log, look, proxy, time};
 use rde_layer::{
-    Anchor, Background, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel, ToplevelAction,
+    Anchor, Background, DesktopPress, KeyboardInteractivity, Layer, LayerOptions, Solid, Toplevel,
+    ToplevelAction,
 };
 use slint::{ComponentHandle, Image, ModelRc, SharedPixelBuffer, SharedString, Timer, VecModel};
 use std::cell::{Cell, RefCell};
@@ -16,10 +18,14 @@ use std::rc::Rc;
 use std::time::Duration;
 use zbus::blocking::Connection;
 
+mod connect;
+
 slint::include_modules!();
 
 const HISTORY: usize = 50;
 const MAX_TOASTS: usize = 4;
+/// evdev code of the mouse button.
+const RIGHT: u32 = 0x111;
 /// The server counts upwards from one.
 const BATTERY_NOTE: u32 = i32::MAX as u32;
 
@@ -61,6 +67,10 @@ struct Panel {
     /// The last level of the battery there was a warning about.
     warned: Cell<Option<i32>>,
     osd_timer: Timer,
+    network: connect::Network,
+    bluetooth: connect::Bluetooth,
+    /// A program shows something that nobody touches the computer for.
+    keep_on: Cell<bool>,
 }
 
 thread_local! {
@@ -109,9 +119,26 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         unread: Cell::new(0),
         warned: Cell::new(None),
         osd_timer: Timer::default(),
+        network: connect::Network::default(),
+        bluetooth: connect::Bluetooth::default(),
+        keep_on: Cell::new(false),
     });
     PANEL.set(Some(panel.clone()));
+    inhibit::serve(&panel.bus, |keep_on| {
+        on_ui_thread(move |panel| {
+            panel.keep_on.set(keep_on);
+            panel.watch_idle();
+            if keep_on {
+                // They may be off already, and nobody would tell us to switch them on.
+                rde_layer::power_screens(true);
+            }
+        })
+    });
     look::apply(&panel.config.borrow());
+    // Inherited ones may be others than the last time; without any there is nothing to tell.
+    if proxy::inherited().iter().any(|value| !value.is_empty()) {
+        proxy::tell(&panel.config.borrow().proxy);
+    }
     panel.build()?;
     rde_layer::on_toplevels(|windows| {
         if let Some(panel) = self::panel() {
@@ -137,6 +164,14 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     // In case the last panel ended while they were off.
     rde_layer::power_screens(true);
     panel.watch_idle();
+    rde_layer::on_desktop_press(|press| {
+        if let Some(panel) = self::panel() {
+            panel.close_popup();
+            if press.button == RIGHT || press.touch {
+                panel.open_desktop_menu(&press);
+            }
+        }
+    });
     login1::watch_sleep();
     slint::run_event_loop_until_quit()?;
     Ok(())
@@ -217,6 +252,8 @@ impl Panel {
                 log!("rde-keyboard: {error}");
             }
         });
+        bar.on_network(|x| later(move |p| p.toggle_network(x)));
+        bar.on_bluetooth(|x| later(move |p| p.toggle_bluetooth(x)));
         bar.on_launch(|index| {
             if let Some(panel) = panel()
                 && let Some(app) = panel.favorites.borrow().get(index as usize)
@@ -257,6 +294,8 @@ impl Panel {
         self.tick();
         let volume = system::volume();
         self.show_volume(volume);
+        self.show_connection();
+        self.show_bluetooth();
         Ok(())
     }
 
@@ -298,6 +337,9 @@ impl Panel {
             log!("cannot reload the compositor: {error}");
         }
         look::apply(&new);
+        if new.proxy != old.proxy {
+            proxy::tell(&new.proxy);
+        }
         self.close_popup();
         if let Err(error) = self.build() {
             log!("cannot rebuild the panel: {error}");
@@ -306,7 +348,10 @@ impl Panel {
 
     /// Switches the screens off when nobody is there. The compositor watches for that.
     fn watch_idle(&self) {
-        let minutes = self.config.borrow().power.screen_off;
+        let minutes = match self.keep_on.get() {
+            true => 0,
+            false => self.config.borrow().power.screen_off,
+        };
         rde_layer::on_idle(Duration::from_secs(u64::from(minutes) * 60), |idle| {
             let Some(panel) = panel() else { return };
             if idle && panel.config.borrow().power.lock && system::can_lock() {
@@ -431,6 +476,8 @@ impl Panel {
     // Popups
 
     fn close_popup(&self) {
+        self.network.closed();
+        self.bluetooth.closed();
         if let Some(popup) = self.popup.take() {
             (popup.hide)();
         }
@@ -599,6 +646,53 @@ impl Panel {
         });
         menu.on_dismissed(|| later(|p| p.close_popup()));
         self.open("task", menu);
+    }
+
+    /// Opens towards the middle of the screen, so that it always fits.
+    fn open_desktop_menu(&self, press: &DesktopPress) {
+        let config = self.config.borrow().clone();
+        let ((x, y), (width, height)) = (press.position, press.screen_size);
+        let (from_left, from_top) = (x < width / 2.0, y < height / 2.0);
+        let horizontal = if from_left { Anchor::LEFT } else { Anchor::RIGHT };
+        let vertical = if from_top { Anchor::TOP } else { Anchor::BOTTOM };
+        let (right, bottom) = ((width - x) as i32, (height - y) as i32);
+        let options = LayerOptions {
+            namespace: "rde-popup",
+            layer: Layer::Overlay,
+            anchor: horizontal | vertical,
+            fit_content: true,
+            exclusive_zone: -1,
+            margin: (y as i32, right, bottom, x as i32),
+            keyboard: KeyboardInteractivity::Exclusive,
+            screen: Some(press.screen.clone()),
+            ..Default::default()
+        };
+        let menu = match rde_layer::create(options, DesktopMenu::new) {
+            Ok(menu) => menu,
+            Err(error) => return log!("desktop menu: {error}"),
+        };
+        apply_theme!(&menu, Theme, &config);
+        menu.set_can_lock(system::can_lock());
+        menu.set_can_magnify(desktop::in_path("rde-magnifier"));
+        menu.on_pick(|action| {
+            later(move |panel| {
+                panel.close_popup();
+                let command: &[&str] = match action.as_str() {
+                    "files" => &["rde-files"],
+                    "terminal" => &["rde-terminal"],
+                    "wallpaper" => &["rde-settings", "appearance"],
+                    "display" => &["rde-settings", "display"],
+                    "magnifier" => &["rde-magnifier"],
+                    "lock" => return system::power("lock"),
+                    _ => &["rde-settings"],
+                };
+                if let Err(error) = desktop::spawn(command) {
+                    log!("{}: {error}", command[0]);
+                }
+            })
+        });
+        menu.on_dismissed(|| later(|p| p.close_popup()));
+        self.open("desktop", menu);
     }
 
     fn toggle_calendar(&self) {

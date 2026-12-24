@@ -3,10 +3,14 @@ serial port. Used by iso/test and for taking the screenshots."""
 import json
 import os
 import re
+import shlex
 import socket
 import subprocess
 import tempfile
+import threading
 import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +21,7 @@ OVMF = [
     "/usr/share/ovmf/OVMF.fd",
     "/usr/share/qemu/OVMF.fd",
 ]
-KEYS = {" ": "spc", "\n": "ret", "-": "minus", "=": "equal", ".": "dot", ",": "comma", "/": "slash",
+KEYS = {" ": "spc", "\t": "tab", "\n": "ret", "-": "minus", "=": "equal", ".": "dot", ",": "comma", "/": "slash",
         ";": "semicolon", "'": "apostrophe", "[": "bracket_left", "]": "bracket_right", "\\": "backslash"}
 SHIFTED = dict(zip('!@#$%^&*()_+{}|:"<>?~', "1 2 3 4 5 6 7 8 9 0 minus equal bracket_left bracket_right "
                    "backslash semicolon apostrophe comma dot slash grave_accent".split()))
@@ -35,6 +39,10 @@ class Machine:
         self.dir = tempfile.TemporaryDirectory(prefix="rde-vm-")
         base = Path(self.dir.name)
         self.size = size
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            # Here the SSH server of the machine can be reached.
+            self.ssh_port = free.getsockname()[1]
         command = [
             "qemu-system-x86_64", "-m", str(memory), "-smp", str(cpus), "-display", "none",
             "-smbios", "type=1,product=rde-test",
@@ -42,7 +50,7 @@ class Machine:
             "-serial", f"unix:{base}/serial,server=on,wait=off",
             "-vga", "none", "-device", f"VGA,xres={size[0]},yres={size[1]},vgamem_mb=32",
             "-device", "qemu-xhci", "-device", "usb-tablet",
-            "-nic", "user,model=e1000",
+            "-nic", f"user,model=e1000,hostfwd=tcp:127.0.0.1:{self.ssh_port}-:22",
             "-audiodev", f"wav,id=sound,path={base}/sound.wav",
             "-device", "intel-hda", "-device", "hda-output,audiodev=sound",
         ]
@@ -227,3 +235,31 @@ class Machine:
                 return
             time.sleep(1)
         raise AssertionError(f"{command!r} stayed false for {timeout} s")
+
+    def send(self, path, target):
+        """Copies a file of this computer into the machine."""
+        path = Path(path).resolve()
+
+        class Quiet(SimpleHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(path.parent))) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                self.check(f"wget -q -O {shlex.quote(target)} http://10.0.2.2:{server.server_port}/{path.name}", 120)
+            finally:
+                server.shutdown()
+
+    def ssh(self, command, password, user="live"):
+        """Logs in from this computer; returns (exit code, output). 255: did not get in."""
+        ask = Path(self.dir.name) / "ask"
+        ask.write_text(f"#!/bin/sh\necho {shlex.quote(password)}\n")
+        ask.chmod(0o700)
+        done = subprocess.run(
+            ["ssh", "-F", "none", "-p", str(self.ssh_port), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+             "-o", "PreferredAuthentications=password,keyboard-interactive", "-o", "NumberOfPasswordPrompts=1",
+             "-o", "ConnectTimeout=10", "-o", "LogLevel=ERROR", f"{user}@127.0.0.1", command],
+            env={**os.environ, "SSH_ASKPASS": str(ask), "SSH_ASKPASS_REQUIRE": "force"},
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+        return done.returncode, (done.stdout + done.stderr).strip()

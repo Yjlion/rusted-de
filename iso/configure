@@ -13,13 +13,13 @@ service() {
 }
 service sysinit devfs dmesg udev udev-trigger udev-settle
 service boot modules sysctl hostname bootmisc syslog hwclock
-service default dbus elogind polkit greetd iwd dhcpcd udev-postmount local
+service default dbus elogind polkit greetd iwd networkmanager udev-postmount local
 service shutdown killprocs mount-ro
 
 echo rusted-de >"$rootfs/etc/hostname"
 run adduser -D -g "Live user" live
 echo "live:live" | run chpasswd 2>/dev/null
-for group in wheel audio video netdev; do
+for group in wheel audio video netdev plugdev; do
 	run addgroup live "$group"
 done
 # The first session starts without asking. After logging out there is the login screen.
@@ -31,12 +31,14 @@ printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n' \
 # Nobody who tries this system knows a password, so the screen does not ask for it.
 mkdir -p "$rootfs/etc/rusted-de"
 printf '[power]\nlock = false\n' >"$rootfs/etc/rusted-de/config.toml"
+# As long as somebody has this password, rde-rc allows no logins from other computers.
+echo live >"$rootfs/etc/rusted-de/known-password"
 
-# iwd gives Wi-Fi its addresses, dhcpcd everything else.
-mkdir -p "$rootfs/etc/iwd"
-printf '[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n' \
-	>"$rootfs/etc/iwd/main.conf"
-printf '\ndenyinterfaces wlan* wl*\n' >>"$rootfs/etc/dhcpcd.conf"
+# iwd finds and joins networks for NetworkManager, which gets the addresses. The same as in
+# rde-setup.
+mkdir -p "$rootfs/etc/iwd" "$rootfs/etc/NetworkManager/conf.d"
+printf '[General]\nEnableNetworkConfiguration=false\n' >"$rootfs/etc/iwd/main.conf"
+printf '[device]\nwifi.backend=iwd\n' >"$rootfs/etc/NetworkManager/conf.d/rusted-de.conf"
 
 # The picture while starting; the kernel options say whether it is shown.
 printf '[Daemon]\nTheme=rusted-de\n' >"$rootfs/etc/plymouth/plymouthd.conf"

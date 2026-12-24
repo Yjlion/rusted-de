@@ -1,6 +1,11 @@
 import { ListView, Palette } from "std-widgets.slint";
 import { Theme, Icons, Icon, Label, Paragraph, Heading, Button, TextField, Slider, Item, MenuRow, Separator, Scroller, Switch } from "@rde/widgets.slint";
+import { NetworkList, Network, ConnectFailed } from "@rde/network.slint";
+import { DeviceRow, DeviceKind, BluetoothDevice } from "@rde/bluetooth.slint";
 export { Theme }
+
+// `hidden`: nobody takes care of the network, or the button is not wanted.
+export enum NetworkLink { hidden, none, connecting, wired, wifi }
 
 export struct Task {
     id: int,
@@ -75,6 +80,13 @@ export component Bar inherits Window {
     callback volume(length);
     callback volume-step(int);
     callback next-layout();
+    in property <NetworkLink> connection;
+    in property <int> signal;
+    callback network(length);
+    // Whether there is an adapter, and whether it is on.
+    in property <bool> has-bluetooth;
+    in property <bool> bluetooth-on;
+    callback bluetooth(length);
     // Shows the button for the on-screen keyboard.
     in property <bool> keyboard;
     callback toggle-keyboard();
@@ -91,7 +103,7 @@ export component Bar inherits Window {
         padding: 3px;
         spacing: 3px;
         Button {
-            layout-order: Theme.rtl ? 9 : 1;
+            layout-order: Theme.rtl ? 10 : 1;
             takes-focus: false;
             flat: true;
             icon: Icons.menu;
@@ -99,7 +111,7 @@ export component Bar inherits Window {
             clicked => { root.menu(); }
         }
         HorizontalLayout {
-            layout-order: Theme.rtl ? 8 : 2;
+            layout-order: Theme.rtl ? 9 : 2;
             for app[i] in root.favorites: Item {
                 layout-order: Theme.rtl ? -i : i;
                 width: self.height;
@@ -110,7 +122,7 @@ export component Bar inherits Window {
         }
         // Placed by hand: the width of an entry depends on the space all of them get.
         tasks := Rectangle {
-            layout-order: 5;
+            layout-order: Theme.rtl ? 8 : 3;
             horizontal-stretch: 1;
             min-width: 0;
             property <length> slot: min(Theme.font-size * 14, self.width / max(1, root.tasks.length));
@@ -149,7 +161,7 @@ export component Bar inherits Window {
             }
         }
         if root.layout != "": Button {
-            layout-order: Theme.rtl ? 4 : 6;
+            layout-order: Theme.rtl ? 7 : 4;
             takes-focus: false;
             flat: true;
             text: root.layout;
@@ -157,14 +169,32 @@ export component Bar inherits Window {
             clicked => { root.next-layout(); }
         }
         if root.keyboard: Item {
-            layout-order: Theme.rtl ? 4 : 6;
+            layout-order: Theme.rtl ? 6 : 5;
             width: self.height;
             hint: @tr("On-screen keyboard");
             clicked => { root.toggle-keyboard(); }
             Icon { icon: Icons.keyboard; }
         }
+        if root.connection != NetworkLink.hidden: Item {
+            layout-order: Theme.rtl ? 5 : 6;
+            width: self.height;
+            hint: @tr("Network");
+            clicked => { root.network(self.absolute-position.x + self.width / 2); }
+            Icon {
+                icon: root.connection == NetworkLink.wired ? Icons.wired : root.connection == NetworkLink.none ? Icons.wifi-off : Icons.wifi;
+                opacity: root.connection == NetworkLink.none || root.connection == NetworkLink.connecting ? 0.5
+                    : root.connection == NetworkLink.wifi ? 0.5 + 0.5 * root.signal / 100 : 1;
+            }
+        }
+        if root.has-bluetooth: Item {
+            layout-order: Theme.rtl ? 4 : 7;
+            width: self.height;
+            hint: @tr("Bluetooth");
+            clicked => { root.bluetooth(self.absolute-position.x + self.width / 2); }
+            Icon { icon: Icons.bluetooth; opacity: root.bluetooth-on ? 1 : 0.5; }
+        }
         sound := Item {
-            layout-order: Theme.rtl ? 3 : 7;
+            layout-order: Theme.rtl ? 3 : 8;
             width: self.height;
             hint: @tr("Volume");
             clicked => { root.volume(self.absolute-position.x + self.width / 2); }
@@ -172,7 +202,7 @@ export component Bar inherits Window {
             Icon { icon: root.muted ? Icons.muted : Icons.volume; }
         }
         if root.battery >= 0: Item {
-            layout-order: Theme.rtl ? 2 : 8;
+            layout-order: Theme.rtl ? 2 : 9;
             width: Theme.font-size * 4.6;
             hint: @tr("Battery {}%", root.battery);
             HorizontalLayout {
@@ -189,7 +219,7 @@ export component Bar inherits Window {
             }
         }
         Item {
-            layout-order: Theme.rtl ? 1 : 9;
+            layout-order: Theme.rtl ? 1 : 10;
             width: row.preferred-width;
             hint: root.clock;
             clicked => { root.calendar(); }
@@ -212,6 +242,7 @@ export component Bar inherits Window {
 
 component Popup inherits Window {
     callback escape();
+    protected function take-focus() { keys.focus(); }
     default-font-size: Theme.font-size;
     background: Theme.background;
     init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
@@ -587,6 +618,115 @@ export component VolumePopup inherits Popup {
     }
 }
 
+export struct Cable { name: string, plugged: bool, connected: bool, address: string }
+
+export component NetworkPopup inherits Popup {
+    width: Theme.font-size * 24;
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in property <[Cable]> cables;
+    in property <bool> has-wifi;
+    // One value, so that it can be put back.
+    in property <[bool]> wifi-switch;
+    in property <bool> wifi-blocked;
+    in property <[Network]> networks;
+    in property <string> connecting;
+    in-out property <ConnectFailed> failed;
+    callback switch-wifi(bool);
+    callback connect(int, string);
+    callback disconnect(int);
+    callback settings();
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        for cable in root.cables: HorizontalLayout {
+            spacing: 10px;
+            padding-left: 10px;
+            padding-right: 10px;
+            VerticalLayout { layout-order: Theme.rtl ? 3 : 1; alignment: center; Icon { icon: Icons.wired; ink: cable.connected ? Theme.accent : Theme.dim; } }
+            Label { layout-order: 2; text: root.cables.length > 1 ? cable.name : @tr("Cable"); horizontal-stretch: 1; }
+            Label { layout-order: Theme.rtl ? 1 : 3; color: Theme.dim; font-size: Theme.small; text: !cable.plugged ? @tr("Not connected") : !cable.connected ? @tr("Off") : cable.address == "" ? @tr("Connecting…") : cable.address; }
+        }
+        if root.cables.length > 0 && root.has-wifi: Separator { }
+        if root.has-wifi: HorizontalLayout {
+            spacing: 8px;
+            padding-left: 10px;
+            Label { layout-order: Theme.rtl ? 2 : 1; text: @tr("Wi-Fi"); font-weight: 600; horizontal-stretch: 1; }
+            for on in root.wifi-switch: Switch {
+                layout-order: Theme.rtl ? 1 : 2;
+                hint: @tr("Wi-Fi");
+                enabled: !root.wifi-blocked;
+                checked: on;
+                toggled(new) => { root.switch-wifi(new); }
+            }
+        }
+        if root.has-wifi && root.wifi-switch[0]: scroller := Scroller {
+            min-height: 0;
+            preferred-height: min(Theme.font-size * 22, list.preferred-height);
+            vertical-stretch: 1;
+            list := NetworkList {
+                networks: root.networks;
+                connecting: root.connecting;
+                failed <=> root.failed;
+                connect(i, password) => { root.connect(i, password); }
+                disconnect(i) => { root.disconnect(i); }
+                escape => { root.dismissed(); }
+                field-closed => { root.take-focus(); }
+            }
+        }
+        if root.has-wifi && root.wifi-switch[0] && root.networks.length == 0: Label { text: @tr("No network in range."); color: Theme.dim; }
+        if root.cables.length == 0 && !root.has-wifi: Label { text: @tr("No network adapter"); color: Theme.dim; }
+        Separator { }
+        MenuRow { icon: Icons.settings; text: @tr("Network settings"); clicked => { root.settings(); } }
+    }
+}
+
+export component BluetoothPopup inherits Popup {
+    width: Theme.font-size * 22;
+    callback dismissed();
+    escape => { root.dismissed(); }
+    // One value, so that it can be put back.
+    in property <[bool]> bluetooth-switch;
+    in property <[BluetoothDevice]> devices;
+    // The path of the device that is being connected.
+    in property <string> busy;
+    in property <string> failed;
+    callback switch-bluetooth(bool);
+    callback connect(string, bool);
+    callback settings();
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            padding-left: 10px;
+            Label { layout-order: Theme.rtl ? 2 : 1; text: @tr("Bluetooth"); font-weight: 600; horizontal-stretch: 1; }
+            for on in root.bluetooth-switch: Switch {
+                layout-order: Theme.rtl ? 1 : 2;
+                hint: @tr("Bluetooth");
+                checked: on;
+                toggled(new) => { root.switch-bluetooth(new); }
+            }
+        }
+        if root.bluetooth-switch[0] && root.devices.length > 0: Scroller {
+            min-height: 0;
+            preferred-height: min(Theme.font-size * 18, list.preferred-height);
+            vertical-stretch: 1;
+            list := VerticalLayout {
+                for device in root.devices: DeviceRow {
+                    device: device;
+                    busy: root.busy == device.path;
+                    clicked => { if (root.busy == "") { root.connect(device.path, !device.connected); } }
+                }
+            }
+        }
+        if root.failed != "": Paragraph { text: @tr("“{}” does not answer. Is it switched on?", root.failed); color: Theme.dim; font-size: Theme.small; }
+        if root.bluetooth-switch[0] && root.devices.length == 0: Paragraph { text: @tr("New devices are added in the settings."); color: Theme.dim; }
+        Separator { }
+        MenuRow { icon: Icons.settings; text: @tr("Bluetooth settings"); clicked => { root.settings(); } }
+    }
+}
+
 // Shown for a moment by the brightness keys.
 export component BrightnessPopup inherits Popup {
     in property <float> level;
@@ -626,5 +766,27 @@ export component TaskMenu inherits Popup {
         MenuRow { icon: Icons.minus; text: root.is-minimized ? @tr("Show") : @tr("Minimize"); clicked => { root.pick(root.is-minimized ? "activate" : "minimize"); } }
         MenuRow { icon: Icons.display; text: root.is-maximized ? @tr("Restore size") : @tr("Maximize"); clicked => { root.pick("maximize"); } }
         MenuRow { icon: Icons.close; text: @tr("Close"); clicked => { root.pick("close"); } }
+    }
+}
+
+// A right click on the background, or a finger that stays there.
+export component DesktopMenu inherits Popup {
+    callback dismissed();
+    escape => { root.dismissed(); }
+    in property <bool> can-lock;
+    in property <bool> can-magnify;
+    callback pick(string);
+    VerticalLayout {
+        padding: 5px;
+        width: Theme.font-size * 16;
+        MenuRow { icon: Icons.folder; text: @tr("Files"); clicked => { root.pick("files"); } }
+        MenuRow { icon: Icons.program; text: @tr("Terminal"); clicked => { root.pick("terminal"); } }
+        Separator { }
+        MenuRow { icon: Icons.image; text: @tr("Change the background"); clicked => { root.pick("wallpaper"); } }
+        MenuRow { icon: Icons.display; text: @tr("Display"); clicked => { root.pick("display"); } }
+        if root.can-magnify: MenuRow { icon: Icons.zoom-in; text: @tr("Magnifier"); clicked => { root.pick("magnifier"); } }
+        MenuRow { icon: Icons.settings; text: @tr("Settings"); clicked => { root.pick("settings"); } }
+        if root.can-lock: Separator { }
+        if root.can-lock: MenuRow { icon: Icons.lock; text: @tr("Lock the screen"); clicked => { root.pick("lock"); } }
     }
 }

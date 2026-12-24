@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN" "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>Rusted DE</vendor>
+  <vendor_url>https://yjlion.github.io/rusted-de/</vendor_url>
+  <!-- pkexec takes the first action that fits, so every one names its first argument. -->
+  <action id="io.github.yjlion.RustedDE.services">
+    <description>Start and stop services</description>
+    <description xml:lang="es">Iniciar y detener servicios</description>
+    <description xml:lang="fr">Démarrer et arrêter des services</description>
+    <description xml:lang="de">Dienste starten und anhalten</description>
+    <description xml:lang="pt-BR">Iniciar e parar serviços</description>
+    <description xml:lang="ru">Запуск и остановка служб</description>
+    <description xml:lang="zh-CN">启动和停止服务</description>
+    <description xml:lang="ja">サービスの開始と停止</description>
+    <description xml:lang="he">הפעלה ועצירה של שירותים</description>
+    <description xml:lang="yi">אָנהייבן און אָפּשטעלן סערוויסן</description>
+    <message>Your password is needed to change the services of the system</message>
+    <message xml:lang="es">Se necesita su contraseña para cambiar los servicios del sistema</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour modifier les services du système</message>
+    <message xml:lang="de">Zum Ändern der Dienste des Systems wird Ihr Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha é necessária para alterar os serviços do sistema</message>
+    <message xml:lang="ru">Для изменения служб системы нужен ваш пароль</message>
+    <message xml:lang="zh-CN">更改系统服务需要您的密码</message>
+    <message xml:lang="ja">システムのサービスを変更するにはパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי לשנות את שירותי המערכת</message>
+    <message xml:lang="yi">מען דאַרף אײַער פּאַראָל צו ענדערן די סערוויסן פֿון דער סיסטעם</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-rc</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">change</annotate>
+  </action>
+  <action id="io.github.yjlion.RustedDE.ssh">
+    <description>Allow logging in from other computers</description>
+    <description xml:lang="es">Permitir el acceso desde otros equipos</description>
+    <description xml:lang="fr">Autoriser la connexion depuis d’autres ordinateurs</description>
+    <description xml:lang="de">Anmelden von anderen Computern erlauben</description>
+    <description xml:lang="pt-BR">Permitir o acesso a partir de outros computadores</description>
+    <description xml:lang="ru">Разрешение входа с других компьютеров</description>
+    <description xml:lang="zh-CN">允许从其他计算机登录</description>
+    <description xml:lang="ja">ほかのコンピューターからのログインの許可</description>
+    <description xml:lang="he">אישור כניסה ממחשבים אחרים</description>
+    <description xml:lang="yi">דערלויבן זיך אַרײַנצולאָגירן פֿון אַנדערע קאָמפּיוטערס</description>
+    <message>Your password is needed to change who can log in from other computers</message>
+    <message xml:lang="es">Se necesita su contraseña para cambiar el acceso desde otros equipos</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour modifier la connexion depuis d’autres ordinateurs</message>
+    <message xml:lang="de">Zum Ändern der Anmeldung von anderen Computern wird Ihr Passwort benötigt</message>
+    <message xml:lang="pt-BR">Sua senha é necessária para alterar o acesso a partir de outros computadores</message>
+    <message xml:lang="ru">Для изменения входа с других компьютеров нужен ваш пароль</message>
+    <message xml:lang="zh-CN">更改远程登录设置需要您的密码</message>
+    <message xml:lang="ja">ほかのコンピューターからのログインを変更するにはパスワードが必要です</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי לשנות את הכניסה ממחשבים אחרים</message>
+    <message xml:lang="yi">מען דאַרף אײַער פּאַראָל צו ענדערן דעם צוטריט פֿון אַנדערע קאָמפּיוטערס</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/rde-rc</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">ssh</annotate>
+  </action>
+</policyconfig>

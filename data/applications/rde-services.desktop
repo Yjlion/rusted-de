@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Services
+Name[es]=Servicios
+Name[fr]=Services
+Name[de]=Dienste
+Name[pt_BR]=Serviços
+Name[ru]=Службы
+Name[zh_CN]=服务
+Name[ja]=サービス
+Name[he]=שירותים
+Name[yi]=סערוויסן
+Comment=Start and stop services of the system
+Comment[es]=Iniciar y detener servicios del sistema
+Comment[fr]=Démarrer et arrêter les services du système
+Comment[de]=Dienste des Systems starten und anhalten
+Comment[pt_BR]=Iniciar e parar serviços do sistema
+Comment[ru]=Запуск и остановка служб системы
+Comment[zh_CN]=启动和停止系统服务
+Comment[ja]=システムのサービスを開始・停止
+Comment[he]=הפעלה ועצירה של שירותי המערכת
+Comment[yi]=אָנהייבן און אָפּשטעלן סערוויסן פֿון דער סיסטעם
+Exec=rde-services
+Icon=rde-services
+Categories=System;
+StartupNotify=false

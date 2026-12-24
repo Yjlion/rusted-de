@@ -1,6 +1,7 @@
 //! The panel. Everything except the bar is created when opened and freed when closed.
 
 mod apps;
+mod inhibit;
 mod login1;
 mod notify;
 mod system;

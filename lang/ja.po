@@ -111,11 +111,11 @@ msgstr "文字一覧"
 msgid "Search in English, such as “arrow” or “euro”"
 msgstr "英語で検索（例：arrow、euro）"
 
-#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/notice.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint crates/rde-video/ui/video.slint
 msgid "Close"
 msgstr "閉じる"
 
-#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
+#: crates/rde-apps/ui/characters.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint
 msgid "Nothing found"
 msgstr "何も見つかりません"
 
@@ -127,61 +127,25 @@ msgstr "使った文字がここに表示されます"
 msgid "A click types the character, a right click copies it"
 msgstr "クリックで入力、右クリックでコピー"
 
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/screenshot.slint
-msgid "Save as"
-msgstr "名前を付けて保存"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Open"
-msgstr "開く"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/files.slint
-msgid "Parent folder"
-msgstr "上のフォルダー"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
-msgid "You do not have permission"
-msgstr "権限がありません"
-
-#: crates/rde-apps/ui/chooser.slint
-msgid "Nothing here"
-msgstr "何もありません"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint
-msgid "Name"
-msgstr "名前"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-files/ui/dialogs.slint
-msgid "“{}” is already here. Replace it?"
-msgstr "「{}」がすでにあります。置き換えますか？"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
-msgid "Replace"
-msgstr "置き換え"
-
-#: crates/rde-apps/ui/chooser.slint crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint
-msgid "Save"
-msgstr "保存"
-
 #: crates/rde-apps/ui/editor.slint
 msgid "Find"
 msgstr "検索"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
 msgid "Previous"
 msgstr "前へ"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-greeter/ui/greeter.slint crates/rde-video/ui/video.slint
 msgid "Next"
 msgstr "次へ"
 
 #: crates/rde-apps/ui/editor.slint
 msgid "Replace with"
 msgstr "置換後の文字列"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "Replace"
+msgstr "置き換え"
 
 #: crates/rde-apps/ui/editor.slint
 msgid "Replace all"
@@ -191,11 +155,11 @@ msgstr "すべて置換"
 msgid "Untitled"
 msgstr "無題"
 
-#: crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-settings/ui/settings.slint
 msgid "Text editor"
 msgstr "テキストエディター"
 
-#: crates/rde-apps/ui/editor.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint
 msgid "Save as…"
 msgstr "名前を付けて保存…"
 
@@ -211,7 +175,7 @@ msgstr "やり直す"
 msgid "Cut"
 msgstr "切り取り"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/screenshot.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
 msgid "Copy"
 msgstr "コピー"
 
@@ -219,7 +183,7 @@ msgstr "コピー"
 msgid "Paste"
 msgstr "貼り付け"
 
-#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/files.slint
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-files/ui/files.slint
 msgid "Select all"
 msgstr "すべて選択"
 
@@ -235,13 +199,45 @@ msgstr "文字を大きく"
 msgid "Smaller text"
 msgstr "文字を小さく"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "Menu bar"
+msgstr "メニューバー"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "File"
+msgstr "ファイル"
+
 #: crates/rde-apps/ui/editor.slint
 msgid "New"
 msgstr "新規"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
+msgid "Open…"
+msgstr "開く…"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/screenshot.slint crates/rde-ui/ui/chooser.slint
+msgid "Save"
+msgstr "保存"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint
+msgid "Edit"
+msgstr "編集"
+
 #: crates/rde-apps/ui/editor.slint
 msgid "Find and replace"
 msgstr "検索と置換"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint crates/rde-terminal/ui/terminal.slint crates/rde-video/ui/video.slint
+msgid "View"
+msgstr "表示"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-terminal/ui/terminal.slint
+msgid "Normal text size"
+msgstr "標準の文字サイズ"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/software.slint crates/rde-apps/ui/viewer.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint crates/rde-video/ui/video.slint
+msgid "Open"
+msgstr "開く"
 
 #: crates/rde-apps/ui/editor.slint crates/rde-panel/ui/panel.slint crates/rde-ui/ui/keyboard.slint
 msgid "Menu"
@@ -254,6 +250,10 @@ msgstr "このファイルは大きすぎて編集できません。上限は {}
 #: crates/rde-apps/ui/editor.slint
 msgid "“{}” is not a text file in UTF-8."
 msgstr "「{}」は UTF-8 のテキストファイルではありません。"
+
+#: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "You do not have permission"
+msgstr "権限がありません"
 
 #: crates/rde-apps/ui/editor.slint crates/rde-files/ui/dialogs.slint
 msgid "It no longer exists"
@@ -291,9 +291,126 @@ msgstr "「{}」には保存されていない変更があります。"
 msgid "Do not save"
 msgstr "保存しない"
 
+#: crates/rde-apps/ui/editor.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/parts.slint crates/rde-settings/ui/settings.slint crates/rde-ui/ui/chooser.slint
+msgid "Cancel"
+msgstr "キャンセル"
+
 #: crates/rde-apps/ui/keyboard.slint crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint
 msgid "On-screen keyboard"
 msgstr "画面キーボード"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "System"
+msgstr "システム"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Kernel, while starting"
+msgstr "カーネル（起動時）"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-settings/ui/settings.slint
+msgid "Logs"
+msgstr "ログ"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-files/ui/files.slint
+msgid "Refresh"
+msgstr "更新"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Show older messages"
+msgstr "古いメッセージを表示"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "Search"
+msgstr "検索"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only “{}”"
+msgstr "「{}」のみ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only this program"
+msgstr "このプログラムのみ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Newest messages"
+msgstr "最新のメッセージ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Log"
+msgstr "ログ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Importance"
+msgstr "重要度"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "All messages"
+msgstr "すべてのメッセージ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Warnings and errors"
+msgstr "警告とエラー"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only errors"
+msgstr "エラーのみ"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only messages of “{}”"
+msgstr "「{}」のメッセージのみ"
+
+#: crates/rde-apps/ui/logs.slint crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "That did not work: {}"
+msgstr "うまくいきませんでした: {}"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "Only administrators may read this log."
+msgstr "このログを読めるのは管理者だけです。"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "This log does not exist."
+msgstr "このログはありません。"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "No messages"
+msgstr "メッセージはありません"
+
+#: crates/rde-apps/ui/logs.slint
+msgid "{n} message"
+msgid_plural "{n} messages"
+msgstr[0] "{n}件のメッセージ"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-panel/ui/panel.slint
+msgid "Magnifier"
+msgstr "拡大鏡"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-apps/ui/viewer.slint
+msgid "Smaller"
+msgstr "縮小"
+
+#: crates/rde-apps/ui/magnifier.slint crates/rde-apps/ui/viewer.slint
+msgid "Larger"
+msgstr "拡大"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Small"
+msgstr "小"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Medium"
+msgstr "中"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Large"
+msgstr "大"
+
+#: crates/rde-apps/ui/magnifier.slint
+msgid "Hide this bar"
+msgstr "このバーを隠す"
 
 #: crates/rde-apps/ui/screenshot.slint
 msgid "Screenshot"
@@ -360,9 +477,109 @@ msgstr "コピーしました"
 msgid "Not saved: {}"
 msgstr "保存できませんでした: {}"
 
+#: crates/rde-apps/ui/screenshot.slint crates/rde-ui/ui/chooser.slint
+msgid "Save as"
+msgstr "名前を付けて保存"
+
 #: crates/rde-apps/ui/screenshot.slint
 msgid "Draw a box around the area"
 msgstr "範囲を囲むようにドラッグしてください"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Running"
+msgstr "実行中"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Changing…"
+msgstr "変更中…"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Did not start"
+msgstr "起動しませんでした"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Ended by itself"
+msgstr "自動的に終了しました"
+
+#: crates/rde-apps/ui/services.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
+msgid "Off"
+msgstr "オフ"
+
+#: crates/rde-apps/ui/services.slint
+msgid "At start"
+msgstr "起動時"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Working…"
+msgstr "処理中…"
+
+#: crates/rde-apps/ui/services.slint
+msgid "The system needs this service, so it cannot be stopped here."
+msgstr "システムに必要なサービスのため、ここでは停止できません。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Stop"
+msgstr "停止"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Start"
+msgstr "開始"
+
+#: crates/rde-apps/ui/services.slint crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Restart"
+msgstr "再起動"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Messages"
+msgstr "メッセージ"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Start together with the computer"
+msgstr "コンピューターと一緒に起動する"
+
+#: crates/rde-apps/ui/services.slint crates/rde-settings/ui/settings.slint
+msgid "Services"
+msgstr "サービス"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Service"
+msgstr "サービス"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Only running ones"
+msgstr "実行中のもののみ"
+
+#: crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
+msgid "All"
+msgstr "すべて"
+
+#: crates/rde-apps/ui/services.slint crates/rde-apps/ui/software.slint
+msgid "Nothing was changed, because the password was not given."
+msgstr "パスワードが入力されなかったため、何も変更されていません。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "First change the password in Settings, Remote login: everybody knows the one of the live system."
+msgstr "まず「設定」の「リモートログイン」でパスワードを変更してください。ライブシステムのパスワードは誰でも知っています。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "There is no such service any more."
+msgstr "このサービスはもうありません。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Restart “{}”?"
+msgstr "「{}」を再起動しますか？"
+
+#: crates/rde-apps/ui/services.slint
+msgid "Stop “{}”?"
+msgstr "「{}」を停止しますか？"
+
+#: crates/rde-apps/ui/services.slint
+msgid "This computer may lose its connection to the network."
+msgstr "このコンピューターはネットワークに接続できなくなる可能性があります。"
+
+#: crates/rde-apps/ui/services.slint
+msgid "This also stops: {}"
+msgstr "次も停止します：{}"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Flatpak, only for me"
@@ -410,7 +627,7 @@ msgstr "自分のファイルは残ります。"
 msgid "Flathub is a collection of programs on the internet, made by many people. They are larger than packages of Alpine and bring their own libraries."
 msgstr "Flathub は多くの人が作ったプログラムを集めたインターネット上の場所です。Alpine のパッケージより大きく、独自のライブラリーを含みます。"
 
-#: crates/rde-apps/ui/software.slint
+#: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
 msgid "Install"
 msgstr "インストール"
 
@@ -425,10 +642,6 @@ msgstr "更新"
 #: crates/rde-apps/ui/software.slint crates/rde-settings/ui/settings.slint
 msgid "Add"
 msgstr "追加"
-
-#: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
-msgid "All"
-msgstr "すべて"
 
 #: crates/rde-apps/ui/software.slint crates/rde-panel/ui/panel.slint
 msgid "Internet"
@@ -479,16 +692,8 @@ msgid "Updates"
 msgstr "更新"
 
 #: crates/rde-apps/ui/software.slint
-msgid "Search"
-msgstr "検索"
-
-#: crates/rde-apps/ui/software.slint
 msgid "This is the live system: what you install is gone after a restart."
 msgstr "これはライブシステムです。インストールしたものは再起動すると消えます。"
-
-#: crates/rde-apps/ui/software.slint
-msgid "Nothing was changed, because the password was not given."
-msgstr "パスワードが入力されなかったため、何も変更されていません。"
 
 #: crates/rde-apps/ui/software.slint
 msgid "The list of programs could not be fetched. Is this computer online?"
@@ -505,10 +710,6 @@ msgstr "「{}」はほかのプログラムに必要なため残ります。"
 #: crates/rde-apps/ui/software.slint
 msgid "Everything is up to date."
 msgstr "すべて最新です。"
-
-#: crates/rde-apps/ui/software.slint
-msgid "That did not work: {}"
-msgstr "うまくいきませんでした: {}"
 
 #: crates/rde-apps/ui/software.slint
 msgid "Category"
@@ -599,9 +800,29 @@ msgstr "更新しています…"
 msgid "{} free"
 msgstr "空き {}"
 
-#: crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/viewer.slint crates/rde-settings/ui/settings.slint
 msgid "Image viewer"
 msgstr "画像ビューアー"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Use as wallpaper"
+msgstr "壁紙にする"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Fit into the window"
+msgstr "ウィンドウに合わせる"
+
+#: crates/rde-apps/ui/viewer.slint
+msgid "Rotate the view"
+msgstr "表示を回転"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
+msgid "Full screen"
+msgstr "全画面"
+
+#: crates/rde-apps/ui/viewer.slint crates/rde-files/ui/files.slint
+msgid "Go"
+msgstr "移動"
 
 #: crates/rde-apps/ui/viewer.slint
 msgid "No picture is open"
@@ -611,7 +832,7 @@ msgstr "画像が開かれていません"
 msgid "Loading…"
 msgstr "読み込み中…"
 
-#: crates/rde-apps/ui/viewer.slint
+#: crates/rde-apps/ui/viewer.slint crates/rde-video/ui/video.slint
 msgid "This file cannot be opened"
 msgstr "このファイルは開けません"
 
@@ -627,29 +848,9 @@ msgstr "このファイルは壊れているか、画像ではありません"
 msgid "This is your wallpaper now"
 msgstr "壁紙に設定しました"
 
-#: crates/rde-apps/ui/viewer.slint
-msgid "Smaller"
-msgstr "縮小"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Fit into the window"
-msgstr "ウィンドウに合わせる"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Larger"
-msgstr "拡大"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Rotate the view"
-msgstr "表示を回転"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Use as wallpaper"
-msgstr "壁紙にする"
-
-#: crates/rde-apps/ui/viewer.slint
-msgid "Full screen"
-msgstr "全画面"
+#: crates/rde-files/ui/dialogs.slint crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint
+msgid "Name"
+msgstr "名前"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "This name is already used"
@@ -683,6 +884,10 @@ msgstr "すでに存在します"
 #: crates/rde-files/ui/dialogs.slint
 msgid "A folder named “{}” is already here. Merge the two folders?"
 msgstr "「{}」というフォルダーがすでにあります。2 つのフォルダーを統合しますか？"
+
+#: crates/rde-files/ui/dialogs.slint crates/rde-ui/ui/chooser.slint
+msgid "“{}” is already here. Replace it?"
+msgstr "「{}」がすでにあります。置き換えますか？"
 
 #: crates/rde-files/ui/dialogs.slint
 msgid "Do the same for all"
@@ -793,17 +998,45 @@ msgstr "新しいフォルダー"
 msgid "Trash"
 msgstr "ゴミ箱"
 
-#: crates/rde-files/ui/files.slint
+#: crates/rde-files/ui/files.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Files"
 msgstr "ファイル"
 
 #: crates/rde-files/ui/files.slint
-msgid "Forward"
-msgstr "進む"
+msgid "New window"
+msgstr "新しいウィンドウ"
 
 #: crates/rde-files/ui/files.slint
-msgid "Filter"
-msgstr "絞り込み"
+msgid "Open with…"
+msgstr "別のプログラムで開く…"
+
+#: crates/rde-files/ui/files.slint
+msgid "Open terminal here"
+msgstr "ここで端末を開く"
+
+#: crates/rde-files/ui/files.slint
+msgid "Properties"
+msgstr "プロパティ"
+
+#: crates/rde-files/ui/files.slint
+msgid "Rename"
+msgstr "名前を変更"
+
+#: crates/rde-files/ui/files.slint
+msgid "Put back"
+msgstr "元に戻す"
+
+#: crates/rde-files/ui/files.slint
+msgid "Move to trash"
+msgstr "ゴミ箱に入れる"
+
+#: crates/rde-files/ui/files.slint
+msgid "Delete forever"
+msgstr "完全に削除"
+
+#: crates/rde-files/ui/files.slint
+msgid "Empty trash"
+msgstr "ゴミ箱を空にする"
 
 #: crates/rde-files/ui/files.slint
 msgid "Show as list"
@@ -812,6 +1045,26 @@ msgstr "一覧で表示"
 #: crates/rde-files/ui/files.slint
 msgid "Show as icons"
 msgstr "アイコンで表示"
+
+#: crates/rde-files/ui/files.slint
+msgid "Show hidden files"
+msgstr "隠しファイルを表示"
+
+#: crates/rde-files/ui/files.slint
+msgid "Filter"
+msgstr "絞り込み"
+
+#: crates/rde-files/ui/files.slint
+msgid "Forward"
+msgstr "進む"
+
+#: crates/rde-files/ui/files.slint crates/rde-ui/ui/chooser.slint
+msgid "Parent folder"
+msgstr "上のフォルダー"
+
+#: crates/rde-files/ui/files.slint
+msgid "Type a path"
+msgstr "パスを入力"
 
 #: crates/rde-files/ui/files.slint
 msgid "Home"
@@ -862,46 +1115,6 @@ msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] "{n} 個を選択"
 
-#: crates/rde-files/ui/files.slint
-msgid "Put back"
-msgstr "元に戻す"
-
-#: crates/rde-files/ui/files.slint
-msgid "Delete forever"
-msgstr "完全に削除"
-
-#: crates/rde-files/ui/files.slint
-msgid "Properties"
-msgstr "プロパティ"
-
-#: crates/rde-files/ui/files.slint
-msgid "Empty trash"
-msgstr "ゴミ箱を空にする"
-
-#: crates/rde-files/ui/files.slint
-msgid "Refresh"
-msgstr "更新"
-
-#: crates/rde-files/ui/files.slint
-msgid "Open with…"
-msgstr "別のプログラムで開く…"
-
-#: crates/rde-files/ui/files.slint
-msgid "Rename"
-msgstr "名前を変更"
-
-#: crates/rde-files/ui/files.slint
-msgid "Move to trash"
-msgstr "ゴミ箱に入れる"
-
-#: crates/rde-files/ui/files.slint
-msgid "Show hidden files"
-msgstr "隠しファイルを表示"
-
-#: crates/rde-files/ui/files.slint
-msgid "Open terminal here"
-msgstr "ここで端末を開く"
-
 #: crates/rde-greeter/ui/greeter.slint
 msgid "Log in"
 msgstr "ログイン"
@@ -910,7 +1123,7 @@ msgstr "ログイン"
 msgid "User name"
 msgstr "ユーザー名"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-polkit-agent/ui/dialog.slint crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
 msgid "Password"
 msgstr "パスワード"
 
@@ -926,7 +1139,7 @@ msgstr "ログインできませんでした。"
 msgid "Someone else"
 msgstr "ほかのユーザー"
 
-#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint
+#: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-ui/ui/bluetooth.slint
 msgid "Please wait…"
 msgstr "お待ちください…"
 
@@ -945,10 +1158,6 @@ msgstr "セッション"
 #: crates/rde-greeter/ui/greeter.slint crates/rde-lock/ui/lock.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Sleep"
 msgstr "スリープ"
-
-#: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "Restart"
-msgstr "再起動"
 
 #: crates/rde-greeter/ui/greeter.slint crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Shut down"
@@ -971,10 +1180,18 @@ msgid "{}% left. Save your work or plug the computer in."
 msgstr "残り{}%です。作業を保存するか、電源につないでください。"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Network"
+msgstr "ネットワーク"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
 msgid "Volume"
 msgstr "音量"
 
-#: crates/rde-panel/ui/panel.slint
+#: crates/rde-panel/ui/panel.slint crates/rde-ui/ui/bluetooth.slint
 msgid "Battery {}%"
 msgstr "バッテリー {}%"
 
@@ -989,10 +1206,6 @@ msgstr "アクセサリ"
 #: crates/rde-panel/ui/panel.slint
 msgid "Sound & Video"
 msgstr "サウンドとビデオ"
-
-#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
-msgid "System"
-msgstr "システム"
 
 #: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
 msgid "Settings"
@@ -1146,6 +1359,46 @@ msgstr "サウンドデバイスなし"
 msgid "Sound settings"
 msgstr "サウンドの設定"
 
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Cable"
+msgstr "ケーブル"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Not connected"
+msgstr "接続していません"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-ui/ui/network.slint
+msgid "Connecting…"
+msgstr "接続中…"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "No network in range."
+msgstr "届く範囲にネットワークがありません。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "No network adapter"
+msgstr "ネットワークアダプターがありません"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Network settings"
+msgstr "ネットワークの設定"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "“{}” does not answer. Is it switched on?"
+msgstr "「{}」が応答しません。電源は入っていますか？"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "New devices are added in the settings."
+msgstr "新しいデバイスは設定で追加します。"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Bluetooth settings"
+msgstr "Bluetooth の設定"
+
 #: crates/rde-panel/ui/panel.slint
 msgid "Show"
 msgstr "表示"
@@ -1161,6 +1414,18 @@ msgstr "元のサイズに戻す"
 #: crates/rde-panel/ui/panel.slint
 msgid "Maximize"
 msgstr "最大化"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint crates/rde-terminal/ui/terminal.slint
+msgid "Terminal"
+msgstr "端末"
+
+#: crates/rde-panel/ui/panel.slint
+msgid "Change the background"
+msgstr "背景を変更"
+
+#: crates/rde-panel/ui/panel.slint crates/rde-settings/ui/settings.slint
+msgid "Display"
+msgstr "ディスプレイ"
 
 #: crates/rde-polkit-agent/ui/dialog.slint
 msgid "Password needed"
@@ -1209,6 +1474,18 @@ msgstr "明るさ"
 #: crates/rde-settings/ui/parts.slint
 msgid "Another colour"
 msgstr "ほかの色"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Menu bars"
+msgstr "メニューバー"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
+msgid "Video player"
+msgstr "動画プレーヤー"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "For terminals opened from now on"
+msgstr "これから開く端末に適用されます"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Appearance"
@@ -1265,6 +1542,10 @@ msgstr "通知を表示せずに一覧に残します"
 #: crates/rde-settings/ui/settings.slint
 msgid "Button for the on-screen keyboard"
 msgstr "画面キーボードのボタン"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Only on computers that have it"
+msgstr "この機能があるコンピューターのみ"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Programs on the panel"
@@ -1359,10 +1640,6 @@ msgid "Swaps the mouse buttons"
 msgstr "マウスのボタンを入れ替えます"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Display"
-msgstr "ディスプレイ"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Use this display"
 msgstr "このディスプレイを使う"
 
@@ -1390,7 +1667,7 @@ msgstr "速くなることがありますが、古いコンピューターでは
 msgid "Device"
 msgstr "デバイス"
 
-#: crates/rde-settings/ui/settings.slint
+#: crates/rde-settings/ui/settings.slint crates/rde-video/ui/video.slint
 msgid "Sound"
 msgstr "サウンド"
 
@@ -1411,84 +1688,152 @@ msgid "Microphones"
 msgstr "マイク"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Network"
-msgstr "ネットワーク"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connections"
-msgstr "接続"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Not connected"
-msgstr "接続していません"
-
-#: crates/rde-settings/ui/settings.slint
 msgid "Connected, no address yet"
 msgstr "接続済み、アドレス待ち"
 
-#: crates/rde-settings/ui/settings.slint
-msgid "Wi-Fi needs the “iwd” service. The user guide shows how to install it."
-msgstr "Wi-Fi には「iwd」サービスが必要です。入れ方はユーザーガイドにあります。"
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Address…"
+msgstr "アドレス…"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Disconnect"
+msgstr "切断"
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Connect"
+msgstr "接続"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Your account may not change Wi-Fi. Add it to the “netdev” group."
-msgstr "このアカウントでは Wi-Fi を変更できません。「netdev」グループに追加してください。"
+msgid "To change connections here, this computer needs NetworkManager. An administrator can set it up in a terminal with:"
+msgstr "ここで接続を変更するには、NetworkManager が必要です。管理者は端末で次のコマンドを使って設定できます："
+
+#: crates/rde-settings/ui/settings.slint crates/rde-ui/ui/network.slint
+msgid "Your account may not change the network."
+msgstr "お使いのアカウントではネットワークを変更できません。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "No Wi-Fi adapter was found."
 msgstr "Wi-Fi アダプターが見つかりません。"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
+msgid "Use Wi-Fi"
+msgstr "Wi-Fi を使う"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "Connecting…"
-msgstr "接続中…"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connected"
-msgstr "接続済み"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Saved"
-msgstr "保存済み"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "This company network has to be set up by hand."
-msgstr "この企業ネットワークは手動で設定する必要があります。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "The password is wrong."
-msgstr "パスワードが違います。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connecting did not work."
-msgstr "接続できませんでした。"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Forget"
-msgstr "設定を削除"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Disconnect"
-msgstr "切断"
-
-#: crates/rde-settings/ui/settings.slint
-msgid "Connect"
-msgstr "接続"
+msgid "It is off by a key or a switch on the computer."
+msgstr "コンピューターのキーまたはスイッチでオフになっています。"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Searching…"
 msgstr "検索中…"
 
 #: crates/rde-settings/ui/settings.slint
-msgid "No network in range."
-msgstr "届く範囲にネットワークがありません。"
+msgid "Hidden network…"
+msgstr "非公開のネットワーク…"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Search again"
 msgstr "もう一度検索"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Hidden network"
+msgstr "非公開のネットワーク"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Name of the network"
+msgstr "ネットワークの名前"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Leave the password empty if the network has none."
+msgstr "パスワードがないネットワークの場合は空のままにしてください。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Connect automatically"
+msgstr "自動的に接続する"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Get the address from the network"
+msgstr "ネットワークからアドレスを取得する"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Address"
+msgstr "アドレス"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Router"
+msgstr "ルーター"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "DNS servers"
+msgstr "DNS サーバー"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Empty: those of the network"
+msgstr "空の場合：ネットワークのもの"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Bluetooth is not set up on this computer. An administrator can do that in a terminal with:"
+msgstr "このコンピューターでは Bluetooth が設定されていません。管理者は端末で次のコマンドを使って設定できます："
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No Bluetooth adapter was found."
+msgstr "Bluetooth アダプターが見つかりませんでした。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Use Bluetooth"
+msgstr "Bluetooth を使う"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Other devices see this computer as “{}” while this page is open."
+msgstr "このページを開いている間、ほかのデバイスにはこのコンピューターが「{}」と表示されます。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Pairing with “{}” was refused."
+msgstr "「{}」とのペアリングが拒否されました。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This did not work with “{}”."
+msgstr "「{}」との操作に失敗しました。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "My devices"
+msgstr "マイデバイス"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Other devices"
+msgstr "ほかのデバイス"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Searching… Switch the device on and make it visible; most have a button for that."
+msgstr "検索中… デバイスの電源を入れ、検出できる状態にしてください。多くのデバイスには専用のボタンがあります。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Does the device show the same number?"
+msgstr "デバイスに同じ番号が表示されていますか？"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Type this number on the device and press Enter there."
+msgstr "この番号をデバイスで入力し、デバイスの Enter キーを押してください。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Which PIN does the device have? It is in its manual, often 0000 or 1234."
+msgstr "デバイスの PIN は何ですか？説明書に書かれています。多くは 0000 または 1234 です。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "May this device connect to this computer?"
+msgstr "このデバイスがこのコンピューターに接続することを許可しますか？"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "PIN"
+msgstr "PIN"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No"
+msgstr "いいえ"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Yes"
+msgstr "はい"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "Date and time"
@@ -1692,6 +2037,114 @@ msgid "Rusted DE is free software under the GNU General Public License, version 
 msgstr "Rusted DE は GNU 一般公衆利用許諾書バージョン 3 による自由ソフトウェアです。いかなる保証もありません。"
 
 #: crates/rde-settings/ui/settings.slint
+msgid "This is not possible. An example: {}"
+msgstr "これは使えません。例：{}"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Proxy"
+msgstr "プロキシ"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Some networks reach the internet only through a proxy. Programs that are started from now on use these settings; those that are open already do not."
+msgstr "プロキシを通さないとインターネットに接続できないネットワークがあります。これから起動するプログラムはこの設定を使います。すでに開いているプログラムは使いません。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "As the system says"
+msgstr "システムの指定どおり"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "from http_proxy"
+msgstr "http_proxy から"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "No proxy"
+msgstr "プロキシなし"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The following"
+msgstr "次のもの"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "What the system says"
+msgstr "システムの指定"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Everything else"
+msgstr "その他すべて"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not for"
+msgstr "使わない宛先"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "HTTP for all"
+msgstr "すべてに HTTP のものを使う"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Also for installing software"
+msgstr "ソフトウェアのインストールにも使う"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Not possible with a name and password in the address, because everybody on this computer could read them."
+msgstr "アドレスに名前とパスワードがある場合は使えません。このコンピューターの誰でも読めてしまうためです。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "For all users of this computer. It uses the addresses for HTTP and HTTPS."
+msgstr "このコンピューターのすべてのユーザーに適用されます。HTTP と HTTPS のアドレスを使います。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Remote login"
+msgstr "リモートログイン"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "With SSH you can use this computer from another one: with a terminal there, or to copy files. Whoever logs in needs the name and the password of a user of this computer."
+msgstr "SSH を使うと、別のコンピューターからこのコンピューターを使えます。端末での操作やファイルのコピーができます。ログインには、このコンピューターのユーザーの名前とパスワードが必要です。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "The SSH server is not installed."
+msgstr "SSH サーバーがインストールされていません。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "It is in the package “{}”."
+msgstr "パッケージ「{}」に含まれています。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Allow logging in from other computers"
+msgstr "ほかのコンピューターからのログインを許可する"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Also after a restart. The administrator account “root” is never allowed."
+msgstr "再起動後も有効です。管理者アカウント「root」は常に許可されません。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "First choose a password"
+msgstr "まずパスワードを決めてください"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Everybody knows the password of the live system: it is “{}”."
+msgstr "ライブシステムのパスワードは誰でも知っています：「{}」"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Apply and allow"
+msgstr "適用して許可"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "On the other computer"
+msgstr "もう一方のコンピューターで"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Type this in a terminal"
+msgstr "端末でこれを入力してください"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "This computer is not connected to a network."
+msgstr "このコンピューターはネットワークに接続されていません。"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "At the first time it shows this fingerprint: {}"
+msgstr "初回はこの指紋が表示されます：{}"
+
+#: crates/rde-settings/ui/settings.slint
 msgid "None"
 msgstr "なし"
 
@@ -1710,6 +2163,10 @@ msgstr "完了"
 #: crates/rde-settings/ui/settings.slint
 msgid "Not changed: permission was not given"
 msgstr "変更していません: 許可されませんでした"
+
+#: crates/rde-settings/ui/settings.slint
+msgid "Your account may not change this"
+msgstr "お使いのアカウントでは変更できません"
 
 #: crates/rde-settings/ui/settings.slint
 msgid "This login name is taken"
@@ -1773,16 +2230,20 @@ msgid "Keep"
 msgstr "残す"
 
 #: crates/rde-terminal/ui/terminal.slint
-msgid "Terminal"
-msgstr "端末"
+msgid "New tab"
+msgstr "新しいタブ"
 
 #: crates/rde-terminal/ui/terminal.slint
 msgid "Close tab"
 msgstr "タブを閉じる"
 
-#: crates/rde-terminal/ui/terminal.slint
-msgid "New tab"
-msgstr "新しいタブ"
+#: crates/rde-ui/ui/bluetooth.slint crates/rde-ui/ui/network.slint
+msgid "Connected"
+msgstr "接続済み"
+
+#: crates/rde-ui/ui/chooser.slint
+msgid "Nothing here"
+msgstr "何もありません"
 
 #: crates/rde-ui/ui/keyboard.slint
 msgid "Tab"
@@ -1816,7 +2277,7 @@ msgstr "Ctrl"
 msgid "Alt"
 msgstr "Alt"
 
-#: crates/rde-ui/ui/keyboard.slint
+#: crates/rde-ui/ui/keyboard.slint crates/rde-video/ui/video.slint
 msgid "Space"
 msgstr "スペース"
 
@@ -1843,3 +2304,95 @@ msgstr "右"
 #: crates/rde-ui/ui/keyboard.slint
 msgid "Hide the keyboard"
 msgstr "キーボードを隠す"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Saved"
+msgstr "保存済み"
+
+#: crates/rde-ui/ui/network.slint
+msgid "This company network has to be set up by hand."
+msgstr "この企業ネットワークは手動で設定する必要があります。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "The password is wrong."
+msgstr "パスワードが違います。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "The network does not answer."
+msgstr "ネットワークが応答しません。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Connecting did not work."
+msgstr "接続できませんでした。"
+
+#: crates/rde-ui/ui/network.slint
+msgid "Forget"
+msgstr "設定を削除"
+
+#: crates/rde-video/ui/video.slint
+msgid "Pause"
+msgstr "一時停止"
+
+#: crates/rde-video/ui/video.slint
+msgid "Play"
+msgstr "再生"
+
+#: crates/rde-video/ui/video.slint
+msgid "Position"
+msgstr "位置"
+
+#: crates/rde-video/ui/video.slint
+msgid "Normal speed"
+msgstr "標準の速度"
+
+#: crates/rde-video/ui/video.slint
+msgid "Sound on"
+msgstr "音を出す"
+
+#: crates/rde-video/ui/video.slint
+msgid "Sound off"
+msgstr "音を消す"
+
+#: crates/rde-video/ui/video.slint
+msgid "Track {}"
+msgstr "トラック {}"
+
+#: crates/rde-video/ui/video.slint
+msgid "Playback"
+msgstr "再生"
+
+#: crates/rde-video/ui/video.slint
+msgid "Ten seconds back"
+msgstr "10秒戻る"
+
+#: crates/rde-video/ui/video.slint
+msgid "Ten seconds forward"
+msgstr "10秒進む"
+
+#: crates/rde-video/ui/video.slint
+msgid "Faster"
+msgstr "速く"
+
+#: crates/rde-video/ui/video.slint
+msgid "Slower"
+msgstr "遅く"
+
+#: crates/rde-video/ui/video.slint
+msgid "Subtitles"
+msgstr "字幕"
+
+#: crates/rde-video/ui/video.slint
+msgid "Nothing is open"
+msgstr "何も開いていません"
+
+#: crates/rde-video/ui/video.slint
+msgid "This file is broken or neither video nor sound"
+msgstr "このファイルは壊れているか、動画でも音声でもありません"
+
+#: crates/rde-video/ui/video.slint
+msgid "A part of this file needs something that is not installed: {}. The package “gst-plugins-bad” knows more kinds of files."
+msgstr "このファイルの一部には、インストールされていないものが必要です：{}。パッケージ「gst-plugins-bad」はより多くの種類のファイルに対応しています。"
+
+#: crates/rde-video/ui/video.slint
+msgid "Playing did not work"
+msgstr "再生できませんでした"

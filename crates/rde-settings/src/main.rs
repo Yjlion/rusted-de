@@ -9,7 +9,7 @@ mod system;
 mod window;
 
 const USAGE: &str = "Usage: rde-settings [PAGE]
-Pages: appearance panel language keyboard display sound network time power programs users about";
+Pages: appearance panel language keyboard display sound network bluetooth proxy remote time power programs users about";
 
 fn main() {
     rde_common::desktop::hide_session_bus();

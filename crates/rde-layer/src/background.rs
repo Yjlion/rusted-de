@@ -91,6 +91,14 @@ impl Inner {
         Some(Screen { output, layer, viewport, buffer, size: (0, 0) })
     }
 
+    /// Name and logical size of the screen that this surface covers.
+    pub fn place(&self, shared: &Shared, surface: &WlSurface) -> Option<(String, (u32, u32))> {
+        let screens = self.screens.borrow();
+        let screen = screens.iter().find(|s| s.layer.wl_surface() == surface)?;
+        let name = shared.state.borrow().outputs.info(&screen.output)?.name?;
+        Some((name, screen.size))
+    }
+
     pub fn closed(&self, surface: &WlSurface) {
         self.screens.borrow_mut().retain(|s| s.layer.wl_surface() != surface);
     }

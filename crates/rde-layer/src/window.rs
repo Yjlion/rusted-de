@@ -155,7 +155,8 @@ impl LayerWindow {
             }
             None => {
                 let (options, size) = (self.options.borrow(), self.requested_size());
-                Role::Layer(options.create(&state, &shared.qh, surface, size, None))
+                let output = options.output(&state);
+                Role::Layer(options.create(&state, &shared.qh, surface, size, output.as_ref()))
             }
         };
         *self.mapped.borrow_mut() =

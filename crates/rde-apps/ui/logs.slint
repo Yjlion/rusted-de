@@ -1,0 +1,255 @@
+import { Theme, Icons, Icon, Label, Paragraph, Separator, Button, TextField, MenuBar, Scroller, Dropdown } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog } from "@rde/chooser.slint";
+import { Notice } from "notice.slint";
+
+export enum LogKind { system, kernel, session, file }
+export enum LogLevel { none, debug, info, notice, warning, error }
+export enum LogNote { none, not-allowed, missing, failed, save-failed }
+
+export struct LogSource { kind: LogKind, name: string }
+export struct LogRow { time: string, program: string, text: string, level: LogLevel, selected: bool }
+
+export component LogsWindow inherits Window {
+    in property <[LogSource]> sources;
+    // The same with their names, for the list to choose from.
+    in property <[string]> source-names;
+    in-out property <int> source;
+    in property <[LogRow]> rows;
+    in property <LogNote> note;
+    in property <string> detail;
+    // There is more in the file than what is shown.
+    in property <bool> older;
+    // Only messages of this program.
+    in property <string> program;
+    in property <string> selected-program;
+    in property <string> message;
+    in property <int> selected-count;
+    in-out property <int> level;
+    in-out property <bool> menu-bar <=> menus.shown;
+    callback menu-bar-switched <=> menus.switched;
+    callback pick-source(int);
+    callback search(string);
+    callback pick-level(int);
+    callback only-program(string);
+    callback load-older();
+    callback refresh();
+    callback pressed(int, bool);
+    // Moves the selection by so many lines.
+    callback step(int, bool);
+    callback select-all();
+    callback copy();
+    callback save();
+    callback quit();
+
+    property <length> line: Theme.font-size * 1.9;
+    property <int> first: clamp(floor(-scroller.offset / line), 0, max(0, rows.length - 1));
+    property <int> slots: min(ceil(scroller.height / line) + 1, max(0, rows.length - first));
+    property <bool> narrow: root.width < Theme.font-size * 46;
+
+    pure public function name-of(source: LogSource) -> string {
+        source.kind == LogKind.system ? @tr("System")
+            : source.kind == LogKind.kernel ? @tr("Kernel, while starting")
+            : source.kind == LogKind.session ? @tr("Desktop")
+            : source.name
+    }
+    public pure function at-end() -> bool {
+        -scroller.offset + scroller.height >= rows.length * line - line
+    }
+    public function to-end() {
+        scroller.offset = min(0px, scroller.height - rows.length * line);
+    }
+    public function reveal(index: int) { scroller.reveal(index * line, line); }
+    public function set-search(text: string) { field.text = text; }
+
+    title: @tr("Logs");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 860px;
+    preferred-height: 560px;
+    min-width: 340px;
+    min-height: 260px;
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (Chooser.shown) { return reject; }
+            if (menus.handle(event)) { return accept; }
+            if (event.text == Key.F5) { root.refresh(); return accept; }
+            if (event.modifiers.control && event.text == "f") { field.focus(); return accept; }
+            if (event.modifiers.control && event.text == "s") { root.save(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            // Not asking the window for its size, which `narrow` depends on.
+            x: 0px;
+            width: root.width;
+            height: root.height;
+            menus := MenuBar {
+                closed => { keys.focus(); }
+                menus: [
+                    { title: @tr("File"), entries: [
+                        { id: "save", text: @tr("Save as…"), note: "Ctrl+S", off: root.rows.length == 0 },
+                        { id: "refresh", text: @tr("Refresh"), note: "F5" },
+                        { id: "older", text: @tr("Show older messages"), off: !root.older },
+                        { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                    ] },
+                    { title: @tr("Edit"), entries: [
+                        { id: "copy", text: @tr("Copy"), note: "Ctrl+C", off: root.selected-count == 0 },
+                        { id: "select-all", text: @tr("Select all"), note: "Ctrl+A", off: root.rows.length == 0 },
+                        { id: "find", text: @tr("Search"), note: "Ctrl+F", line: true },
+                    ] },
+                    { title: @tr("View"), checks: true, entries: [
+                        { id: "program", text: root.program != "" ? @tr("Only “{}”", root.program) : root.selected-program != "" ? @tr("Only “{}”", root.selected-program) : @tr("Only this program"), off: root.program == "" && root.selected-program == "", checked: root.program != "" },
+                        { id: "end", text: @tr("Newest messages"), note: "End" },
+                        { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true, line: true },
+                    ] },
+                ];
+                chosen(id) => {
+                    if (id == "save") { root.save(); }
+                    else if (id == "refresh") { root.refresh(); }
+                    else if (id == "older") { root.load-older(); }
+                    else if (id == "quit") { root.quit(); }
+                    else if (id == "copy") { root.copy(); }
+                    else if (id == "select-all") { root.select-all(); }
+                    else if (id == "find") { field.focus(); }
+                    else if (id == "program") { root.only-program(root.program != "" ? "" : root.selected-program); }
+                    else if (id == "end") { root.to-end(); }
+                    else { menus.switch(); }
+                }
+            }
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                Dropdown {
+                    layout-order: Theme.rtl ? 3 : 1;
+                    width: Theme.font-size * (root.narrow ? 9 : 15);
+                    hint: @tr("Log");
+                    options: root.source-names;
+                    index <=> root.source;
+                    selected(i) => { root.pick-source(i); }
+                }
+                field := TextField {
+                    layout-order: 2;
+                    horizontal-stretch: 1;
+                    placeholder: @tr("Search");
+                    edited(text) => { root.search(text); }
+                    key-pressed(event) => {
+                        if (event.text == Key.DownArrow || event.text == Key.Escape) { keys.focus(); return accept; }
+                        reject
+                    }
+                }
+                Dropdown {
+                    layout-order: Theme.rtl ? 1 : 3;
+                    width: Theme.font-size * (root.narrow ? 9 : 14);
+                    hint: @tr("Importance");
+                    options: [@tr("All messages"), @tr("Warnings and errors"), @tr("Only errors")];
+                    index <=> root.level;
+                    selected(i) => { root.pick-level(i); }
+                }
+            }
+            Separator { }
+            if root.program != "": Notice {
+                closable: true;
+                text: @tr("Only messages of “{}”", root.program);
+                closed => { root.only-program(""); }
+            }
+            if root.note == LogNote.save-failed || root.note == LogNote.failed: Notice {
+                strong: true;
+                text: @tr("That did not work: {}", root.detail);
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                background: Theme.surface;
+                keys := FocusScope {
+                    init => { self.focus(); }
+                    key-pressed(event) => {
+                        if (event.text == Key.UpArrow) { root.step(-1, event.modifiers.shift); return accept; }
+                        if (event.text == Key.DownArrow) { root.step(1, event.modifiers.shift); return accept; }
+                        if (event.text == Key.PageUp) { root.step(-floor(scroller.height / root.line) + 1, event.modifiers.shift); return accept; }
+                        if (event.text == Key.PageDown) { root.step(floor(scroller.height / root.line) - 1, event.modifiers.shift); return accept; }
+                        if (event.text == Key.Home) { root.step(-root.rows.length, event.modifiers.shift); return accept; }
+                        if (event.text == Key.End) { root.step(root.rows.length, event.modifiers.shift); root.to-end(); return accept; }
+                        if (event.modifiers.control && event.text == "c") { root.copy(); return accept; }
+                        if (event.modifiers.control && event.text == "a") { root.select-all(); return accept; }
+                        reject
+                    }
+                }
+                scroller := Scroller {
+                    // Explicit, or the content would limit the size of the list.
+                    y: 0px;
+                    Rectangle {
+                        height: root.rows.length * root.line;
+                        for slot in root.slots: Rectangle {
+                            property <int> index: root.first + slot;
+                            property <LogRow> data: root.rows[self.index];
+                            property <color> ink: data.selected ? Theme.on-accent : data.level == LogLevel.error ? Theme.danger : data.level == LogLevel.debug ? Theme.dim : Theme.text;
+                            property <color> quiet: data.selected ? Theme.on-accent : Theme.dim;
+                            y: self.index * root.line;
+                            height: root.line;
+                            background: data.selected ? Theme.accent : touch.has-hover ? Theme.hover : transparent;
+                            accessible-role: list-item;
+                            accessible-label: data.text;
+                            accessible-item-selected: data.selected;
+                            touch := TouchArea {
+                                pointer-event(event) => {
+                                    if (event.kind == PointerEventKind.down) {
+                                        keys.focus();
+                                        root.pressed(index, event.modifiers.shift);
+                                    }
+                                }
+                            }
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                if data.time != "" && !root.narrow: Label { layout-order: Theme.rtl ? 4 : 1; width: Theme.font-size * 8.5; text: data.time; color: quiet; font-size: Theme.small; }
+                                if data.program != "": Label { layout-order: Theme.rtl ? 3 : 2; width: Theme.font-size * 8; text: data.program; color: quiet; font-size: Theme.small; }
+                                VerticalLayout {
+                                    layout-order: Theme.rtl ? 2 : 3;
+                                    alignment: center;
+                                    width: Theme.font-size;
+                                    if data.level == LogLevel.error || data.level == LogLevel.warning: Icon { icon: Icons.warning; ink: data.selected ? Theme.on-accent : data.level == LogLevel.error ? Theme.danger : Theme.dim; size: Theme.font-size; }
+                                }
+                                // Messages of programs are English and read from the left.
+                                Label { layout-order: Theme.rtl ? 1 : 4; horizontal-stretch: 1; min-width: 0; text: data.text; color: ink; horizontal-alignment: left; }
+                            }
+                        }
+                    }
+                }
+                if root.rows.length == 0: Paragraph {
+                    width: min(parent.width - 40px, Theme.font-size * 34);
+                    horizontal-alignment: center;
+                    color: Theme.dim;
+                    text: root.note == LogNote.not-allowed ? @tr("Only administrators may read this log.")
+                        : root.note == LogNote.missing ? @tr("This log does not exist.")
+                        : @tr("No messages");
+                }
+            }
+            if root.message != "": VerticalLayout {
+                vertical-stretch: 0;
+                Separator { }
+                Rectangle {
+                    height: min(whole.preferred-height, Theme.font-size * 9);
+                    clip: true;
+                    Scroller {
+                        whole := VerticalLayout {
+                            padding: 10px;
+                            Paragraph { text: root.message; horizontal-alignment: left; }
+                        }
+                    }
+                }
+            }
+            Separator { }
+            HorizontalLayout {
+                padding: 5px;
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 8px;
+                Label { layout-order: Theme.rtl ? 3 : 1; horizontal-stretch: 1; min-width: 0; color: Theme.dim; font-size: Theme.small; text: @tr("{n} message" | "{n} messages" % root.rows.length); }
+                if root.older: Button { layout-order: 2; flat: true; text: @tr("Show older messages"); clicked => { root.load-older(); } }
+                if root.selected-count > 0: Button { layout-order: Theme.rtl ? 1 : 3; flat: true; text: @tr("Copy"); clicked => { root.copy(); } }
+            }
+        }
+        if Chooser.shown: ChooserDialog { }
+    }
+}

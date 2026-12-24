@@ -1,12 +1,25 @@
+import { NetworkList, Network, ConnectFailed } from "@rde/network.slint";
+import { DeviceRow, DeviceKind, BluetoothDevice } from "@rde/bluetooth.slint";
 import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
-import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person } from "model.slint";
+import { Model, Page, Task, Wifi, FileKind, Pinned, Layout, Output, Wire, Handler, Person, Remote, Bluetooth, BluetoothFailed, BluetoothQuestion } from "model.slint";
 import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, ColorDialog, PageFrame } from "parts.slint";
-export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person }
+export { DeviceKind, BluetoothDevice, Theme, Model, Page, Task, Wifi, ConnectFailed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote, Bluetooth, BluetoothFailed, BluetoothQuestion }
 
 // Which colour the dialog is about; it covers the whole window.
 global ColorChoice {
     in-out property <bool> shown;
     in-out property <bool> for-accent;
+}
+
+component MenuBars inherits Group {
+    title: @tr("Menu bars");
+    SwitchLine { text: @tr("Files"); checked <=> Model.menu-files; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Text editor"); checked <=> Model.menu-editor; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Video player"); checked <=> Model.menu-video; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Logs"); checked <=> Model.menu-logs; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Image viewer"); checked <=> Model.menu-viewer; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Services"); checked <=> Model.menu-services; toggled => { Model.save(); } }
+    SwitchLine { text: @tr("Terminal"); note: @tr("For terminals opened from now on"); checked <=> Model.menu-terminal; toggled => { Model.save(); } }
 }
 
 component AppearancePage inherits PageFrame {
@@ -56,6 +69,7 @@ component AppearancePage inherits PageFrame {
             Dropdown { hint: @tr("Picture"); options: Model.pictures; index <=> Model.picture; selected => { Model.save(); } }
         }
     }
+    MenuBars { }
 }
 
 component PanelPage inherits PageFrame {
@@ -72,6 +86,8 @@ component PanelPage inherits PageFrame {
         SwitchLine { text: @tr("24-hour clock"); checked <=> Model.clock-24h; toggled => { Model.save(); } }
         SwitchLine { text: @tr("Do not disturb"); note: @tr("Keeps notifications in the list without showing them"); checked <=> Model.quiet; toggled => { Model.save(); } }
         SwitchLine { text: @tr("Button for the on-screen keyboard"); checked <=> Model.keyboard-button; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Network"); checked <=> Model.network-button; toggled => { Model.save(); } }
+        SwitchLine { text: @tr("Bluetooth"); note: @tr("Only on computers that have it"); checked <=> Model.bluetooth-button; toggled => { Model.save(); } }
     }
     Group {
         title: @tr("Programs on the panel");
@@ -196,71 +212,177 @@ component SoundPage inherits PageFrame {
     }
 }
 
+// Filled in by the page, shown above everything else.
+global HiddenNetwork { in-out property <bool> open; }
+
 component NetworkPage inherits PageFrame {
     title: @tr("Network");
-    property <string> open-name;
     if Model.wires.length > 0: Group {
-        title: @tr("Connections");
-        for wire in Model.wires: Fact {
+        title: @tr("Cable");
+        for wire[i] in Model.wires: Line {
             text: wire.name;
-            value: !wire.up ? @tr("Not connected") : wire.address == "" ? @tr("Connected, no address yet") : wire.address;
+            note: !wire.plugged ? @tr("Not connected") : wire.managed && !wire.connected ? @tr("Off") : wire.address == "" ? @tr("Connected, no address yet") : wire.address;
+            if wire.managed: Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Address…"); clicked => { Model.read-details(true, i); } }
+            if wire.managed && wire.plugged: Button { layout-order: Theme.rtl ? 1 : 2; text: wire.connected ? @tr("Disconnect") : @tr("Connect"); clicked => { Model.plug(i, !wire.connected); } }
         }
     }
-    if Model.wifi == Wifi.not-running: Paragraph { text: @tr("Wi-Fi needs the “iwd” service. The user guide shows how to install it."); color: Theme.dim; }
-    if Model.wifi == Wifi.not-allowed: Paragraph { text: @tr("Your account may not change Wi-Fi. Add it to the “netdev” group."); color: Theme.dim; }
+    if Model.wifi == Wifi.not-running: Paragraph { text: @tr("To change connections here, this computer needs NetworkManager. An administrator can set it up in a terminal with:"); color: Theme.dim; }
+    if Model.wifi == Wifi.not-running: Paragraph { text: "doas rde-setup --network"; }
+    if Model.wifi == Wifi.not-allowed: Paragraph { text: @tr("Your account may not change the network."); color: Theme.dim; }
     if Model.wifi == Wifi.no-device: Paragraph { text: @tr("No Wi-Fi adapter was found."); color: Theme.dim; }
     if Model.wifi == Wifi.ready: Group {
         title: @tr("Wi-Fi");
-        for network[i] in Model.networks: VerticalLayout {
-            Item {
-                height: Theme.control * 1.2;
-                hint: network.name;
-                active: root.open-name == network.name;
-                clicked => { root.open-name = root.open-name == network.name ? "" : network.name; }
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    spacing: 10px;
-                    VerticalLayout { layout-order: Theme.rtl ? 4 : 1; alignment: center; Icon { icon: Icons.wifi; opacity: 0.35 + 0.65 * network.strength / 100; ink: network.connected ? Theme.accent : Theme.text; } }
-                    Label { layout-order: Theme.rtl ? 3 : 2; text: network.name; horizontal-stretch: 1; min-width: 0; font-weight: network.connected ? 600 : 400; }
-                    Label {
-                        layout-order: Theme.rtl ? 2 : 3;
-                        color: Theme.dim;
-                        font-size: Theme.small;
-                        text: Model.connecting == network.name ? @tr("Connecting…") : network.connected ? @tr("Connected") : network.known ? @tr("Saved") : "";
-                    }
-                    VerticalLayout { layout-order: Theme.rtl ? 1 : 4; alignment: center; Icon { icon: network.secured ? Icons.lock : ""; size: Theme.font-size; ink: Theme.dim; } }
-                }
+        for on in Model.wifi-switch: SwitchLine {
+            text: @tr("Use Wi-Fi");
+            note: Model.wifi-blocked ? @tr("It is off by a key or a switch on the computer.") : "";
+            checked: on;
+            toggled(new) => { Model.switch-wifi(new); }
+        }
+        if Model.wifi-switch[0]: NetworkList {
+            manage: true;
+            networks: Model.networks;
+            connecting: Model.connecting;
+            failed <=> Model.connect-failed;
+            connect(i, password) => { Model.connect(i, password); }
+            disconnect(i) => { Model.disconnect(i); }
+            forget(i) => { Model.forget(i); }
+            change(i) => { Model.read-details(false, i); }
+        }
+        if Model.wifi-switch[0] && Model.networks.length == 0: Line { note: Model.scanning ? @tr("Searching…") : @tr("No network in range."); }
+        if Model.wifi-switch[0]: Line {
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Hidden network…"); clicked => { HiddenNetwork.open = true; } }
+            Button { layout-order: Theme.rtl ? 1 : 2; text: Model.scanning ? @tr("Searching…") : @tr("Search again"); enabled: !Model.scanning; clicked => { Model.scan(); } }
+        }
+    }
+}
+
+component HiddenNetworkDialog inherits Modal {
+    title: @tr("Hidden network");
+    dismissed => { HiddenNetwork.open = false; }
+    property <bool> valid: name.text != "" && (secret.text == "" || secret.text.character-count >= 8);
+    function go() {
+        if (root.valid) { Model.connect-hidden(name.text, secret.text); HiddenNetwork.open = false; }
+    }
+    name := TextField { placeholder: @tr("Name of the network"); accepted => { secret.focus(); } }
+    secret := TextField { placeholder: @tr("Password"); password: true; accepted => { root.go(); } }
+    Paragraph { text: @tr("Leave the password empty if the network has none."); color: Theme.dim; font-size: Theme.small; }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Connect"); primary: true; enabled: root.valid; clicked => { root.go(); } }
+    }
+    init => { name.focus(); }
+}
+
+component DetailsDialog inherits Modal {
+    title: Model.details-name;
+    card-width: 32 * Theme.font-size;
+    dismissed => { Model.details-name = ""; }
+    property <bool> valid: Model.valid-details(Model.details-automatic, Model.details-address, Model.details-gateway, Model.details-dns);
+    Group {
+        SwitchLine { text: @tr("Connect automatically"); checked <=> Model.details-autoconnect; }
+        SwitchLine { text: @tr("Get the address from the network"); checked <=> Model.details-automatic; }
+        if !Model.details-automatic: Line { text: @tr("Address"); TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "192.168.1.20/24"; text <=> Model.details-address; } }
+        if !Model.details-automatic: Line { text: @tr("Router"); TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "192.168.1.1"; text <=> Model.details-gateway; } }
+        Line { text: @tr("DNS servers"); note: Model.details-automatic ? @tr("Empty: those of the network") : ""; TextField { width: Theme.font-size * 14; force-ltr: true; placeholder: "9.9.9.9, 1.1.1.1"; text <=> Model.details-dns; } }
+    }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
+        Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Apply"); primary: true; enabled: root.valid; clicked => { Model.save-details(); } }
+    }
+}
+
+component BluetoothPage inherits PageFrame {
+    title: @tr("Bluetooth");
+    property <string> open-path;
+    if Model.bluetooth == Bluetooth.not-running: Paragraph { text: @tr("Bluetooth is not set up on this computer. An administrator can do that in a terminal with:"); color: Theme.dim; }
+    if Model.bluetooth == Bluetooth.not-running: Paragraph { text: "doas rde-setup --bluetooth"; }
+    if Model.bluetooth == Bluetooth.no-adapter: Paragraph { text: @tr("No Bluetooth adapter was found."); color: Theme.dim; }
+    if Model.bluetooth == Bluetooth.ready: Group {
+        for on in Model.bluetooth-switch: SwitchLine {
+            text: @tr("Use Bluetooth");
+            note: on ? @tr("Other devices see this computer as “{}” while this page is open.", Model.bluetooth-name) : "";
+            checked: on;
+            toggled(new) => { Model.switch-bluetooth(new); }
+        }
+    }
+    if Model.bluetooth-failed != BluetoothFailed.none: Paragraph {
+        color: Theme.danger;
+        text: Model.bluetooth-failed == BluetoothFailed.refused ? @tr("Pairing with “{}” was refused.", Model.bluetooth-failed-name)
+            : Model.bluetooth-failed == BluetoothFailed.not-there ? @tr("“{}” does not answer. Is it switched on?", Model.bluetooth-failed-name)
+            : @tr("This did not work with “{}”.", Model.bluetooth-failed-name);
+    }
+    if Model.bluetooth == Bluetooth.ready && Model.bluetooth-switch[0] && Model.own-devices.length > 0: Group {
+        title: @tr("My devices");
+        for device in Model.own-devices: VerticalLayout {
+            DeviceRow {
+                device: device;
+                busy: Model.bluetooth-busy == device.path;
+                active: root.open-path == device.path;
+                clicked => { root.open-path = root.open-path == device.path ? "" : device.path; }
             }
-            if root.open-name == network.name: Line {
-                note: network.enterprise && !network.known ? @tr("This company network has to be set up by hand.")
-                    : Model.connect-failed == Failed.passphrase ? @tr("The password is wrong.")
-                    : Model.connect-failed == Failed.other ? @tr("Connecting did not work.") : "";
-                if !network.connected && !network.known && network.secured && !network.enterprise: secret := TextField {
-                    layout-order: Theme.rtl ? 3 : 1;
-                    width: Theme.font-size * 14;
-                    password: true;
-                    placeholder: @tr("Password");
-                    init => { self.focus(); }
-                    accepted(text) => { Model.connect(i, text); }
-                    edited(text) => { root.secret-text = text; }
-                }
-                if network.known: Button { layout-order: Theme.rtl ? 3 : 1; text: @tr("Forget"); clicked => { Model.forget(i); } }
-                if network.connected: Button { layout-order: 2; text: @tr("Disconnect"); clicked => { Model.disconnect(); } }
-                if !network.connected && !(network.enterprise && !network.known): Button {
-                    layout-order: Theme.rtl ? 1 : 3;
-                    text: @tr("Connect");
-                    primary: true;
-                    enabled: Model.connecting == "" && (network.known || !network.secured || root.secret-text.character-count >= 8);
-                    clicked => { Model.connect(i, root.secret-text); }
-                }
+            if root.open-path == device.path: Line {
+                Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Remove"); enabled: Model.bluetooth-busy == ""; clicked => { Model.remove-device(device.path); } }
+                Button { layout-order: Theme.rtl ? 1 : 2; primary: !device.connected; text: device.connected ? @tr("Disconnect") : @tr("Connect"); enabled: Model.bluetooth-busy == ""; clicked => { Model.connect-device(device.path, !device.connected); } }
             }
         }
-        if Model.networks.length == 0: Line { note: Model.scanning ? @tr("Searching…") : @tr("No network in range."); }
-        Line { Button { text: Model.scanning ? @tr("Searching…") : @tr("Search again"); enabled: !Model.scanning; clicked => { Model.scan(); } } }
     }
-    property <string> secret-text;
-    changed open-name => { root.secret-text = ""; }
+    if Model.bluetooth == Bluetooth.ready && Model.bluetooth-switch[0]: Group {
+        title: @tr("Other devices");
+        for device in Model.new-devices: VerticalLayout {
+            DeviceRow {
+                device: device;
+                busy: Model.bluetooth-busy == device.path;
+                active: root.open-path == device.path;
+                clicked => { root.open-path = root.open-path == device.path ? "" : device.path; }
+            }
+            if root.open-path == device.path: Line {
+                Button { text: @tr("Add"); primary: true; enabled: Model.bluetooth-busy == ""; clicked => { Model.pair(device.path); } }
+            }
+        }
+        Line { note: Model.new-devices.length > 0 ? @tr("Searching…") : @tr("Searching… Switch the device on and make it visible; most have a button for that."); }
+    }
+}
+
+component BluetoothDialog inherits Modal {
+    title: Model.bluetooth-asking;
+    property <BluetoothQuestion> question: Model.bluetooth-question;
+    dismissed => { Model.answer(false, ""); }
+    Paragraph {
+        text: root.question == BluetoothQuestion.compare ? @tr("Does the device show the same number?")
+            : root.question == BluetoothQuestion.show ? @tr("Type this number on the device and press Enter there.")
+            : root.question == BluetoothQuestion.pin ? @tr("Which PIN does the device have? It is in its manual, often 0000 or 1234.")
+            : @tr("May this device connect to this computer?");
+    }
+    if root.question == BluetoothQuestion.compare || root.question == BluetoothQuestion.show: Label {
+        text: Model.bluetooth-number;
+        font-size: Theme.font-size * 2.4;
+        font-weight: 600;
+        horizontal-alignment: center;
+    }
+    pin := TextField {
+        visible: root.question == BluetoothQuestion.pin;
+        height: root.question == BluetoothQuestion.pin ? Theme.control : 0px;
+        force-ltr: true;
+        placeholder: @tr("PIN");
+        accepted(text) => { if (text != "") { Model.answer(true, text); } }
+    }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: root.question == BluetoothQuestion.compare || root.question == BluetoothQuestion.allow ? @tr("No") : @tr("Cancel"); clicked => { Model.answer(false, ""); } }
+        if root.question != BluetoothQuestion.show: Button {
+            layout-order: Theme.rtl ? 1 : 2;
+            primary: true;
+            text: root.question == BluetoothQuestion.pin ? @tr("Connect") : @tr("Yes");
+            enabled: root.question != BluetoothQuestion.pin || pin.text != "";
+            clicked => { Model.answer(true, pin.text); }
+        }
+    }
+    init => { if (root.question == BluetoothQuestion.pin) { pin.focus(); } }
 }
 
 component TimePage inherits PageFrame {
@@ -452,6 +574,116 @@ component AboutPage inherits PageFrame {
     }
 }
 
+component ProxyField inherits Line {
+    in-out property <string> value;
+    in property <string> example;
+    in property <bool> valid: true;
+    callback accepted();
+    note: valid ? "" : @tr("This is not possible. An example: {}", root.example);
+    TextField { width: Theme.font-size * 18; force-ltr: true; placeholder: root.example; text <=> root.value; accepted => { root.accepted(); } }
+}
+
+component ProxyPage inherits PageFrame {
+    title: @tr("Proxy");
+    property <bool> valid: http.valid && https.valid && others.valid && direct.valid;
+    property <bool> some: Model.proxy-http != "" || Model.proxy-https != "" || Model.proxy-all != "";
+    property <bool> login: Model.proxy-has-login(Model.proxy-http) || Model.proxy-has-login(Model.proxy-https);
+    function pick(mode: int) {
+        Model.proxy-mode = mode;
+        if (mode != 2 || (root.valid && root.some)) { Model.save-proxy(); }
+    }
+    Paragraph {
+        color: Theme.dim;
+        text: @tr("Some networks reach the internet only through a proxy. Programs that are started from now on use these settings; those that are open already do not.");
+    }
+    Group {
+        MenuRow { indent: true; icon: Model.proxy-mode == 0 ? Icons.check : ""; text: @tr("As the system says"); note: @tr("from http_proxy"); clicked => { root.pick(0); } }
+        MenuRow { indent: true; icon: Model.proxy-mode == 1 ? Icons.check : ""; text: @tr("No proxy"); clicked => { root.pick(1); } }
+        MenuRow { indent: true; icon: Model.proxy-mode == 2 ? Icons.check : ""; text: @tr("The following"); clicked => { root.pick(2); } }
+    }
+    if Model.proxy-mode == 0: Group {
+        title: @tr("What the system says");
+        for line in Model.proxy-inherited: Line { note: line; }
+        if Model.proxy-inherited.length == 0: Line { note: @tr("No proxy"); }
+    }
+    Group {
+        visible: Model.proxy-mode == 2;
+        height: Model.proxy-mode == 2 ? self.preferred-height : 0px;
+        http := ProxyField { text: "HTTP"; example: "proxy.example:3128"; value <=> Model.proxy-http; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        https := ProxyField { text: "HTTPS"; example: "proxy.example:3128"; value <=> Model.proxy-https; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        others := ProxyField { text: @tr("Everything else"); example: "socks5h://proxy.example:1080"; value <=> Model.proxy-all; valid: Model.valid-proxy(self.value); accepted => { root.pick(2); } }
+        direct := ProxyField { text: @tr("Not for"); example: "localhost, .lan, 192.168.0.0/16"; value <=> Model.proxy-exceptions; valid: Model.valid-exceptions(self.value); accepted => { root.pick(2); } }
+        Line {
+            Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("HTTP for all"); enabled: Model.proxy-http != "" && http.valid; clicked => { Model.proxy-https = Model.proxy-http; Model.proxy-all = Model.proxy-http; } }
+            Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: @tr("Apply"); enabled: root.valid && root.some; clicked => { root.pick(2); } }
+        }
+    }
+    Group {
+        for on in Model.proxy-updates: SwitchLine {
+            text: @tr("Also for installing software");
+            note: root.login && Model.proxy-mode == 2 ? @tr("Not possible with a name and password in the address, because everybody on this computer could read them.") : @tr("For all users of this computer. It uses the addresses for HTTP and HTTPS.");
+            checked: on;
+            toggled(new) => { Model.proxy-for-updates(new); }
+        }
+    }
+}
+
+component RemotePage inherits PageFrame {
+    title: @tr("Remote login");
+    property <bool> busy: Model.task == Task.busy;
+    property <string> secret;
+    property <string> repeated;
+    Paragraph {
+        color: Theme.dim;
+        text: @tr("With SSH you can use this computer from another one: with a terminal there, or to copy files. Whoever logs in needs the name and the password of a user of this computer.");
+    }
+    if Model.remote == Remote.not-installed: Group {
+        Line {
+            text: @tr("The SSH server is not installed.");
+            note: Model.can-install ? "" : @tr("It is in the package “{}”.", "openssh");
+            if Model.can-install: Button { icon: Icons.download; text: @tr("Install"); enabled: !root.busy; clicked => { Model.install-remote(); } }
+        }
+    }
+    if Model.remote != Remote.not-installed: Group {
+        for on in Model.remote-switch: SwitchLine {
+            text: @tr("Allow logging in from other computers");
+            note: @tr("Also after a restart. The administrator account “root” is never allowed.");
+            checked: on;
+            toggled(new) => { Model.set-remote(new); }
+        }
+    }
+    if Model.remote-password: Group {
+        title: @tr("First choose a password");
+        Line { note: @tr("Everybody knows the password of the live system: it is “{}”.", "live"); }
+        Line {
+            text: @tr("New password");
+            note: root.repeated != "" && root.secret != root.repeated ? @tr("The two passwords are different.") : "";
+            VerticalLayout {
+                spacing: 6px;
+                TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("New password"); text <=> root.secret; }
+                TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("Once more"); text <=> root.repeated; }
+            }
+        }
+        Line {
+            Button {
+                primary: true;
+                text: @tr("Apply and allow");
+                enabled: !root.busy && root.secret != "" && root.secret == root.repeated && root.secret != "live";
+                clicked => { Model.set-remote-password(root.secret); root.secret = ""; root.repeated = ""; }
+            }
+        }
+    }
+    if Model.remote == Remote.on: Group {
+        title: @tr("On the other computer");
+        for command in Model.remote-commands: Line {
+            text: @tr("Type this in a terminal");
+            TextField { width: Theme.font-size * 16; force-ltr: true; text: command; }
+        }
+        if Model.remote-commands.length == 0: Line { text: @tr("This computer is not connected to a network."); }
+        if Model.remote-fingerprint != "": Line { note: @tr("At the first time it shows this fingerprint: {}", Model.remote-fingerprint); }
+    }
+}
+
 component Side inherits MenuRow {
     in property <Page> page;
     in property <string> label;
@@ -496,6 +728,9 @@ export component SettingsWindow inherits Window {
             Side { page: Page.display; icon: Icons.display; label: @tr("Display"); wide: root.wide; }
             Side { page: Page.sound; icon: Icons.volume; label: @tr("Sound"); wide: root.wide; }
             Side { page: Page.network; icon: Icons.wifi; label: @tr("Network"); wide: root.wide; }
+            Side { page: Page.bluetooth; icon: Icons.bluetooth; label: @tr("Bluetooth"); wide: root.wide; }
+            Side { page: Page.proxy; icon: Icons.proxy; label: @tr("Proxy"); wide: root.wide; }
+            Side { page: Page.remote; icon: Icons.link; label: @tr("Remote login"); wide: root.wide; }
             Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
             Side { page: Page.power; icon: Icons.power; label: @tr("Power"); wide: root.wide; }
             Side { page: Page.programs; icon: Icons.star; label: @tr("Default programs"); wide: root.wide; }
@@ -514,6 +749,9 @@ export component SettingsWindow inherits Window {
         if root.page == Page.display: DisplayPage { y: 0px; }
         if root.page == Page.sound: SoundPage { y: 0px; }
         if root.page == Page.network: NetworkPage { y: 0px; }
+        if root.page == Page.bluetooth: BluetoothPage { y: 0px; }
+        if root.page == Page.proxy: ProxyPage { y: 0px; }
+        if root.page == Page.remote: RemotePage { y: 0px; }
         if root.page == Page.time: TimePage { y: 0px; }
         if root.page == Page.power: PowerPage { y: 0px; }
         if root.page == Page.programs: ProgramsPage { y: 0px; }
@@ -533,6 +771,7 @@ export component SettingsWindow inherits Window {
                 width: parent.width - 28px;
                 text: Model.task == Task.busy ? @tr("Waiting for permission…") : Model.task == Task.done ? @tr("Done")
                     : Model.task == Task.refused ? @tr("Not changed: permission was not given")
+                    : Model.task == Task.not-allowed ? @tr("Your account may not change this")
                     : Model.task == Task.users-exists ? @tr("This login name is taken")
                     : Model.task == Task.users-unknown ? @tr("This user no longer exists")
                     : Model.task == Task.users-last-admin ? @tr("One administrator has to remain")
@@ -565,6 +804,9 @@ export component SettingsWindow inherits Window {
         }
         init => { keep-files.focus(); }
     }
+    if HiddenNetwork.open: HiddenNetworkDialog { }
+    if Model.details-name != "": DetailsDialog { }
+    if Model.bluetooth-question != BluetoothQuestion.none: BluetoothDialog { }
     if Model.confirming: Modal {
         title: @tr("Keep this display setting?");
         Paragraph { text: @tr("The old setting returns in {n} second." | "The old setting returns in {n} seconds." % Model.seconds-left); }

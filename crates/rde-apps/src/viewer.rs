@@ -34,7 +34,9 @@ fn with(action: impl FnOnce(&App)) {
 pub fn run(arguments: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     let window = ViewerWindow::new()?;
     slint::set_xdg_app_id("rde-viewer")?;
-    themed!(&window, &Config::load());
+    let config = Config::load();
+    themed!(&window, &config);
+    window.set_menu_bar(config.menu_bar.viewer);
     let app = Rc::new(App {
         window,
         path: RefCell::default(),
@@ -51,6 +53,8 @@ pub fn run(arguments: Vec<OsString>) -> Result<(), Box<dyn Error>> {
         })
     });
     window.on_open(|| with(App::choose));
+    window.on_menu_bar_switched(|shown| common::save_settings(|c| c.menu_bar.viewer = shown));
+    window.on_quit(|| with(|app| common::close(&app.window)));
     window.on_set_wallpaper(|| with(App::set_wallpaper));
     window.on_toggle_full(|| {
         with(|app| {
@@ -62,7 +66,12 @@ pub fn run(arguments: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     if let Some(argument) = arguments.first() {
         app.show(common::path_argument(argument));
     }
-    common::on_settings(|config| with(|app| themed!(&app.window, &config)));
+    common::on_settings(|config| {
+        with(|app| {
+            themed!(&app.window, &config);
+            app.window.set_menu_bar(config.menu_bar.viewer);
+        })
+    });
     Ok(app.window.run()?)
 }
 

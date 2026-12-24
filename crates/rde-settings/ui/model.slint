@@ -1,18 +1,25 @@
+import { Network, ConnectFailed } from "@rde/network.slint";
+import { BluetoothDevice } from "@rde/bluetooth.slint";
+
 // Everything the pages show and change. The program fills it in; pages call
 // `save` after changing a value that belongs to the configuration file.
 
-export enum Page { appearance, panel, language, keyboard, display, sound, network, time, power, programs, users, about }
+export enum Page { appearance, panel, language, keyboard, display, sound, network, bluetooth, proxy, remote, time, power, programs, users, about }
 // From `users-exists` on: why `rde-users` did not do something.
-export enum Task { idle, busy, done, refused, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
+export enum Task { idle, busy, done, refused, not-allowed, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
 export enum Wifi { looking, ready, no-device, not-running, not-allowed }
-export enum Failed { none, passphrase, other }
+export enum Bluetooth { looking, ready, no-adapter, not-running }
+export enum BluetoothFailed { none, refused, not-there, other }
+// What pairing asks: is this number on both, type it there, the PIN of the device, may it.
+export enum BluetoothQuestion { none, compare, show, pin, allow }
+export enum Remote { off, on, not-installed }
 export enum FileKind { web, mail, text, images, audio, video, documents, folders }
 
 export struct Pinned { name: string, on: bool }
 export struct Layout { name: string, code: string }
 export struct Output { name: string, description: string, on: bool, modes: [string], mode: int, scales: [string], scale: int }
-export struct Network { name: string, secured: bool, enterprise: bool, connected: bool, known: bool, strength: int }
-export struct Wire { name: string, up: bool, address: string }
+// `managed`: it can be changed here.
+export struct Wire { name: string, plugged: bool, connected: bool, managed: bool, address: string }
 export struct Person { name: string, full-name: string, admin: bool, you: bool }
 export struct Handler { kind: FileKind, options: [string], index: int }
 
@@ -24,6 +31,13 @@ export global Model {
     // Appearance
     in-out property <bool> dark;
     in-out property <string> accent;
+    in-out property <bool> menu-files;
+    in-out property <bool> menu-editor;
+    in-out property <bool> menu-video;
+    in-out property <bool> menu-logs;
+    in-out property <bool> menu-viewer;
+    in-out property <bool> menu-services;
+    in-out property <bool> menu-terminal;
     in-out property <string> background;
     in-out property <int> font-size: 14;
     in property <[string]> pictures;
@@ -39,6 +53,8 @@ export global Model {
     in-out property <bool> clock-24h;
     in-out property <bool> quiet;
     in-out property <bool> keyboard-button;
+    in-out property <bool> network-button;
+    in-out property <bool> bluetooth-button;
     in property <[Pinned]> pinned;
     callback pin(int, bool);
 
@@ -91,11 +107,80 @@ export global Model {
     in property <[Wire]> wires;
     in property <bool> scanning;
     in property <string> connecting;
-    in property <Failed> connect-failed;
+    in-out property <ConnectFailed> connect-failed;
+    // One value, so that it can be put back.
+    in property <[bool]> wifi-switch;
+    // By a key or switch on the computer.
+    in property <bool> wifi-blocked;
     callback scan();
     callback connect(int, string);
-    callback disconnect();
+    callback connect-hidden(string, string);
+    callback disconnect(int);
     callback forget(int);
+    callback switch-wifi(bool);
+    callback plug(int, bool);
+    // How a saved connection gets its address; the name is empty while nobody asks.
+    in-out property <string> details-name;
+    in-out property <bool> details-automatic;
+    in-out property <string> details-address;
+    in-out property <string> details-gateway;
+    in-out property <string> details-dns;
+    in-out property <bool> details-autoconnect;
+    callback read-details(bool, int);      // cable?, index
+    pure callback valid-details(bool, string, string, string) -> bool;
+    callback save-details();
+
+    // Bluetooth
+    in property <Bluetooth> bluetooth;
+    in property <[bool]> bluetooth-switch;
+    // What others see.
+    in property <string> bluetooth-name;
+    in property <[BluetoothDevice]> own-devices;
+    in property <[BluetoothDevice]> new-devices;
+    // The path of the device that something happens with, or went wrong with.
+    in property <string> bluetooth-busy;
+    in property <BluetoothFailed> bluetooth-failed;
+    in property <string> bluetooth-failed-name;
+    in property <BluetoothQuestion> bluetooth-question;
+    in property <string> bluetooth-asking;
+    in property <string> bluetooth-number;
+    callback switch-bluetooth(bool);
+    callback pair(string);
+    callback connect-device(string, bool);
+    callback remove-device(string);
+    // Yes or no, and the PIN if that was the question.
+    callback answer(bool, string);
+
+    // Proxy
+    // 0: as the session was started, 1: none, 2: the ones below
+    in-out property <int> proxy-mode;
+    in-out property <string> proxy-http;
+    in-out property <string> proxy-https;
+    in-out property <string> proxy-all;
+    in-out property <string> proxy-exceptions;
+    in property <[string]> proxy-inherited;
+    // Software updates use one of their own.
+    in property <[bool]> proxy-updates;
+    pure callback valid-proxy(string) -> bool;
+    pure callback valid-exceptions(string) -> bool;
+    pure callback proxy-has-login(string) -> bool;
+    callback save-proxy();
+    callback proxy-for-updates(bool);
+
+    // Logging in from other computers
+    in property <Remote> remote;
+    // One entry: a new list puts back a switch that could not be moved.
+    in property <[bool]> remote-switch;
+    // First a password is needed that not everybody knows.
+    in property <bool> remote-password;
+    // What to type on the other computer.
+    in property <[string]> remote-commands;
+    in property <string> remote-fingerprint;
+    // The program that installs packages is there.
+    in property <bool> can-install;
+    callback set-remote(bool);
+    callback set-remote-password(string);
+    callback install-remote();
 
     // Date and time
     in property <string> now;

@@ -11,6 +11,8 @@ After login these run all the time:
 | `dbus-daemon` (system) | Needed by elogind and polkit | OpenRC |
 | `polkitd` | Decides who may change the system | OpenRC |
 | `udevd` | Device names | OpenRC |
+| `NetworkManager`, `iwd` | Network, if `rde-setup --network` was used | OpenRC |
+| `bluetoothd` | Only with `rde-setup --bluetooth`; on the live CD only if there is an adapter | OpenRC |
 | `rde-session` | Starts and ends the rest; sleeps otherwise | greetd |
 | `dbus-daemon` (session) | Notifications, single panel | `rde-session` |
 | `labwc` | Compositor | `rde-session` |
@@ -25,17 +27,20 @@ about to sleep.
 
 ## Memory
 
-Measured on the live CD after version 0.1.0 in a virtual machine with 512 MB, at
+Measured on the live CD of version 0.4.0 in a virtual machine with 512 MB, at
 1024×768 without a graphics driver:
 
 | State | Used, as shown by `free` |
 |---|---|
-| Desktop without open windows, including the kernel and all services | 74 MB |
-| Files, Terminal and Settings open | 85 MB |
+| Desktop without open windows, including the kernel and all services | 77 MB |
+| Files, Terminal and Settings open | 91 MB |
 
-Version 0.1.0 needed 72 MB and 83 MB in the same test. The difference is mostly the
-wallpaper, which is now there from the start. In version 0.3.0 the desktop without windows
-still needs 74 MB; while the screen is locked, `rde-lock` takes another 12 MB.
+Version 0.3.0 needs 75 MB and 89 MB in the same test, and version 0.1.0 needed 72 MB and
+83 MB. NetworkManager is the difference to 0.3.0. While the screen is locked, `rde-lock`
+takes another 12 MB. With nothing to do, the panel wakes up about twice a minute.
+
+A film takes more: `rde-video` holds 85 to 100 MB. On one core of a Xeon at 2.1 GHz, H.264
+with 480 lines needs 40 to 50% and with 720 lines 55 to 70%, more in full screen.
 
 Share of each process (PSS): labwc 58 MB, panel 12 MB, wireplumber 7 MB, polkit agent
 4 MB, pipewire 4 MB, pipewire-pulse 2 MB, `rde-session` and D-Bus 1 MB. `dconf-service`
@@ -54,13 +59,16 @@ more, mostly in labwc.
 | `rde-session` | Session supervisor and wrapper for the login screen |
 | `rde-greeter` | Login screen |
 | `rde-lock` | Locks the screen |
-| `rde-panel` | Panel, menu, calendar, notifications, battery, sleep and brightness |
+| `rde-panel` | Panel, menu, calendar, network, Bluetooth, notifications, battery, sleep and brightness |
+| `rde-connect` | Talks to NetworkManager and BlueZ, for the panel and the settings |
 | `rde-polkit-agent` | Agent, and the password dialog as a second process |
 | `rde-files`, `rde-terminal`, `rde-settings` | The programs |
-| `rde-apps` | Seven small programs in one binary: calculator, text editor, image viewer, screenshot, characters, on-screen keyboard, software |
+| `rde-apps` | Ten small programs in one binary: calculator, text editor, image viewer, screenshot, characters, on-screen keyboard, magnifier, software, logs, services |
+| `rde-video` | Video player |
 | `rde-keys` | What the keys of a layout produce, for keyboards on the screen |
 | `rde-picture` | Writes PNG, and decodes pictures with limits for size and memory |
-| `rde-admin`, `rde-users`, `rde-packages` | The only code that runs as root |
+| `rde-services` | Reads what OpenRC knows, and `rde-rc` |
+| `rde-admin`, `rde-users`, `rde-packages`, `rde-rc` | The only code that runs as root |
 
 ## Decisions
 
@@ -94,6 +102,22 @@ runs before.
 compositor. `rde-screenshot` does the rest. The area is chosen on a finished picture, so
 open menus stay in it.
 
+**labwc magnifies.** It draws the lens anyway while it puts the picture together. It can only be
+told by keys, so our bar presses keys that no keyboard has.
+
+**NetworkManager looks after the network, iwd after Wi-Fi.** NetworkManager alone would need
+`wpa_supplicant`, which is larger, and iwd alone knows nothing of cables. `rde-connect` waits
+for its signals and never asks at intervals. The strength of networks is only followed while
+the list is open.
+
+**The video player is a program of its own.** GStreamer would make the small programs slower to
+start. It hands over pictures that already have the size of the window, so nothing is scaled
+twice, and it leaves pictures out when the processor cannot keep up. The panel keeps the screen
+on for it through `org.freedesktop.ScreenSaver`, which browsers use as well.
+
+**The proxy is passed on as variables.** Most programs know `http_proxy`. The panel, Files and
+the menu set the variables for each program they start, so a change counts at once.
+
 **The on-screen keyboard sends keys, not text.** It gives the compositor the same layout
 the user has and then sends key codes, so shortcuts work. The character picker instead
 sends a temporary layout that contains just the wanted characters. In the login screen,
@@ -126,7 +150,7 @@ layout, so choosing another one starts it again.
 
 ## Security
 
-`rde-admin`, `rde-users` and `rde-packages` are small on purpose. Each accepts a handful of
+`rde-admin`, `rde-users`, `rde-packages` and `rde-rc` are small on purpose. Each accepts a handful of
 commands. Every argument has to match
 a strict pattern; zone and layout names must also exist in their system directory.
 They run no shell, ignore the environment, and never open a path given by the caller.
@@ -136,6 +160,10 @@ polkit lets only active local users ask, and only administrators confirm.
 of a program. It only touches user numbers from 1000 to 59999, always leaves one
 administrator, and deletes a home folder only if that is a real folder in `/home` that
 belongs to the user, with nothing mounted inside.
+
+`rde-rc` accepts only services that exist in `/etc/init.d`, and refuses to stop or switch off what
+the desktop needs. It allows logins with SSH only after it has written a file that forbids
+`root` and empty passwords, and on the live CD only after the known password has been changed.
 
 `rde-lock` uses the Wayland protocol `ext-session-lock`. The compositor hides the session as
 soon as the lock is there and shows it again only when the lock says so, which happens in one

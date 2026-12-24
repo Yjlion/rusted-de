@@ -1,6 +1,6 @@
 [package]
 name = "rde-apps"
-description = "Calculator, text editor, image viewer, screenshots, characters, keyboard and software"
+description = "Calculator, text editor, image viewer, screenshots, characters, keyboard, magnifier, logs, services and software"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,6 +14,7 @@ rde-keys.workspace = true
 rde-layer.workspace = true
 rde-packages.workspace = true
 rde-picture.workspace = true
+rde-services.workspace = true
 rustix.workspace = true
 serde.workspace = true
 serde_json = "1"

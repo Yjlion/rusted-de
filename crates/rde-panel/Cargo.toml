@@ -8,6 +8,7 @@ license.workspace = true
 [dependencies]
 i-slint-core.workspace = true
 rde-common.workspace = true
+rde-connect.workspace = true
 rde-layer.workspace = true
 rde-picture.workspace = true
 slint.workspace = true

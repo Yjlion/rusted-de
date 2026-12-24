@@ -65,6 +65,7 @@ pub fn run(options: Options) -> Result<(), Box<dyn Error>> {
     let accent = config::parse_color(&config.appearance.accent).unwrap_or([200, 85, 61]);
     let palette = Palette::new(config.appearance.theme == ThemeChoice::Dark, accent);
     let paper = palette.background;
+    window.set_menu_bar(config.menu_bar.terminal);
     window.set_paper(slint::Color::from_rgb_u8(paper.r, paper.g, paper.b));
 
     let fonts = Fonts::new(config.terminal.font_size as f32)
@@ -127,6 +128,11 @@ impl App {
         window.on_copy(connect(|app| app.copy()));
         window.on_paste(connect(|app| app.paste()));
         window.on_new_tab(connect(|app| app.new_tab()));
+        window.on_menu_bar_switched(|shown| {
+            if let Err(error) = Config::update(|config| config.menu_bar.terminal = shown) {
+                rde_common::log!("cannot save the configuration: {error}");
+            }
+        });
         window.on_select_tab(|index| {
             if let Some(app) = app() {
                 app.select(index as usize);

@@ -7,12 +7,12 @@
 
 # alpine-base alpine-conf busybox-openrc doas kbd-bkeymaps
 # linux-rpi raspberrypi-bootloader kmod eudev eudev-openrc udev-init-scripts-openrc
-# rusted-de rusted-de-doc rusted-de-fonts-cjk
+# rusted-de rusted-de-doc rusted-de-fonts-cjk rde-video
 # greetd-openrc elogind-openrc polkit-openrc dbus-openrc
 # udisks2 libnotify
 
 # Network
-# dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
+# networkmanager networkmanager-openrc networkmanager-wifi iwd iwd-openrc ca-certificates-bundle wireless-regdb
 # linux-firmware-brcm linux-firmware-cypress
 
 # Sound

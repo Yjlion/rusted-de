@@ -23,6 +23,8 @@ clock_24h = true
 do_not_disturb = false
 favorites = ["rde-files", "rde-terminal"]    # names of .desktop files
 keyboard_button = false         # opens the on-screen keyboard
+network_button = true           # needs NetworkManager
+bluetooth_button = true         # only shown if the computer has Bluetooth
 
 [input]
 layouts = ["us(intl)", "il"]    # XKB layout, with a variant in brackets
@@ -36,6 +38,27 @@ left_handed = false
 [power]
 screen_off = 10                 # minutes without use; 0: never
 lock = true                     # password after sleeping and after the screen was off
+
+[magnifier]
+scale = 2.0                     # 1.5 to 8.0 in steps of 0.5
+width = 480                     # of the lens, in pixels
+height = 300
+
+[menu_bar]                      # shown when the program starts
+files = true
+editor = true
+video = true
+logs = true
+terminal = false
+viewer = false
+services = false
+
+[proxy]
+mode = "inherit"                # or "none", "manual"
+http = "proxy.example:3128"     # the addresses count for "manual"
+https = ""
+all = ""                        # for everything else, such as socks5://…
+exceptions = "localhost,127.0.0.1"
 
 [terminal]
 font_size = 14
@@ -62,6 +85,9 @@ outputs = ["--output VGA-1 --on --mode 1024x768 --scale 1"]  # wlr-randr
 | `~/.cache/rusted-de/software/` | Lists of programs. Can be deleted |
 | `/etc/plymouth/plymouthd.conf` | Written by `rde-setup --splash`; the old file is kept beside it |
 | `/var/lib/greetd/rusted-de.toml` | Last user, language and layout of the login screen |
+| `/etc/rusted-de/config.toml` | Settings for new users and the login screen, and the proxy for installing software |
+| `/etc/ssh/sshd_config.d/rusted-de.conf` | Written when logging in from other computers is allowed: no `root`, no empty passwords |
+| `/etc/NetworkManager/conf.d/rusted-de.conf`, `/etc/iwd/main.conf` | Written by `rde-setup --network`; `--undo` brings the old state back |
 | `/etc/greetd/config.toml` | Written by `rde-setup`; the old file is kept as `config.toml.before-rusted-de` |
 
 ## Administrator settings
@@ -71,7 +97,7 @@ default a member of the group `wheel` is asked for a password, which is remember
 a few minutes. To allow or forbid more, write a polkit rule for the action
 `io.github.yjlion.RustedDE.admin`.
 
-There are four more actions, all starting with `io.github.yjlion.RustedDE.`:
+There are six more actions, all starting with `io.github.yjlion.RustedDE.`:
 
 | Action | For | Asks by default for |
 |---|---|---|
@@ -79,3 +105,5 @@ There are four more actions, all starting with `io.github.yjlion.RustedDE.`:
 | `own-password` | Changing your own password | Your present password |
 | `packages` | Installing, updating and removing Alpine packages | An administrator's password, remembered for a few minutes |
 | `refresh` | Fetching the package lists | Nothing |
+| `services` | Starting, stopping and switching services | An administrator's password, remembered for a few minutes |
+| `ssh` | Allowing logins from other computers | An administrator's password, remembered for a few minutes |

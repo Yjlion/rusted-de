@@ -1,5 +1,5 @@
-import { Theme, Icons, Icon, Label, Button, MenuRow } from "@rde/widgets.slint";
-import { Chooser, ChooserDialog } from "chooser.slint";
+import { Theme, Icons, Icon, Label, Button, MenuBar } from "@rde/widgets.slint";
+import { Chooser, ChooserDialog } from "@rde/chooser.slint";
 
 export enum ViewerNote { none, empty, loading, missing, too-large, unreadable, wallpaper-set }
 
@@ -12,6 +12,9 @@ export component ViewerWindow inherits Window {
     // Vector drawings cannot be wallpapers.
     in property <bool> drawing;
     in-out property <bool> full;
+    in-out property <bool> menu-bar;
+    callback menu-bar-switched(bool);
+    callback quit();
     // 0 fits the picture into the window.
     in-out property <float> zoom: 0;
     callback step(int);
@@ -64,6 +67,7 @@ export component ViewerWindow inherits Window {
     keys := FocusScope {
         key-pressed(event) => {
             if (Chooser.shown) { return reject; }
+            if (!root.full && menus.handle(event)) { return accept; }
             if (event.text == Key.RightArrow || event.text == Key.PageDown || event.text == " ") { root.step(Theme.rtl && event.text == Key.RightArrow ? -1 : 1); return accept; }
             if (event.text == Key.LeftArrow || event.text == Key.PageUp || event.text == Key.Backspace) { root.step(Theme.rtl && event.text == Key.LeftArrow ? 1 : -1); return accept; }
             if (event.text == "+" || event.text == "=") { root.zoom-to(root.scale * 1.25); return accept; }
@@ -77,6 +81,42 @@ export component ViewerWindow inherits Window {
             reject
         }
         VerticalLayout {
+            menus := MenuBar {
+                shown: root.menu-bar && !root.full;
+                switched => { root.menu-bar = !root.menu-bar; root.menu-bar-switched(root.menu-bar); }
+                closed => { keys.focus(); }
+                menus: [
+                    { title: @tr("File"), entries: [
+                        { id: "open", text: @tr("Open…"), note: "Ctrl+O" },
+                        { id: "wallpaper", text: @tr("Use as wallpaper"), off: !root.showing || root.drawing },
+                        { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                    ] },
+                    { title: @tr("View"), checks: true, entries: [
+                        { id: "larger", text: @tr("Larger"), note: "+", off: !root.showing },
+                        { id: "smaller", text: @tr("Smaller"), note: "-", off: !root.showing },
+                        { id: "fit", text: @tr("Fit into the window"), note: "0", off: !root.showing },
+                        { id: "rotate", text: @tr("Rotate the view"), note: "R", off: !root.showing },
+                        { id: "full", text: @tr("Full screen"), note: "F11", off: !root.showing, line: true },
+                        { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true },
+                    ] },
+                    { title: @tr("Go"), entries: [
+                        { id: "previous", text: @tr("Previous"), note: "PgUp", off: !root.several },
+                        { id: "next", text: @tr("Next"), note: "PgDn", off: !root.several },
+                    ] },
+                ];
+                chosen(id) => {
+                    if (id == "open") { root.open(); }
+                    else if (id == "wallpaper") { root.set-wallpaper(); }
+                    else if (id == "quit") { root.quit(); }
+                    else if (id == "larger") { root.zoom-to(root.scale * 1.25); }
+                    else if (id == "smaller") { root.zoom-to(root.scale / 1.25); }
+                    else if (id == "fit") { root.reset(); }
+                    else if (id == "rotate") { root.rotate(); }
+                    else if (id == "full") { root.toggle-full(); }
+                    else if (id == "menu-bar") { menus.switch(); }
+                    else { root.step(id == "next" ? 1 : -1); }
+                }
+            }
             view := Rectangle {
                 vertical-stretch: 1;
                 clip: true;

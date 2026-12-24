@@ -7,6 +7,7 @@ import argparse
 import sys
 import time
 import traceback
+from array import array
 
 from vm import ROOT, Machine
 
@@ -32,6 +33,8 @@ def test(name):
             if not isinstance(error, (AssertionError, TimeoutError)):
                 traceback.print_exc()
             vm.picture(pictures / f"failed-{len(failed)}.png")
+            # What stays open would get the keys of everything that follows.
+            vm.run("pkill -x rde-video; pkill -x rde-settings; pkill -f 'self/exe --dialog'")
     return run
 
 
@@ -77,7 +80,7 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
 
     @test("nothing unexpected runs")
     def _():
-        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd dhcpcd dhcpcd-run-hook udevd
+        known = """init supervise-daemon syslogd dbus-daemon elogind elogind-daemon polkitd greetd iwd NetworkManager nm-dispatcher udevd
             getty login ash sh rde-session dbus-run-session labwc rde-panel rde-polkit-agent pipewire wireplumber
             pipewire-pulse ps awk sort logger Xwayland dconf-service""".split()
         names = vm.check("ps -o ppid,comm | awk '$1 != 2 && $2 != \"kthreadd\" { print $2 }' | sort -u").split()
@@ -93,7 +96,8 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
     @test("every program opens")
     def _():
         vm.check("export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0")
-        for name in ["calculator", "editor", "viewer", "characters", "keyboard", "screenshot", "software"]:
+        for name in ["calculator", "editor", "viewer", "characters", "keyboard", "screenshot", "software",
+                     "services", "logs", "video"]:
             vm.check(f"(rde-{name} >/tmp/{name}.log 2>&1 &)")
             time.sleep(4 if name == "software" else 2.5)
             vm.picture(pictures / f"rde-{name}.png")
@@ -107,6 +111,40 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
     @test("network")
     def _():
         vm.wait_for("ip -4 addr show eth0 | grep -q inet", 40)
+
+    @test("menu of the desktop")
+    def _():
+        before = vm.pixel(0.59, 0.5)
+        vm.click(500, 300, "right")
+        vm.picture(pictures / "desktop-menu.png")
+        assert vm.pixel(0.59, 0.5) != before
+        vm.key("esc")
+        time.sleep(1)
+        assert vm.pixel(0.59, 0.5) == before
+        vm.click(500, 300, "right")
+        vm.click(560, 319)
+        vm.wait_for("pgrep -x rde-files", 10)
+        vm.wait_for("ls /proc/$(pgrep -x rde-files)/fd >/dev/null", 5)
+        time.sleep(2)
+        vm.key("alt-f4")
+        vm.wait_for("! pgrep -x rde-files", 10)
+
+    @test("magnifier")
+    def _():
+        # On the round edge of the sun.
+        vm.move(740, 440)
+        time.sleep(0.5)
+        before = vm.pixels()
+        vm.key("super-0")
+        time.sleep(1)
+        vm.picture(pictures / "lens.png")
+        once = vm.pixels()
+        vm.key("super-equal")
+        time.sleep(1)
+        assert len({before, once, vm.pixels()}) == 3
+        vm.key("super-0")
+        time.sleep(1)
+        assert vm.pixels() == before
 
     @test("a program opens and closes")
     def _():
@@ -183,6 +221,14 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         vm.type(password + "\n")
         return result(120)
 
+    def maybe_dialog(password="live"):
+        """The permission may still be remembered."""
+        time.sleep(2)
+        if vm.run("pgrep -f 'self/exe --dialog'")[0] == 0:
+            time.sleep(1.5)
+            vm.type(password + "\n")
+            dialog(False)
+
     @test("users: added, changed, only by administrators")
     def _():
         tool = "pkexec /usr/libexec/rde-users"
@@ -220,6 +266,126 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         time.sleep(1)
         loudest = max(vm.sound.read_bytes()[45::2], key=lambda b: min(b, 256 - b))
         assert min(loudest, 256 - loudest) > 8, "silence"
+
+    @test("a video plays, and Ctrl works in its window")
+    def _():
+        vm.send(ROOT / "iso/film.mp4", "/home/live/film.mp4")
+        sound = vm.sound.stat().st_size
+        in_window("rde-video ~/film.mp4")
+        vm.wait_for("pgrep -x rde-video", 10)
+        time.sleep(4)
+        vm.picture(pictures / "video.png")
+        first = vm.pixels()
+        time.sleep(2.5)
+        assert vm.pixels() != first, "the picture stands still"
+        vm.key("spc")
+        time.sleep(1.5)
+        first = vm.pixels()
+        time.sleep(2)
+        assert vm.pixels() == first, "does not stop"
+        heard = array("h", vm.sound.read_bytes()[sound // 2 * 2:][:4_000_000])
+        assert max(map(abs, heard), default=0) > 500, "silence"
+        # Hides the menu bar, and shows the dialog for opening.
+        vm.key("ctrl-m")
+        time.sleep(1)
+        assert vm.pixels() != first
+        vm.key("ctrl-m")
+        vm.key("ctrl-o")
+        time.sleep(1.5)
+        vm.picture(pictures / "video-open.png")
+        vm.key("esc")
+        vm.key("alt-f4")
+        assert result()[0] == 0, result()
+
+    @test("the network with a cable goes through NetworkManager")
+    def _():
+        tell = ("dbus-send --system --print-reply=literal --dest=org.freedesktop.NetworkManager "
+                "/org/freedesktop/NetworkManager org.freedesktop.DBus.Properties.Get "
+                "string:org.freedesktop.NetworkManager string:")
+        assert "802-3-ethernet" in vm.check(tell + "PrimaryConnectionType")
+        assert "uint32 70" in vm.check(tell + "State")
+
+    @test("a service stops and starts, others are protected")
+    def _():
+        tool = "pkexec /usr/libexec/rde-rc"
+        code, said = allowed(f"{tool} change stop iwd")
+        assert code == 0 and vm.run("pgrep -x iwd")[0] != 0, said
+        in_window(f"{tool} change stop dbus")
+        maybe_dialog()
+        assert result()[0] not in (0, 126), result()
+        in_window(f"{tool} change start iwd")
+        maybe_dialog()
+        assert result()[0] == 0, result()
+        vm.check("pgrep -x iwd")
+
+    # Some things below need root on the serial port.
+    vm.serial.sendall(b"doas sh -c 'echo permit nopass live >/etc/doas.d/test.conf'\n")
+    time.sleep(2)
+    vm.serial.sendall(b"live\n")
+    time.sleep(2)
+    vm.read()
+    vm.log = ""
+
+    @test("logging in from another computer: off, new password, on, off")
+    def _():
+        window = "rde-settings remote"
+        assert vm.ssh("id -un", "live")[0] == 255
+        in_window(window)
+        vm.wait_for("pgrep -x rde-settings", 10)
+        time.sleep(3)
+        vm.click(850, 260)
+        dialog()
+        vm.type("live\n")
+        dialog(False)
+        time.sleep(1.5)
+        vm.picture(pictures / "remote-password.png")
+        assert vm.ssh("id -un", "live")[0] == 255, "open with the password everybody knows"
+        vm.click(770, 399)
+        vm.type("river77stone\triver77stone")
+        vm.click(800, 476)
+        dialog()
+        vm.type("live\n")
+        dialog(False)
+        vm.wait_for("pgrep -x sshd", 20)
+        time.sleep(1.5)
+        vm.picture(pictures / "remote.png")
+        assert vm.ssh("id -un", "river77stone") == (0, "live")
+        assert vm.ssh("id -un", "live")[0] == 255
+        vm.check("doas sh -c 'echo root:river77stone | chpasswd'")
+        assert vm.ssh("id -un", "river77stone", "root")[0] == 255, "root may log in"
+        vm.click(850, 260)
+        maybe_dialog("river77stone")
+        vm.wait_for("! pgrep -x sshd", 20)
+        assert vm.ssh("id -un", "river77stone")[0] == 255
+        vm.key("alt-f4")
+        result()
+        # The rest of the tests wants the old one.
+        vm.check("doas sh -c 'echo live:live | chpasswd; passwd -l root'")
+
+    @test("Wi-Fi: wrong password, right password")
+    def _():
+        vm.send(ROOT / "iso/access-point", "/tmp/access-point")
+        vm.check("doas sh /tmp/access-point Lighthouse sevenwaves >/tmp/access-point.log 2>&1 || "
+                 "{ cat /tmp/access-point.log; false; }", 120)
+        card = vm.check("ls /sys/class/net | grep wlan")
+        in_window("rde-settings network")
+        vm.wait_for("pgrep -x rde-settings", 10)
+        # The first search after a new device needs a while.
+        time.sleep(12)
+        vm.picture(pictures / "wifi-list.png")
+        assert "Lighthouse" in vm.check(f"doas iwctl station {card} get-networks"), \
+            vm.run("doas iwctl device list; doas grep -E 'iwd|Network' /var/log/messages | grep -v MCS | tail -40")[1]
+        vm.click(600, 349)
+        vm.type("wrongwaves\n")
+        time.sleep(12)
+        vm.picture(pictures / "wifi-wrong.png")
+        assert vm.run(f"ip -4 -o addr show {card} | grep inet")[0] != 0
+        vm.type("sevenwaves\n")
+        vm.wait_for(f"ip -4 -o addr show {card} | grep -q 'inet 10\\.77\\.'", 40)
+        time.sleep(2)
+        vm.picture(pictures / "wifi.png")
+        vm.key("alt-f4")
+        result()
 
     @test("mouse wheel changes the volume")
     def _():
@@ -355,9 +521,34 @@ with Machine(options.iso, options.memory, options.uefi, usb=options.usb) as vm:
         vm.check("echo >~/.config/rusted-de/config.toml")
         time.sleep(3)
 
+    @test("the screen stays on while a video plays")
+    def _():
+        screen = "cat /sys/class/drm/card*-*/dpms"
+        vm.check("printf '[power]\\nscreen_off = 1\\n' >~/.config/rusted-de/config.toml")
+        in_window("rde-video ~/film.mp4")
+        time.sleep(80)
+        assert "On" in vm.check(screen)
+        # The film ends after 100 seconds, and with it the wish.
+        vm.wait_for(f"! {screen} | grep -q On", 120)
+        vm.move(300, 200)
+        vm.wait_for(f"{screen} | grep -q On", 5)
+        time.sleep(1)
+        unlock()
+        vm.key("alt-f4")
+        vm.check("echo >~/.config/rusted-de/config.toml")
+        result()
+        time.sleep(3)
+
     print(vm.check("free -m; echo; uname -r; df -h / | tail -1"))
     print(vm.check("for p in $(pgrep -u live); do echo $(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup) "
                    "$(cat /proc/$p/comm); done | sort -rn | head -12"))
+
+    @test("setup-alpine gets a network")
+    def _():
+        vm.check("doas setup-interfaces -a -r", 60)
+        time.sleep(3)
+        vm.check("grep -q 'iface eth0 inet dhcp' /etc/network/interfaces")
+        vm.check("wget -q -O /dev/null https://dl-cdn.alpinelinux.org/alpine/MIRRORS.txt", 60)
 
     @test("logging out and in")
     def _():

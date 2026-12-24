@@ -53,5 +53,19 @@ with Machine(sys.argv[1], 2048) as vm:
     vm.wait_for("pgrep -u anna -x rde-panel", 40)
     time.sleep(4)
     vm.picture(pictures / "install-desktop.png")
+    # NetworkManager takes over, and gives everything back. The change counts from the next
+    # start, but this system lives in memory; so the services are exchanged by hand.
+    snapshot = "rc-update show; cat /etc/network/interfaces"
+    before = vm.check(snapshot)
+    print(vm.check("rde-setup --network --no-start", 300)[-300:])
+    vm.check("rc-service networking stop; ip addr flush dev eth0; rc-service iwd start; "
+             "rc-service networkmanager start", 60)
+    vm.wait_for("ip -4 -o addr show eth0 | grep -q inet", 40)
+    vm.wait_for("wget -q -O /dev/null https://dl-cdn.alpinelinux.org/alpine/MIRRORS.txt", 40)
+    vm.check("dbus-send --system --print-reply=literal --dest=org.freedesktop.NetworkManager "
+             "/org/freedesktop/NetworkManager org.freedesktop.DBus.Properties.Get "
+             "string:org.freedesktop.NetworkManager string:PrimaryConnectionType | grep ethernet")
     print(vm.check("rc-status default; rde-setup --undo; rc-update show default"))
+    after = vm.check("rc-update -q add greetd default; " + snapshot)
+    assert sorted(after.split("\n")) == sorted(before.split("\n")), f"{before}\n---\n{after}"
     print("ok")

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0
+
+- New program: Video player, for films and music, with subtitles, several languages and speed.
+  It is the package `rde-video`; **after an update, install it with `apk add rde-video`.**
+- **Network** in the panel and the settings, now through NetworkManager: Wi-Fi with hidden
+  networks, cables, and fixed addresses. **Installed systems keep their network as it is. To
+  change it in Settings, run `doas rde-setup --network` once and restart**; until then
+  Settings no longer changes Wi-Fi.
+- Bluetooth in the panel and the settings: search, pair, connect. `rde-setup --bluetooth` sets
+  it up.
+- A right click on the desktop opens a menu.
+- New program: Magnifier, a lens around the pointer (Super++, Super+-, Super+0).
+- New programs: Logs shows the messages of the system, Services starts and stops services.
+- Menu bars in Files, the editor, the video player and Logs. Ctrl+M hides and shows them, also
+  in the image viewer and Services; Ctrl+Shift+M in the terminal.
+- Settings for a proxy. It can follow `http_proxy` and the other variables of the system.
+- Settings, Remote login allows logging in with SSH. It is off at first, on the live CD, too.
+- Programs such as browsers can keep the screen on while they show a video.
+
 ## 0.3.0
 
 - **The screen now locks and asks for your password** after sleeping, and after it was off.

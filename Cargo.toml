@@ -3,18 +3,20 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "GPL-3.0-only"
 
 [workspace.dependencies]
 rde-common = { path = "crates/rde-common" }
+rde-connect = { path = "crates/rde-connect" }
 rde-keys = { path = "crates/rde-keys" }
 rde-packages = { path = "crates/rde-packages" }
 rde-layer = { path = "crates/rde-layer" }
 rde-picture = { path = "crates/rde-picture" }
 rde-ui = { path = "crates/rde-ui" }
 rde-users = { path = "crates/rde-users" }
+rde-services = { path = "crates/rde-services" }
 slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software"] }
 # Only here to switch on image decoding, for which `slint` has no feature of its own.
 i-slint-core = { version = "=1.19.1", default-features = false, features = ["image-decoders", "svg"] }

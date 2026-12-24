@@ -107,6 +107,7 @@ pub fn run(argument: Option<OsString>) -> Result<(), Box<dyn Error>> {
     slint::set_xdg_app_id(env!("CARGO_PKG_NAME"))?;
     apply_theme!(&window, Theme, &config);
     window.set_grid(config.files.grid);
+    window.set_menu_bar(config.menu_bar.files);
     window.set_hidden_shown(config.files.show_hidden);
     let rows = Rc::new(VecModel::default());
     window.set_rows(ModelRc::from(rows.clone()));
@@ -201,6 +202,18 @@ impl App {
             used
         });
         window.on_act(|action| with(|app| app.act(action)));
+        window.on_menu_bar_switched(|shown| {
+            with(|app| app.save_config(|config| config.menu_bar.files = shown))
+        });
+        window.on_menu_opening(|| {
+            with(|app| app.window.set_can_paste(!Shelf::load().paths.is_empty()))
+        });
+        // Later, because the menu that asks for it is still closing.
+        window.on_quit(|| {
+            post(|app| {
+                app.window.window().dispatch_event(slint::platform::WindowEvent::CloseRequested)
+            })
+        });
         window.on_visible_range(|first, count| {
             with(|app| {
                 app.visible.set((first.max(0) as usize, count.max(0) as usize));
@@ -266,6 +279,7 @@ impl App {
         }
         apply_theme!(&self.window, Theme, &config);
         self.window.set_grid(config.files.grid);
+        self.window.set_menu_bar(config.menu_bar.files);
         let hidden = config.files.show_hidden;
         self.window.set_hidden_shown(hidden);
         *self.config.borrow_mut() = config;

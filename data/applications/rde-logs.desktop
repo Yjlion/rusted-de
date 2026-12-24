@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Logs
+Name[es]=Registros
+Name[fr]=Journaux
+Name[de]=Protokolle
+Name[pt_BR]=Registros
+Name[ru]=Журналы
+Name[zh_CN]=日志
+Name[ja]=ログ
+Name[he]=יומנים
+Name[yi]=זשורנאַלן
+Comment=Read the messages of the system and its services
+Comment[es]=Leer los mensajes del sistema y de sus servicios
+Comment[fr]=Lire les messages du système et de ses services
+Comment[de]=Meldungen des Systems und seiner Dienste lesen
+Comment[pt_BR]=Ler as mensagens do sistema e dos seus serviços
+Comment[ru]=Просмотр сообщений системы и её служб
+Comment[zh_CN]=阅读系统及其服务的消息
+Comment[ja]=システムとサービスのメッセージを読む
+Comment[he]=קריאת הודעות המערכת והשירותים שלה
+Comment[yi]=לייענען די מעלדונגען פֿון דער סיסטעם און אירע סערוויסן
+Exec=rde-logs
+Icon=rde-logs
+Categories=System;
+StartupNotify=false

@@ -24,6 +24,9 @@ tools/dev tools/headless 'rde-files & sleep 2; grim out/files.png'
 `wtype` types and `wlrctl pointer` moves the mouse there. `RDE_SIZE=1024x600` sets the
 size of the screen.
 
+`tools/imitation/run 'SCRIPT'` does the same with an imitated NetworkManager and BlueZ, for work
+on the network and Bluetooth without the hardware.
+
 In a running Wayland session you can start a program directly, for example
 `tools/dev cargo build -p rde-files` and then `target/musl/debug/rde-files`, if your
 system uses musl. On other systems use `cargo run -p rde-files`.

@@ -1,0 +1,47 @@
+// One Bluetooth device, for the panel and the settings.
+import { Theme, Icons, Icon, Label, Item } from "widgets.slint";
+
+export enum DeviceKind { other, headphones, keyboard, mouse, phone, computer }
+
+export struct BluetoothDevice {
+    path: string,
+    name: string,
+    kind: DeviceKind,
+    paired: bool,
+    connected: bool,
+    // In percent, -1 if it says nothing about it.
+    battery: int,
+}
+
+export component DeviceRow inherits Item {
+    in property <BluetoothDevice> device;
+    in property <bool> busy;
+    height: Theme.control * 1.2;
+    hint: device.name;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            layout-order: Theme.rtl ? 3 : 1;
+            alignment: center;
+            Icon {
+                icon: root.device.kind == DeviceKind.headphones ? Icons.headphones
+                    : root.device.kind == DeviceKind.keyboard ? Icons.keyboard
+                    : root.device.kind == DeviceKind.mouse ? Icons.mouse
+                    : root.device.kind == DeviceKind.phone ? Icons.phone
+                    : root.device.kind == DeviceKind.computer ? Icons.display : Icons.bluetooth;
+                ink: root.device.connected ? Theme.accent : Theme.text;
+            }
+        }
+        Label { layout-order: 2; text: root.device.name; horizontal-stretch: 1; min-width: 0; font-weight: root.device.connected ? 600 : 400; }
+        Label {
+            layout-order: Theme.rtl ? 1 : 3;
+            color: Theme.dim;
+            font-size: Theme.small;
+            text: root.busy ? @tr("Please wait…")
+                : !root.device.connected ? ""
+                : root.device.battery >= 0 ? @tr("Battery {}%", root.device.battery) : @tr("Connected");
+        }
+    }
+}

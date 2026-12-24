@@ -7,6 +7,8 @@ license.workspace = true
 
 [dependencies]
 rde-common.workspace = true
+rde-connect.workspace = true
+rde-services.workspace = true
 rde-users.workspace = true
 rustix.workspace = true
 serde.workspace = true

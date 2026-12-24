@@ -1,4 +1,4 @@
-import { Theme, Icons, Icon, Label, Button, Item, MenuRow } from "@rde/widgets.slint";
+import { Theme, Icons, Icon, Label, Button, Item, MenuRow, MenuBar } from "@rde/widgets.slint";
 export { Theme }
 
 export component TerminalWindow inherits Window {
@@ -12,6 +12,8 @@ export component TerminalWindow inherits Window {
     in property <float> scroll-position: 1;
     in property <float> scroll-size: 1;
     in property <bool> has-selection;
+    in-out property <bool> menu-bar <=> menus.shown;
+    callback menu-bar-switched <=> menus.switched;
     // The running program handles the mouse itself.
     in property <bool> mouse-captured;
 
@@ -50,6 +52,35 @@ export component TerminalWindow inherits Window {
     clip := TextInput { x: -100px; y: -100px; width: 1px; height: 1px; visible: false; single-line: false; accessible-role: none; }
 
     VerticalLayout {
+        menus := MenuBar {
+            with-shift: true;
+            background: Theme.background;
+            closed => { keys.focus(); }
+            menus: [
+                { title: @tr("File"), entries: [
+                    { id: "new-tab", text: @tr("New tab"), note: "Ctrl+Shift+T" },
+                    { id: "close-tab", text: @tr("Close tab"), note: "Ctrl+Shift+W", line: true },
+                ] },
+                { title: @tr("Edit"), entries: [
+                    { id: "copy", text: @tr("Copy"), note: "Ctrl+Shift+C", off: !root.has-selection },
+                    { id: "paste", text: @tr("Paste"), note: "Ctrl+Shift+V" },
+                ] },
+                { title: @tr("View"), checks: true, entries: [
+                    { id: "larger", text: @tr("Larger text"), note: "Ctrl++" },
+                    { id: "smaller", text: @tr("Smaller text"), note: "Ctrl+-" },
+                    { id: "normal", text: @tr("Normal text size"), note: "Ctrl+0" },
+                    { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true, line: true },
+                ] },
+            ];
+            chosen(id) => {
+                if (id == "new-tab") { root.new-tab(); }
+                else if (id == "close-tab") { root.close-tab(root.current); }
+                else if (id == "copy") { root.copy(); }
+                else if (id == "paste") { root.paste(); }
+                else if (id == "menu-bar") { menus.switch(); }
+                else { root.zoom(id == "larger" ? 1 : id == "smaller" ? -1 : 0); }
+            }
+        }
         if root.tabs.length > 1: Rectangle {
             height: Theme.control + 4px;
             background: Theme.background;
@@ -95,6 +126,7 @@ export component TerminalWindow inherits Window {
             }
             keys := FocusScope {
                 key-pressed(event) => {
+                    if (event.text != Key.F10 && menus.handle(event)) { return accept; }
                     root.key(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift) ? accept : reject
                 }
                 changed has-focus => { root.active-changed(self.has-focus); }

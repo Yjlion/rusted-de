@@ -1,0 +1,23 @@
+#!/bin/sh
+# With the kernel option rde.ssh the live system can be used from another computer at
+# once. The password is made up at every start and shown on the text console.
+grep -qw rde.ssh /proc/cmdline || exit 0
+password=$(tr -dc 'a-hjkmnp-z2-9' </dev/urandom | head -c 10)
+echo "live:$password" | chpasswd 2>/dev/null
+/usr/libexec/rde-rc ssh on || exit 1
+(
+	# The network may need a moment.
+	address=''
+	for _ in $(seq 60); do
+		address=$(ip -o -4 addr show scope global | awk '{ sub("/.*", "", $4); print $4; exit }')
+		[ -z "$address" ] || break
+		sleep 1
+	done
+	text="Logging in from other computers is allowed:
+  ssh live@${address:-ADDRESS}
+  password: $password"
+	# Now, and above the question for the name.
+	printf '\n%s\n\n' "$text" | tee -a /etc/issue >/dev/console
+	# The consoles that are already waiting for a name start again, with this above.
+	pkill -x getty
+) &

@@ -1,0 +1,14 @@
+[package]
+name = "rde-services"
+description = "Knows the services of OpenRC; rde-rc changes them through pkexec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rde-rc"
+path = "src/main.rs"
+
+[dependencies]
+rde-common.workspace = true
+rustix.workspace = true

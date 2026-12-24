@@ -1,0 +1,20 @@
+import { Theme, Icons, Icon, Paragraph, Button } from "@rde/widgets.slint";
+
+// A line of text across the window that something has happened.
+export component Notice inherits Rectangle {
+    in property <string> text;
+    in property <bool> strong;
+    in property <bool> closable;
+    callback closed();
+    vertical-stretch: 0;
+    background: Theme.raised;
+    HorizontalLayout {
+        padding: 6px;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout { layout-order: Theme.rtl ? 3 : 1; alignment: center; Icon { icon: root.strong ? Icons.warning : Icons.info; ink: root.strong ? Theme.danger : Theme.dim; } }
+        Paragraph { layout-order: 2; horizontal-stretch: 1; min-width: 0; text: root.text; vertical-alignment: center; }
+        if root.closable: Button { layout-order: Theme.rtl ? 1 : 3; flat: true; icon: Icons.close; hint: @tr("Close"); clicked => { root.closed(); } }
+    }
+}

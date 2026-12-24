@@ -1,4 +1,4 @@
-import { Theme, Icons, Icon, Label, Paragraph, Heading, Separator, Button, TextField, Switch, Item, MenuRow, Scroller, Modal } from "@rde/widgets.slint";
+import { Theme, Icons, Icon, Label, Paragraph, Heading, Separator, Button, TextField, Switch, Item, MenuRow, MenuBar, Scroller, Modal } from "@rde/widgets.slint";
 import { ConflictDialog, DeleteDialog, NameDialog, OpenDialog, PropertiesDialog, ProblemsDialog, Properties, Problem, Reason, Choice, Suggestion } from "dialogs.slint";
 export { Theme, Properties, Problem, Reason, Choice, Suggestion }
 
@@ -75,6 +75,10 @@ export component FilesWindow inherits Window {
     in property <bool> can-forward;
     in property <bool> can-up;
     in-out property <bool> grid;
+    in-out property <bool> menu-bar <=> menus.shown;
+    callback menu-bar-switched <=> menus.switched;
+    callback quit();
+    callback menu-opening();
     in property <bool> hidden-shown;
     in property <SortBy> sort;
     in property <bool> descending;
@@ -180,6 +184,64 @@ export component FilesWindow inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
+        menus := MenuBar {
+            opening => { root.menu-opening(); }
+            closed => { keys.focus(); }
+            menus: [
+                { title: @tr("File"), entries: [
+                    { id: "new-window", text: @tr("New window"), note: "Ctrl+N" },
+                    { id: "new-folder", text: @tr("New folder"), note: "Ctrl+Shift+N", off: root.in-trash },
+                    { id: "open", text: @tr("Open"), note: "Enter", off: root.in-trash || root.selected-count == 0, line: true },
+                    { id: "open-with", text: @tr("Open with…"), off: root.in-trash || root.selected-count == 0 },
+                    { id: "terminal", text: @tr("Open terminal here"), off: root.in-trash },
+                    { id: "properties", text: @tr("Properties"), note: "Alt+Enter", off: root.selected-count == 0, line: true },
+                    { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                ] },
+                { title: @tr("Edit"), entries: [
+                    { id: "cut", text: @tr("Cut"), note: "Ctrl+X", off: root.in-trash || root.selected-count == 0 },
+                    { id: "copy", text: @tr("Copy"), note: "Ctrl+C", off: root.in-trash || root.selected-count == 0 },
+                    { id: "paste", text: @tr("Paste"), note: "Ctrl+V", off: root.in-trash || !root.can-paste },
+                    { id: "select-all", text: @tr("Select all"), note: "Ctrl+A" },
+                    { id: "rename", text: @tr("Rename"), note: "F2", off: root.in-trash || root.selected-count != 1, line: true },
+                    { id: "restore", text: @tr("Put back"), off: !root.in-trash || root.selected-count == 0 },
+                    { id: "trash", text: @tr("Move to trash"), note: "Del", off: root.in-trash || root.selected-count == 0 },
+                    { id: "delete", text: @tr("Delete forever"), note: "Shift+Del", off: root.selected-count == 0, danger: true },
+                    { id: "empty-trash", text: @tr("Empty trash"), off: !root.in-trash, danger: true },
+                ] },
+                { title: @tr("View"), checks: true, entries: [
+                    { id: "list", text: @tr("Show as list"), checked: !root.grid },
+                    { id: "icons", text: @tr("Show as icons"), checked: root.grid },
+                    { id: "hidden", text: @tr("Show hidden files"), note: "Ctrl+H", checked: root.hidden-shown, line: true },
+                    { id: "filter", text: @tr("Filter"), note: "Ctrl+F" },
+                    { id: "refresh", text: @tr("Refresh"), note: "F5" },
+                    { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true, line: true },
+                ] },
+                { title: @tr("Go"), entries: [
+                    { id: "back", text: @tr("Back"), note: "Alt+←", off: !root.can-back },
+                    { id: "forward", text: @tr("Forward"), note: "Alt+→", off: !root.can-forward },
+                    { id: "up", text: @tr("Parent folder"), note: "Backspace", off: !root.can-up },
+                    { id: "path", text: @tr("Type a path"), note: "Ctrl+L", line: true },
+                ] },
+            ];
+            chosen(id) => {
+                if (id == "new-window") { root.key("n", true, false, false); }
+                else if (id == "quit") { root.quit(); }
+                else if (id == "list" || id == "icons") { if (root.grid != (id == "icons")) { root.toggle-grid(); } }
+                else if (id == "filter") { root.filtering = true; }
+                else if (id == "menu-bar") { menus.switch(); }
+                else if (id == "back") { root.back(); }
+                else if (id == "forward") { root.forward(); }
+                else if (id == "up") { root.up(); }
+                else if (id == "path") { root.editing-path = true; }
+                else {
+                    root.act(id == "new-folder" ? Action.new-folder : id == "open" ? Action.open : id == "open-with" ? Action.open-with
+                        : id == "terminal" ? Action.terminal : id == "properties" ? Action.properties : id == "cut" ? Action.cut
+                        : id == "copy" ? Action.copy : id == "paste" ? Action.paste : id == "select-all" ? Action.select-all
+                        : id == "rename" ? Action.rename : id == "restore" ? Action.restore : id == "trash" ? Action.trash
+                        : id == "delete" ? Action.delete : id == "empty-trash" ? Action.empty-trash : id == "hidden" ? Action.hidden : Action.refresh);
+                }
+            }
+        }
         HorizontalLayout {
             padding: 5px;
             spacing: 4px;
@@ -293,6 +355,7 @@ export component FilesWindow inherits Window {
                         clip: true;
                         keys := FocusScope {
                             key-pressed(event) => {
+                                if (menus.handle(event)) { return accept; }
                                 root.key(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift) ? accept : reject
                             }
                         }
@@ -452,7 +515,7 @@ export component FilesWindow inherits Window {
     property <bool> menu-item;
     property <length> menu-x;
     property <length> menu-y;
-    property <int> menu-rows: in-trash ? (menu-item ? 4 : 3) : menu-item ? 8 : 6;
+    property <int> menu-rows: in-trash ? (menu-item ? 4 : 3) : menu-item ? 8 : 7;
     function show-menu(index: int, x: length, y: length) {
         root.context(index);
         root.menu-item = index >= 0;
@@ -495,6 +558,7 @@ export component FilesWindow inherits Window {
                 if !root.in-trash && !root.menu-item: MenuRow { icon: root.hidden-shown ? Icons.check : ""; text: @tr("Show hidden files"); note: "Ctrl+H"; clicked => { root.act(Action.hidden); menu.close(); } }
                 if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.program; text: @tr("Open terminal here"); clicked => { root.act(Action.terminal); menu.close(); } }
                 if !root.in-trash && !root.menu-item: MenuRow { icon: Icons.restart; text: @tr("Refresh"); note: "F5"; clicked => { root.act(Action.refresh); menu.close(); } }
+                if !root.in-trash && !root.menu-item: MenuRow { icon: menus.shown ? Icons.check : ""; text: @tr("Menu bar"); note: menus.toggle-keys; clicked => { menus.switch(); menu.close(); } }
             }
         }
     }

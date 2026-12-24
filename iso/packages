@@ -1,12 +1,19 @@
 # Packages of the live system, besides their dependencies.
 alpine-base alpine-conf busybox-openrc doas kbd-bkeymaps
 linux-lts kmod eudev eudev-openrc udev-init-scripts-openrc
-rusted-de rusted-de-doc rusted-de-fonts-cjk
+rusted-de rusted-de-doc rusted-de-fonts-cjk rde-video
 greetd-openrc elogind-openrc polkit-openrc dbus-openrc
 udisks2 xwayland libnotify
 
 # Network
-dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
+networkmanager networkmanager-openrc networkmanager-wifi iwd iwd-openrc ca-certificates-bundle wireless-regdb
+
+# Logging in from other computers: off, with a switch in the settings
+openssh-server openssh-server-common-openrc openssh-keygen
+
+# Bluetooth: started only on computers that have it
+bluez bluez-openrc pipewire-spa-bluez
+linux-firmware-ar3k linux-firmware-qca linux-firmware-rtl_bt
 
 # Sound
 alsa-ucm-conf alsa-utils

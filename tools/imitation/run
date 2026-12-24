@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs a script in the headless session, with an imitation of NetworkManager and BlueZ:
+#   tools/dev tools/imitation/run 'rde-panel & sleep 2; grim out/shot.png'
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+export PYTHONPATH="$here" PYTHONDONTWRITEBYTECODE=1
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/system-bus
+dbus-daemon --session --address="$DBUS_SYSTEM_BUS_ADDRESS" --fork
+for service in ${RDE_IMITATE:-networkmanager bluez}; do
+	[ -e "$here/$service.py" ] || continue
+	python3 -m dbusmock --system --template "$here/$service.py" >"/tmp/$service.log" 2>&1 &
+done
+sleep 2
+"$here/../headless" "$1"
+[ -z "${RDE_VERBOSE:-}" ] || cat /tmp/networkmanager.log

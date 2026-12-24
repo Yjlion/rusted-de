@@ -5,15 +5,10 @@ use rde_common::config::Config;
 use rde_common::{desktop, log};
 use rde_keys::{Key, Layout};
 use rde_layer::{Anchor, Layer, LayerOptions, Modifiers, VirtualKeyboard};
-use rustix::fs::{FlockOperation, flock};
-use rustix::process::{Pid, Signal, kill_process};
 use slint::{ComponentHandle, ModelRc};
 use std::cell::RefCell;
 use std::error::Error;
 use std::ffi::OsString;
-use std::fs::{self, File};
-use std::io::{Read, Seek, Write};
-use std::path::PathBuf;
 use std::rc::Rc;
 
 struct App {
@@ -35,7 +30,7 @@ fn with(action: impl FnOnce(&App)) {
 }
 
 pub fn run(_: Vec<OsString>) -> Result<(), Box<dyn Error>> {
-    let Some(_lock) = only_one()? else { return Ok(()) };
+    let Some(_lock) = common::only_one("rde-keyboard")? else { return Ok(()) };
     rde_layer::init()?;
     let config = Config::load();
     let height = config.appearance.font_size * 17;
@@ -91,30 +86,6 @@ pub fn run(_: Vec<OsString>) -> Result<(), Box<dyn Error>> {
     window.show()?;
     slint::run_event_loop_until_quit()?;
     Ok(())
-}
-
-/// Starting the program again closes the keyboard.
-fn only_one() -> Result<Option<File>, Box<dyn Error>> {
-    let dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
-    let path = dir.ok_or("XDG_RUNTIME_DIR is not set")?.join("rde-keyboard.pid");
-    let mut file =
-        File::options().create(true).truncate(false).read(true).write(true).open(path)?;
-    if flock(&file, FlockOperation::NonBlockingLockExclusive).is_ok() {
-        file.set_len(0)?;
-        file.rewind()?;
-        write!(file, "{}", std::process::id())?;
-        return Ok(Some(file));
-    }
-    let mut text = String::new();
-    file.read_to_string(&mut text)?;
-    if let Some(pid) = text.trim().parse().ok().and_then(Pid::from_raw)
-        // The number may be an old one that somebody else has now.
-        && fs::read_to_string(format!("/proc/{}/cmdline", pid.as_raw_nonzero()))
-            .is_ok_and(|line| line.contains("rde-"))
-    {
-        kill_process(pid, Signal::TERM)?;
-    }
-    Ok(None)
 }
 
 /// Rows of a layout as the window shows them.
