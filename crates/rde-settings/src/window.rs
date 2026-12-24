@@ -7,6 +7,7 @@ use rde_common::config::{Config, Edge, Theme as Shade, parse_color};
 use rde_common::desktop::{self, App as Program};
 use rde_common::proxy::{self, Mode, Proxy};
 use rde_common::{apply_theme, battery, locale, log, mime, time, xdg};
+use rde_connect::bluetooth::{self, Answers};
 use rde_connect::network::{
     Absent, Details, Event, Failure, Network as Found, Request, State as NetworkState,
 };
@@ -32,6 +33,7 @@ pub fn page(name: &str) -> Option<Page> {
         "display" => Page::Display,
         "sound" => Page::Sound,
         "network" => Page::Network,
+        "bluetooth" => Page::Bluetooth,
         "proxy" => Page::Proxy,
         "remote" => Page::Remote,
         "time" => Page::Time,
@@ -82,6 +84,9 @@ struct App {
     connections: RefCell<Option<Sender<Request>>>,
     network: RefCell<NetworkState>,
     details: RefCell<Details>,
+    bluetooth: RefCell<Option<(Sender<bluetooth::Request>, Answers)>>,
+    /// Names of the devices, for messages about them.
+    devices_near: RefCell<Vec<bluetooth::Device>>,
     /// Runs only while a page shows something that changes by itself.
     timer: Timer,
     message: Timer,
@@ -136,6 +141,8 @@ pub fn run(page: Page) -> Result<(), Box<dyn Error>> {
         connections: RefCell::default(),
         network: RefCell::default(),
         details: RefCell::default(),
+        bluetooth: RefCell::default(),
+        devices_near: RefCell::default(),
         timer: Timer::default(),
         message: Timer::default(),
         shown: Cell::new(None),
@@ -278,6 +285,40 @@ impl App {
             Details { automatic, address, gateway, dns, ..Details::default() }.valid()
         });
         model.on_save_details(|| with(App::save_details));
+        model.on_switch_bluetooth(|on| {
+            with(|app| {
+                app.bluetooth(bluetooth::Request::Switch(on));
+                app.bluetooth(bluetooth::Request::Search(on));
+            })
+        });
+        model.on_pair(|path| {
+            with(|app| {
+                app.busy_with(&path);
+                app.bluetooth(bluetooth::Request::Pair(path.into()));
+            })
+        });
+        model.on_connect_device(|path, on| {
+            with(|app| {
+                app.busy_with(&path);
+                let path = path.into();
+                app.bluetooth(if on {
+                    bluetooth::Request::Connect(path)
+                } else {
+                    bluetooth::Request::Disconnect(path)
+                });
+            })
+        });
+        model.on_remove_device(|path| {
+            with(|app| app.bluetooth(bluetooth::Request::Remove(path.into())))
+        });
+        model.on_answer(|yes, pin| {
+            with(|app| {
+                app.model().set_bluetooth_question(BluetoothQuestion::None);
+                if let Some((_, answers)) = &*app.bluetooth.borrow() {
+                    answers.give(yes.then(|| pin.into()));
+                }
+            })
+        });
         model.on_valid_proxy(|text| proxy::address(&text).is_some());
         model.on_valid_exceptions(|text| proxy::exceptions(&text).is_some());
         model.on_proxy_has_login(|text| proxy::has_login(&text));
@@ -516,8 +557,13 @@ impl App {
 
     fn page_changed(&self) {
         let page = self.model().get_page();
-        if self.shown.replace(Some(page)) == Some(page) {
+        let before = self.shown.replace(Some(page));
+        if before == Some(page) {
             return;
+        }
+        if before == Some(Page::Bluetooth) {
+            // When the window is closed instead, BlueZ ends both after a while.
+            self.bluetooth(bluetooth::Request::Search(false));
         }
         self.timer.stop();
         match page {
@@ -532,6 +578,10 @@ impl App {
                 self.show_wires();
                 self.scan();
                 self.every(4, || with(|app| app.ask(Request::Refresh)));
+            }
+            Page::Bluetooth => {
+                self.bluetooth(bluetooth::Request::Refresh);
+                self.bluetooth(bluetooth::Request::Search(true));
             }
             Page::Proxy => self.load_proxy(),
             Page::Remote => {
@@ -888,6 +938,84 @@ impl App {
         }
     }
 
+    // --- Bluetooth ---
+
+    fn bluetooth(&self, request: bluetooth::Request) {
+        let mut connection = self.bluetooth.borrow_mut();
+        let (sender, _) = connection.get_or_insert_with(|| {
+            let connection = bluetooth::start(|event| post(|app| app.bluetooth_event(event)));
+            let changes = connection.0.clone();
+            bluetooth::on_change(move || {
+                let _ = changes.send(bluetooth::Request::Refresh);
+            });
+            connection
+        });
+        let _ = sender.send(request);
+    }
+
+    fn busy_with(&self, device: &str) {
+        self.model().set_bluetooth_busy(device.into());
+        self.model().set_bluetooth_failed(BluetoothFailed::None);
+    }
+
+    fn device_name(&self, path: &str) -> SharedString {
+        let devices = self.devices_near.borrow();
+        let device = devices.iter().find(|device| device.path == path);
+        device.map(|device| device.name.as_str()).unwrap_or_default().into()
+    }
+
+    fn bluetooth_event(&self, event: bluetooth::Event) {
+        use bluetooth::{Absent, Event, Failure, Question};
+        let model = self.model();
+        match event {
+            Event::State(Ok(state)) => self.show_devices(state),
+            Event::State(Err(problem)) => model.set_bluetooth(match problem {
+                Absent::NotRunning => Bluetooth::NotRunning,
+                Absent::NoAdapter => Bluetooth::NoAdapter,
+            }),
+            Event::Ask { device, question } => {
+                let (kind, number) = match question {
+                    Question::Compare(number) => (BluetoothQuestion::Compare, number),
+                    Question::Show(number) => (BluetoothQuestion::Show, number),
+                    Question::Pin => (BluetoothQuestion::Pin, String::new()),
+                    Question::Allow => (BluetoothQuestion::Allow, String::new()),
+                };
+                model.set_bluetooth_asking(self.device_name(&device));
+                model.set_bluetooth_number(number.into());
+                model.set_bluetooth_question(kind);
+            }
+            Event::AskNoMore => model.set_bluetooth_question(BluetoothQuestion::None),
+            Event::Finished { device, result } => {
+                model.set_bluetooth_busy("".into());
+                model.set_bluetooth_failed_name(self.device_name(&device));
+                model.set_bluetooth_failed(match result {
+                    Ok(()) => BluetoothFailed::None,
+                    Err(Failure::Refused) => BluetoothFailed::Refused,
+                    Err(Failure::NotThere) => BluetoothFailed::NotThere,
+                    Err(Failure::Other) => BluetoothFailed::Other,
+                });
+            }
+        }
+    }
+
+    fn show_devices(&self, state: bluetooth::State) {
+        let window_model = self.model();
+        window_model.set_bluetooth(Bluetooth::Ready);
+        window_model.set_bluetooth_name(state.name.into());
+        if window_model.get_bluetooth_switch().row_data(0) != Some(state.on) {
+            window_model.set_bluetooth_switch(model([state.on]));
+        }
+        // A search reports every change of a signal.
+        if *self.devices_near.borrow() == state.devices {
+            return;
+        }
+        let (own, new): (Vec<_>, Vec<_>) =
+            state.devices.iter().map(device_row).partition(|device| device.paired);
+        window_model.set_own_devices(model(own));
+        window_model.set_new_devices(model(new));
+        *self.devices_near.borrow_mut() = state.devices;
+    }
+
     // --- Date and time ---
 
     fn load_zones(&self) {
@@ -1194,6 +1322,25 @@ impl App {
         self.message.start(TimerMode::SingleShot, Duration::from_secs(5), || {
             with(|app| app.model().set_task(Task::Idle))
         });
+    }
+}
+
+fn device_row(device: &bluetooth::Device) -> BluetoothDevice {
+    use bluetooth::Kind;
+    BluetoothDevice {
+        path: device.path.as_str().into(),
+        name: device.name.as_str().into(),
+        kind: match device.kind {
+            Kind::Headphones => DeviceKind::Headphones,
+            Kind::Keyboard => DeviceKind::Keyboard,
+            Kind::Mouse => DeviceKind::Mouse,
+            Kind::Phone => DeviceKind::Phone,
+            Kind::Computer => DeviceKind::Computer,
+            Kind::Other => DeviceKind::Other,
+        },
+        paired: device.paired,
+        connected: device.connected,
+        battery: device.battery.map_or(-1, |percent| percent as i32),
     }
 }
 

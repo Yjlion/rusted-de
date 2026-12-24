@@ -67,6 +67,7 @@ struct Panel {
     warned: Cell<Option<i32>>,
     osd_timer: Timer,
     network: connect::Network,
+    bluetooth: connect::Bluetooth,
 }
 
 thread_local! {
@@ -116,6 +117,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         warned: Cell::new(None),
         osd_timer: Timer::default(),
         network: connect::Network::default(),
+        bluetooth: connect::Bluetooth::default(),
     });
     PANEL.set(Some(panel.clone()));
     look::apply(&panel.config.borrow());
@@ -237,6 +239,7 @@ impl Panel {
             }
         });
         bar.on_network(|x| later(move |p| p.toggle_network(x)));
+        bar.on_bluetooth(|x| later(move |p| p.toggle_bluetooth(x)));
         bar.on_launch(|index| {
             if let Some(panel) = panel()
                 && let Some(app) = panel.favorites.borrow().get(index as usize)
@@ -278,6 +281,7 @@ impl Panel {
         let volume = system::volume();
         self.show_volume(volume);
         self.show_connection();
+        self.show_bluetooth();
         Ok(())
     }
 
@@ -456,6 +460,7 @@ impl Panel {
 
     fn close_popup(&self) {
         self.network.closed();
+        self.bluetooth.closed();
         if let Some(popup) = self.popup.take() {
             (popup.hide)();
         }

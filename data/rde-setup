@@ -18,6 +18,7 @@ usage() {
 	  --keyboard LAYOUT,..  keyboard layouts, such as de or us,il
 	  --network             let NetworkManager take care of cables and Wi-Fi, so that the
 	                        panel and Settings can change them; installs it if needed
+	  --bluetooth           install what Bluetooth needs and turn it on
 	  --splash              show a picture while the computer starts and stops; changes
 	                        the kernel options of GRUB or syslinux
 	  --no-start            do not start the login screen now
@@ -28,13 +29,14 @@ usage() {
 say() { printf '%s\n' "rde-setup: $*"; }
 fail() { say "$*" >&2; exit 1; }
 
-language='' keyboard='' network='' splash='' start=yes undo='' users=''
+language='' keyboard='' network='' bluetooth='' splash='' start=yes undo='' users=''
 while [ $# -gt 0 ]; do
 	case $1 in
 	--language) [ $# -gt 1 ] || fail "$1 needs a value"; language=$2; shift ;;
 	--keyboard) [ $# -gt 1 ] || fail "$1 needs a value"; keyboard=$2; shift ;;
 	# The name it had when iwd did this alone.
 	--network | --wifi) network=yes ;;
+	--bluetooth) bluetooth=yes ;;
 	--splash) splash=yes ;;
 	--no-start) start='' ;;
 	--undo) undo=yes ;;
@@ -165,6 +167,10 @@ network_off() {
 
 if [ "$undo" ]; then
 	network_off
+	if [ -e /var/lib/rusted-de/bluetooth-on ]; then
+		rc-update -q del bluetooth default 2>/dev/null || true
+		rm /var/lib/rusted-de/bluetooth-on
+	fi
 	rc-update -q del greetd default 2>/dev/null || true
 	if [ -e "$backup" ]; then mv "$backup" "$greetd"; fi
 	rc-update -q del rde-splash sysinit 2>/dev/null || true
@@ -193,6 +199,17 @@ if ! rc-update show sysinit | grep -q "^ *udev "; then
 fi
 
 [ ! "$network" ] || network_on
+
+if [ "$bluetooth" ]; then
+	# Many adapters inside of computers need one of these files.
+	apk add bluez bluez-openrc pipewire-spa-bluez \
+		linux-firmware-ar3k linux-firmware-qca linux-firmware-rtl_bt
+	if ! rc-update show default | grep -q "^ *bluetooth "; then
+		mkdir -p /var/lib/rusted-de
+		: >/var/lib/rusted-de/bluetooth-on
+		rc-update -q add bluetooth default
+	fi
+fi
 
 for user in $users; do
 	for group in audio video netdev plugdev; do
@@ -238,6 +255,7 @@ done
 
 if [ "$start" ]; then
 	say "starting the login screen"
+	[ ! "$bluetooth" ] || rc-service --ifstopped bluetooth start
 	for service in dbus elogind polkit greetd; do
 		rc-service --ifstopped "$service" start
 	done

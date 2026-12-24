@@ -1,0 +1,7 @@
+#!/bin/sh
+# Bluetooth only takes memory on computers that have an adapter. udev calls this, too, when
+# one is plugged in later; during the start that would be too early.
+[ "${RC_SVCNAME:-}" = local ] || [ -e /run/openrc/started/local ] || exit 0
+for adapter in /sys/class/bluetooth/hci*; do
+	[ ! -e "$adapter" ] || exec rc-service -q --ifstopped bluetooth start
+done

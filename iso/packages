@@ -11,6 +11,10 @@ networkmanager networkmanager-openrc networkmanager-wifi iwd iwd-openrc ca-certi
 # Logging in from other computers: off, with a switch in the settings
 openssh-server openssh-server-common-openrc openssh-keygen
 
+# Bluetooth: started only on computers that have it
+bluez bluez-openrc pipewire-spa-bluez
+linux-firmware-ar3k linux-firmware-qca linux-firmware-rtl_bt
+
 # Sound
 alsa-ucm-conf alsa-utils
 

@@ -3,6 +3,7 @@
 use crate::{Objects, Properties, Requests, error_name, flag, number, text, watch};
 use std::collections::HashMap;
 use std::future::poll_fn;
+use std::path::Path;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::task::{Poll, Waker};
@@ -319,7 +320,18 @@ impl Client {
         Ok(self.proxy(path, interface)?.set_property(name, value)?)
     }
 
-    fn search(&self, adapter: &str, on: bool) -> zbus::Result<()> {
+    fn switch(&self, adapter: &str, on: bool) -> zbus::Result<()> {
+        if on {
+            lift_block();
+        }
+        self.set(adapter, ADAPTER, "Powered", on)
+    }
+
+    fn search(&mut self, adapter: &str, on: bool) -> zbus::Result<()> {
+        if on {
+            // The other side may begin, too.
+            self.register()?;
+        }
         let proxy = self.proxy(adapter, ADAPTER)?;
         self.set(adapter, ADAPTER, "Discoverable", on)?;
         if on {
@@ -360,6 +372,22 @@ impl Client {
     }
 }
 
+/// The kernel keeps an adapter off that some program has blocked, for example the one for
+/// the flight mode. A real switch on the computer still wins.
+fn lift_block() {
+    // struct rfkill_event: index, type (2 is Bluetooth), operation (3 changes all of the
+    // type), soft and hard block.
+    let event = [0, 0, 0, 0, 2, 3, 0, 0];
+    let written = std::fs::write("/dev/rfkill", event);
+    if let Err(error) = written
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        rde_common::log!("/dev/rfkill: {error}");
+    }
+    // The adapter needs a moment to notice.
+    std::thread::sleep(Duration::from_millis(200));
+}
+
 fn explain(error: &zbus::Error) -> Failure {
     let name = error_name(error);
     let is = |names: &[&str]| names.iter().any(|end| name.ends_with(end));
@@ -385,6 +413,11 @@ pub fn start(event: impl Fn(Event) + Send + Sync + 'static) -> (Sender<Request>,
         work(&Requests { receiver: requests }, &(Arc::new(event) as Tell), &own)
     });
     (sender, answers)
+}
+
+/// Without the program nobody needs to wait for it.
+pub fn installed() -> bool {
+    Path::new("/usr/lib/bluetooth/bluetoothd").exists()
 }
 
 /// Calls back when an adapter or a device comes, goes or changes.
@@ -438,7 +471,7 @@ fn work(requests: &Requests<Request>, tell: &Tell, answers: &Answers) {
         let result = match request {
             Request::Refresh => Ok(()),
             _ if adapter.is_empty() => Ok(()),
-            Request::Switch(on) => client.set(&adapter, ADAPTER, "Powered", on),
+            Request::Switch(on) => client.switch(&adapter, on),
             Request::Search(on) => client.search(&adapter, on),
             Request::Connect(path) => {
                 let result = device(&path, "Connect");
@@ -472,8 +505,8 @@ fn work(requests: &Requests<Request>, tell: &Tell, answers: &Answers) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zbus::zvariant::OwnedValue;
     use zbus::zvariant::OwnedObjectPath;
+    use zbus::zvariant::OwnedValue;
 
     fn values<const N: usize>(entries: [(&str, Value<'_>); N]) -> Properties {
         entries.into_iter().map(|(n, v)| (n.into(), OwnedValue::try_from(v).unwrap())).collect()

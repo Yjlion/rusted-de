@@ -1,8 +1,9 @@
 import { NetworkList, Network, ConnectFailed } from "@rde/network.slint";
+import { DeviceRow, DeviceKind, BluetoothDevice } from "@rde/bluetooth.slint";
 import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
-import { Model, Page, Task, Wifi, FileKind, Pinned, Layout, Output, Wire, Handler, Person, Remote } from "model.slint";
+import { Model, Page, Task, Wifi, FileKind, Pinned, Layout, Output, Wire, Handler, Person, Remote, Bluetooth, BluetoothFailed, BluetoothQuestion } from "model.slint";
 import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, ColorDialog, PageFrame } from "parts.slint";
-export { Theme, Model, Page, Task, Wifi, ConnectFailed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote }
+export { DeviceKind, BluetoothDevice, Theme, Model, Page, Task, Wifi, ConnectFailed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote, Bluetooth, BluetoothFailed, BluetoothQuestion }
 
 // Which colour the dialog is about; it covers the whole window.
 global ColorChoice {
@@ -292,6 +293,96 @@ component DetailsDialog inherits Modal {
         Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.dismissed(); } }
         Button { layout-order: Theme.rtl ? 1 : 2; text: @tr("Apply"); primary: true; enabled: root.valid; clicked => { Model.save-details(); } }
     }
+}
+
+component BluetoothPage inherits PageFrame {
+    title: @tr("Bluetooth");
+    property <string> open-path;
+    if Model.bluetooth == Bluetooth.not-running: Paragraph { text: @tr("Bluetooth is not set up on this computer. An administrator can do that in a terminal with:"); color: Theme.dim; }
+    if Model.bluetooth == Bluetooth.not-running: Paragraph { text: "doas rde-setup --bluetooth"; }
+    if Model.bluetooth == Bluetooth.no-adapter: Paragraph { text: @tr("No Bluetooth adapter was found."); color: Theme.dim; }
+    if Model.bluetooth == Bluetooth.ready: Group {
+        for on in Model.bluetooth-switch: SwitchLine {
+            text: @tr("Use Bluetooth");
+            note: on ? @tr("Other devices see this computer as “{}” while this page is open.", Model.bluetooth-name) : "";
+            checked: on;
+            toggled(new) => { Model.switch-bluetooth(new); }
+        }
+    }
+    if Model.bluetooth-failed != BluetoothFailed.none: Paragraph {
+        color: Theme.danger;
+        text: Model.bluetooth-failed == BluetoothFailed.refused ? @tr("Pairing with “{}” was refused.", Model.bluetooth-failed-name)
+            : Model.bluetooth-failed == BluetoothFailed.not-there ? @tr("“{}” does not answer. Is it switched on?", Model.bluetooth-failed-name)
+            : @tr("This did not work with “{}”.", Model.bluetooth-failed-name);
+    }
+    if Model.bluetooth == Bluetooth.ready && Model.bluetooth-switch[0] && Model.own-devices.length > 0: Group {
+        title: @tr("My devices");
+        for device in Model.own-devices: VerticalLayout {
+            DeviceRow {
+                device: device;
+                busy: Model.bluetooth-busy == device.path;
+                active: root.open-path == device.path;
+                clicked => { root.open-path = root.open-path == device.path ? "" : device.path; }
+            }
+            if root.open-path == device.path: Line {
+                Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Remove"); enabled: Model.bluetooth-busy == ""; clicked => { Model.remove-device(device.path); } }
+                Button { layout-order: Theme.rtl ? 1 : 2; primary: !device.connected; text: device.connected ? @tr("Disconnect") : @tr("Connect"); enabled: Model.bluetooth-busy == ""; clicked => { Model.connect-device(device.path, !device.connected); } }
+            }
+        }
+    }
+    if Model.bluetooth == Bluetooth.ready && Model.bluetooth-switch[0]: Group {
+        title: @tr("Other devices");
+        for device in Model.new-devices: VerticalLayout {
+            DeviceRow {
+                device: device;
+                busy: Model.bluetooth-busy == device.path;
+                active: root.open-path == device.path;
+                clicked => { root.open-path = root.open-path == device.path ? "" : device.path; }
+            }
+            if root.open-path == device.path: Line {
+                Button { text: @tr("Add"); primary: true; enabled: Model.bluetooth-busy == ""; clicked => { Model.pair(device.path); } }
+            }
+        }
+        Line { note: Model.new-devices.length > 0 ? @tr("Searching…") : @tr("Searching… Switch the device on and make it visible; most have a button for that."); }
+    }
+}
+
+component BluetoothDialog inherits Modal {
+    title: Model.bluetooth-asking;
+    property <BluetoothQuestion> question: Model.bluetooth-question;
+    dismissed => { Model.answer(false, ""); }
+    Paragraph {
+        text: root.question == BluetoothQuestion.compare ? @tr("Does the device show the same number?")
+            : root.question == BluetoothQuestion.show ? @tr("Type this number on the device and press Enter there.")
+            : root.question == BluetoothQuestion.pin ? @tr("Which PIN does the device have? It is in its manual, often 0000 or 1234.")
+            : @tr("May this device connect to this computer?");
+    }
+    if root.question == BluetoothQuestion.compare || root.question == BluetoothQuestion.show: Label {
+        text: Model.bluetooth-number;
+        font-size: Theme.font-size * 2.4;
+        font-weight: 600;
+        horizontal-alignment: center;
+    }
+    pin := TextField {
+        visible: root.question == BluetoothQuestion.pin;
+        height: root.question == BluetoothQuestion.pin ? Theme.control : 0px;
+        force-ltr: true;
+        placeholder: @tr("PIN");
+        accepted(text) => { if (text != "") { Model.answer(true, text); } }
+    }
+    HorizontalLayout {
+        alignment: Theme.row-end;
+        spacing: 8px;
+        Button { layout-order: Theme.rtl ? 2 : 1; text: root.question == BluetoothQuestion.compare || root.question == BluetoothQuestion.allow ? @tr("No") : @tr("Cancel"); clicked => { Model.answer(false, ""); } }
+        if root.question != BluetoothQuestion.show: Button {
+            layout-order: Theme.rtl ? 1 : 2;
+            primary: true;
+            text: root.question == BluetoothQuestion.pin ? @tr("Connect") : @tr("Yes");
+            enabled: root.question != BluetoothQuestion.pin || pin.text != "";
+            clicked => { Model.answer(true, pin.text); }
+        }
+    }
+    init => { if (root.question == BluetoothQuestion.pin) { pin.focus(); } }
 }
 
 component TimePage inherits PageFrame {
@@ -637,6 +728,7 @@ export component SettingsWindow inherits Window {
             Side { page: Page.display; icon: Icons.display; label: @tr("Display"); wide: root.wide; }
             Side { page: Page.sound; icon: Icons.volume; label: @tr("Sound"); wide: root.wide; }
             Side { page: Page.network; icon: Icons.wifi; label: @tr("Network"); wide: root.wide; }
+            Side { page: Page.bluetooth; icon: Icons.bluetooth; label: @tr("Bluetooth"); wide: root.wide; }
             Side { page: Page.proxy; icon: Icons.proxy; label: @tr("Proxy"); wide: root.wide; }
             Side { page: Page.remote; icon: Icons.link; label: @tr("Remote login"); wide: root.wide; }
             Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
@@ -657,6 +749,7 @@ export component SettingsWindow inherits Window {
         if root.page == Page.display: DisplayPage { y: 0px; }
         if root.page == Page.sound: SoundPage { y: 0px; }
         if root.page == Page.network: NetworkPage { y: 0px; }
+        if root.page == Page.bluetooth: BluetoothPage { y: 0px; }
         if root.page == Page.proxy: ProxyPage { y: 0px; }
         if root.page == Page.remote: RemotePage { y: 0px; }
         if root.page == Page.time: TimePage { y: 0px; }
@@ -713,6 +806,7 @@ export component SettingsWindow inherits Window {
     }
     if HiddenNetwork.open: HiddenNetworkDialog { }
     if Model.details-name != "": DetailsDialog { }
+    if Model.bluetooth-question != BluetoothQuestion.none: BluetoothDialog { }
     if Model.confirming: Modal {
         title: @tr("Keep this display setting?");
         Paragraph { text: @tr("The old setting returns in {n} second." | "The old setting returns in {n} seconds." % Model.seconds-left); }
