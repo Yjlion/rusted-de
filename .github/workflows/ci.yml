@@ -28,7 +28,7 @@ jobs:
         run: >-
           shellcheck tools/audit tools/dev tools/headless tools/platform tools/smoke tools/imitation/run
           packaging/build data/rde-setup data/openrc/rde-splash
-          iso/build iso/inside iso/run iso/configure iso/initramfs iso/init iso/files/etc/local.d/*.start
+          iso/build iso/inside iso/run iso/configure iso/initramfs iso/init iso/access-point iso/files/etc/local.d/*.start
           site/build site/check
       - name: Format
         run: tools/dev cargo fmt --check

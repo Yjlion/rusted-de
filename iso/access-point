@@ -1,0 +1,19 @@
+#!/bin/sh
+# For iso/test: an access point made of the simulated radios of the kernel, in a network
+# space of its own. As root in the live system: access-point NAME PASSWORD
+set -eu
+apk add -q hostapd iw busybox-extras
+modprobe mac80211_hwsim radios=2
+sleep 3
+unshare -n sleep 100000 &
+space=$!
+sleep 1
+radio=$(iw dev | awk '/^phy#/ { p = $1 } END { sub("#", "", p); print p }')
+card=$(iw dev | awk '/Interface/ { i = $2 } END { print i }')
+iw phy "$radio" set netns "$space"
+printf 'interface=%s\nssid=%s\nchannel=6\nhw_mode=g\nwpa=2\nwpa_key_mgmt=WPA-PSK\nrsn_pairwise=CCMP\nwpa_passphrase=%s\n' \
+	"$card" "$1" "$2" >/tmp/hostapd.conf
+printf 'interface %s\nstart 10.77.0.10\nend 10.77.0.20\nopt subnet 255.255.255.0\nopt router 10.77.0.1\n' "$card" >/tmp/udhcpd.conf
+mkdir -p /var/lib/misc
+: >/var/lib/misc/udhcpd.leases
+nsenter -t "$space" -n sh -c "ip link set $card up; hostapd -B /tmp/hostapd.conf; ip addr add 10.77.0.1/24 dev $card; udhcpd /tmp/udhcpd.conf"

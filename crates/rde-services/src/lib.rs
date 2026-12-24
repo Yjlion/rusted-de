@@ -10,8 +10,7 @@ pub const TOOL: &str = "/usr/libexec/rde-rc";
 pub const SCRIPTS: &str = "/etc/init.d";
 const LEVELS: &str = "/etc/runlevels";
 const STATE: &str = "/run/openrc";
-/// Written by the build of the live CD: `/etc/shadow` has this for a password that
-/// everybody knows.
+/// Written by the build of the live CD: passwords that everybody knows, one per line.
 pub const KNOWN_PASSWORD: &str = "/etc/rusted-de/known-password";
 pub const SSH: &str = "sshd";
 

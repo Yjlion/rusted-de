@@ -12,7 +12,7 @@ A very lightweight desktop for old computers, running on Alpine Linux.
 - File manager, terminal, settings, login screen and screen lock
 - Video player, text editor, image viewer, calculator, screenshots, on-screen keyboard,
   magnifier, software, logs and services
-- About 75 MB of memory in use after login, kernel and services included
+- About 77 MB of memory in use after login, kernel and services included
   ([measurements](docs/src/architecture.md#memory))
 - Programs use memory only while they are open; few background services
 - Draws with the processor, so it needs no working graphics driver

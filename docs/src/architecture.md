@@ -27,17 +27,20 @@ about to sleep.
 
 ## Memory
 
-Measured on the live CD after version 0.1.0 in a virtual machine with 512 MB, at
+Measured on the live CD of version 0.4.0 in a virtual machine with 512 MB, at
 1024×768 without a graphics driver:
 
 | State | Used, as shown by `free` |
 |---|---|
-| Desktop without open windows, including the kernel and all services | 74 MB |
-| Files, Terminal and Settings open | 85 MB |
+| Desktop without open windows, including the kernel and all services | 77 MB |
+| Files, Terminal and Settings open | 91 MB |
 
-Version 0.1.0 needed 72 MB and 83 MB in the same test. The difference is mostly the
-wallpaper, which is now there from the start. In version 0.3.0 the desktop without windows
-still needs 74 MB; while the screen is locked, `rde-lock` takes another 12 MB.
+Version 0.3.0 needs 75 MB and 89 MB in the same test, and version 0.1.0 needed 72 MB and
+83 MB. NetworkManager is the difference to 0.3.0. While the screen is locked, `rde-lock`
+takes another 12 MB. With nothing to do, the panel wakes up about twice a minute.
+
+A film takes more: `rde-video` holds 85 to 100 MB. On one core of a Xeon at 2.1 GHz, H.264
+with 480 lines needs 40 to 50% and with 720 lines 55 to 70%, more in full screen.
 
 Share of each process (PSS): labwc 58 MB, panel 12 MB, wireplumber 7 MB, polkit agent
 4 MB, pipewire 4 MB, pipewire-pulse 2 MB, `rde-session` and D-Bus 1 MB. `dconf-service`

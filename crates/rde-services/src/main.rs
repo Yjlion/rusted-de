@@ -8,6 +8,7 @@
 use rde_common::config::write_atomic;
 use rde_services::{KNOWN_PASSWORD, Refusal, SSH, also_stops, exists, find, valid_name};
 use rustix::fs::{MemfdFlags, memfd_create};
+use std::ffi::{CStr, CString, c_char};
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -130,10 +131,31 @@ fn change(action: Action, name: &str) -> Result<(), Failure> {
     }
 }
 
-/// Whether `/etc/shadow` still has one of the passwords listed in the other text.
+/// Whether somebody in `/etc/shadow` has one of the passwords listed in the other text.
+/// The same password looks different there each time it is set.
 fn has_known(shadow: &str, known: &str) -> bool {
-    let known: Vec<&str> = known.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-    shadow.lines().filter_map(|line| line.split(':').nth(1)).any(|hash| known.contains(&hash))
+    let known: Vec<CString> =
+        known.lines().filter(|l| !l.is_empty()).filter_map(|l| CString::new(l).ok()).collect();
+    shadow
+        .lines()
+        .filter_map(|line| line.split(':').nth(1))
+        // `*` and `!` are not passwords but accounts without one.
+        .filter(|hash| hash.starts_with('$'))
+        .any(|hash| known.iter().any(|password| is_password(password, hash)))
+}
+
+fn is_password(password: &CStr, hash: &str) -> bool {
+    unsafe extern "C" {
+        // Part of musl. The hash also says how it was made.
+        fn crypt(password: *const c_char, hash: *const c_char) -> *const c_char;
+    }
+    let Ok(hash) = CString::new(hash) else { return false };
+    // SAFETY: both are texts with an end; the answer is one, too, or null, and is valid until
+    // the next call. There are no other threads.
+    unsafe {
+        let made = crypt(password.as_ptr(), hash.as_ptr());
+        !made.is_null() && CStr::from_ptr(made) == hash.as_c_str()
+    }
 }
 
 fn check_passwords() -> Result<(), Failure> {
@@ -247,8 +269,17 @@ mod tests {
 
     #[test]
     fn known_passwords() {
-        let shadow = "root:*::0:::::\nlive:$6$salt$abc:19000:0:99999:7:::\n";
-        assert!(has_known(shadow, "$6$salt$abc\n"));
-        assert!(!has_known(shadow, "$6$salt$ab\n") && !has_known(shadow, "\n"));
+        // Both are "live", with different salt. The third is "river77stone".
+        let hashes = [
+            "$6$saltone1$kWZqdJjeSECi.EuurKXL/4vjwPcynu3BxJZ7WGgyz/pMm6FGpqfO/ALbdHbqyVeUXKy6R2UutdsHSe3Rz2lV90",
+            "$6$salttwo2$IyWdhanppz8Uzku6CsleGjKWXrzW4hzlAIqLF0N51EGqSr/cl0wLHtAbce.ZQQZSiY/I7l4lITXi4aO31LBOZ0",
+            "$6$saltone1$MVW0Dpyh6za5X1qSf66w5pvPDRA7uP1polV2uvVLG6Kzd/KKeqXOZ/ROTmxtWB2F2FQlZSNmJvtWIeRuhX77D0",
+        ];
+        let shadow = |hash: &str| format!("root:*::0:::::\nlive:{hash}:19000:0:99999:7:::\n");
+        assert!(has_known(&shadow(hashes[0]), "live\n"));
+        assert!(has_known(&shadow(hashes[1]), "live\n"));
+        assert!(!has_known(&shadow(hashes[2]), "live\n"));
+        assert!(!has_known(&shadow(hashes[0]), "\n"));
+        assert!(!has_known(&shadow("!"), "live\n") && !has_known(&shadow(""), "live\n"));
     }
 }
