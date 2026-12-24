@@ -8,6 +8,9 @@ udisks2 xwayland libnotify
 # Network
 dhcpcd dhcpcd-openrc iwd iwd-openrc openresolv ca-certificates-bundle wireless-regdb
 
+# Logging in from other computers: off, with a switch in the settings
+openssh-server openssh-server-common-openrc openssh-keygen
+
 # Sound
 alsa-ucm-conf alsa-utils
 

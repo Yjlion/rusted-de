@@ -183,8 +183,11 @@ export component TextField inherits Rectangle {
 export component Switch inherits Rectangle {
     in-out property <bool> checked;
     in property <string> hint;
+    in property <bool> enabled: true;
     callback toggled(bool);
+    opacity: enabled ? 1 : 0.5;
     function toggle() {
+        if (!root.enabled) { return; }
         root.checked = !root.checked;
         root.toggled(root.checked);
     }

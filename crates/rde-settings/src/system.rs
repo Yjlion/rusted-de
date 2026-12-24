@@ -5,6 +5,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 const ADMIN: &str = "/usr/libexec/rde-admin";
+pub const PACKAGES: &str = "/usr/libexec/rde-packages";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Outcome {
@@ -26,6 +27,31 @@ pub fn admin(command: &str, value: &str) -> Outcome {
         }
         Err(error) => {
             rde_common::log!("pkexec: {error}");
+            Outcome::Failed
+        }
+    }
+}
+
+/// The key of the SSH server, as another computer shows it.
+pub fn fingerprint() -> String {
+    let output = Command::new("ssh-keygen")
+        .args(["-l", "-f", "/etc/ssh/ssh_host_ed25519_key.pub"])
+        .stderr(Stdio::null())
+        .output();
+    let text = output.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    text.split_whitespace().nth(1).unwrap_or_default().into()
+}
+
+/// Installs a package through the helper of the software program.
+pub fn install(package: &str) -> Outcome {
+    let arguments = [PACKAGES, "change", "add", package];
+    let mut command = Command::new("pkexec");
+    command.args(arguments).stdin(Stdio::null()).stdout(Stdio::null());
+    match command.status() {
+        Ok(status) if status.success() => Outcome::Done,
+        Ok(status) if matches!(status.code(), Some(126 | 127)) => Outcome::Refused,
+        result => {
+            rde_common::log!("installing {package}: {result:?}");
             Outcome::Failed
         }
     }

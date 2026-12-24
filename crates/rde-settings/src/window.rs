@@ -28,6 +28,7 @@ pub fn page(name: &str) -> Option<Page> {
         "display" => Page::Display,
         "sound" => Page::Sound,
         "network" => Page::Network,
+        "remote" => Page::Remote,
         "time" => Page::Time,
         "power" => Page::Power,
         "programs" => Page::Programs,
@@ -229,6 +230,20 @@ impl App {
                 if let Some(path) = known {
                     app.wifi(Request::Forget(path));
                 }
+            })
+        });
+        model.on_set_remote(|on| with(|app| app.remote(on, None)));
+        model
+            .on_set_remote_password(|password| with(|app| app.remote(true, Some(password.into()))));
+        model.on_install_remote(|| {
+            with(|app| {
+                app.work(
+                    || system::install("openssh"),
+                    |app, outcome| {
+                        app.show_outcome(outcome);
+                        app.load_remote(true);
+                    },
+                )
             })
         });
         model.on_region_picked(|index| {
@@ -461,6 +476,11 @@ impl App {
             Page::Network => {
                 self.refresh_network(Request::Scan);
                 self.every(4, || with(|app| app.refresh_network(Request::Refresh)));
+            }
+            Page::Remote => {
+                self.load_remote(true);
+                // The address may come later.
+                self.every(5, || with(|app| app.load_remote(false)));
             }
             Page::Time => {
                 self.load_zones();
@@ -830,6 +850,100 @@ impl App {
     }
 
     // --- Changes by an administrator ---
+
+    /// Runs something that asks for permission, one at a time.
+    fn work<T: Send + 'static>(
+        &self,
+        work: impl FnOnce() -> T + Send + 'static,
+        done: impl FnOnce(&App, T) + Send + 'static,
+    ) {
+        if self.model().get_task() == Task::Busy {
+            return;
+        }
+        self.message.stop();
+        self.model().set_task(Task::Busy);
+        std::thread::spawn(move || {
+            let result = work();
+            post(move |app| done(app, result));
+        });
+    }
+
+    fn show_outcome(&self, outcome: Outcome) {
+        self.show_task(match outcome {
+            Outcome::Done => Task::Done,
+            Outcome::Refused => Task::Refused,
+            Outcome::Failed => Task::Failed,
+        });
+    }
+
+    fn load_remote(&self, again: bool) {
+        let model = self.model();
+        let server = rde_services::find(rde_services::SSH);
+        let remote = match server {
+            None => Remote::NotInstalled,
+            Some(server) if server.runs() => Remote::On,
+            Some(_) => Remote::Off,
+        };
+        if again || model.get_remote() != remote {
+            model.set_remote_switch(crate::window::model([remote == Remote::On]));
+        }
+        model.set_remote(remote);
+        model.set_can_install(Path::new(system::PACKAGES).exists());
+        if remote != Remote::On {
+            return;
+        }
+        let user = std::env::var("USER").unwrap_or_default();
+        let addresses = network::wires().into_iter().map(|wire| wire.address);
+        let commands: Vec<String> = addresses
+            .filter(|address| !address.is_empty())
+            .map(|address| format!("ssh {user}@{address}"))
+            .collect();
+        // A new model would take the cursor out of the field.
+        let old: Vec<String> = model.get_remote_commands().iter().map(String::from).collect();
+        if old != commands {
+            model.set_remote_commands(strings(&commands));
+        }
+        if model.get_remote_fingerprint().is_empty() {
+            model.set_remote_fingerprint(system::fingerprint().into());
+        }
+    }
+
+    /// With a password that one is set first.
+    fn remote(&self, on: bool, password: Option<String>) {
+        use rde_services::Outcome as Service;
+        let work = move || {
+            if let Some(password) = password {
+                match system::users(&["own-password".into()], &password) {
+                    Ok(Outcome::Done) => {}
+                    Ok(Outcome::Refused) => return Service::Cancelled,
+                    _ => return Service::Failed("the password was not changed".into()),
+                }
+            }
+            rde_services::call(&["ssh", if on { "on" } else { "off" }])
+        };
+        self.work(work, move |app, outcome| {
+            let model = app.model();
+            let known = Service::Refused(rde_services::Refusal::KnownPassword);
+            model.set_remote_password(outcome == known);
+            if outcome == known {
+                model.set_task(Task::Idle);
+            } else {
+                app.show_task(match outcome {
+                    Service::Done => Task::Done,
+                    Service::Cancelled => Task::Refused,
+                    Service::Refused(refusal) => {
+                        log!("remote login: {refusal}");
+                        Task::Failed
+                    }
+                    Service::Failed(reason) => {
+                        log!("remote login: {reason}");
+                        Task::Failed
+                    }
+                });
+            }
+            app.load_remote(true);
+        });
+    }
 
     fn admin(&self, command: &'static str, value: String) {
         if self.model().get_task() == Task::Busy {

@@ -3251,6 +3251,7 @@ dependencies = [
  "rde-layer",
  "rde-packages",
  "rde-picture",
+ "rde-services",
  "rde-ui",
  "rustix 1.1.7",
  "serde",
@@ -3368,6 +3369,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rde-services"
+version = "0.3.0"
+dependencies = [
+ "rde-common",
+ "rustix 1.1.7",
+]
+
+[[package]]
 name = "rde-session"
 version = "0.3.0"
 dependencies = [
@@ -3380,6 +3389,7 @@ name = "rde-settings"
 version = "0.3.0"
 dependencies = [
  "rde-common",
+ "rde-services",
  "rde-ui",
  "rde-users",
  "rustix 1.1.7",

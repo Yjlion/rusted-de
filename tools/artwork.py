@@ -140,7 +140,8 @@ def icon_theme():
         "rde-files": (OCHRE, "folder"), "rde-terminal": (SLATE, "program"), "rde-settings": (BLUE, "settings"),
         "rde-calculator": (TEAL, "calculator"), "rde-editor": (RUST, "pen"), "rde-viewer": (GREEN, "image"),
         "rde-characters": (PURPLE, "omega"), "rde-keyboard": (SLATE, "keyboard"), "rde-software": (PINK, "bag"),
-        "rde-screenshot": (PURPLE, "camera"),
+        "rde-screenshot": (PURPLE, "camera"), "rde-magnifier": (TEAL, "zoom-in"), "rde-logs": (SLATE, "list"),
+        "rde-services": (GREEN, "gear"),
     }
     # Names other programs use for the same things.
     apps |= {

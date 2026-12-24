@@ -152,7 +152,7 @@ _files() {
 
 _settings() {
 	pkgdesc="Rusted DE: settings"
-	depends="polkit-elogind rde-session=$pkgver-r$pkgrel tzdata wireplumber wlr-randr"
+	depends="polkit-elogind rde-apps=$pkgver-r$pkgrel rde-session=$pkgver-r$pkgrel tzdata wireplumber wlr-randr"
 	_program rde-settings
 	_entry rde-settings
 	_root rde-users users
@@ -166,14 +166,16 @@ _terminal() {
 }
 
 _apps() {
-	pkgdesc="Rusted DE: calculator, text editor, image viewer, screenshots, characters and on-screen keyboard"
-	depends="grim wl-clipboard xkeyboard-config"
+	pkgdesc="Rusted DE: calculator, text editor, image viewer, screenshots, characters, on-screen keyboard, magnifier, logs and services"
+	depends="grim polkit-elogind wl-clipboard xkeyboard-config"
 	_program rde-apps
 	# One program with several names.
-	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-screenshot rde-viewer; do
+	for name in rde-calculator rde-characters rde-editor rde-keyboard rde-logs rde-magnifier \
+		rde-screenshot rde-services rde-viewer; do
 		ln -s rde-apps "$subpkgdir"/usr/bin/$name
 		_entry $name
 	done
+	_root rde-rc services
 }
 
 _software() {

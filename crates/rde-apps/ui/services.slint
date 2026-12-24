@@ -1,0 +1,244 @@
+import { Theme, Icons, Icon, Label, Paragraph, Separator, Button, TextField, Switch, Item, MenuBar, Scroller, Modal } from "@rde/widgets.slint";
+import { Notice } from "notice.slint";
+
+export enum ServiceState { stopped, started, changing, failed, crashed }
+export enum ServiceNote { none, cancelled, needed, known-password, failed, gone }
+
+export struct ServiceRow {
+    name: string,
+    description: string,
+    state: ServiceState,
+    // Starts together with the computer.
+    enabled: bool,
+    needed: bool,
+}
+
+global Words {
+    pure public function state(state: ServiceState) -> string {
+        state == ServiceState.started ? @tr("Running")
+            : state == ServiceState.changing ? @tr("Changing…")
+            : state == ServiceState.failed ? @tr("Did not start")
+            : state == ServiceState.crashed ? @tr("Ended by itself")
+            : @tr("Off")
+    }
+}
+
+component Entry inherits VerticalLayout {
+    in property <ServiceRow> service;
+    in property <bool> open;
+    in property <bool> busy;
+    in property <bool> working;
+    in property <bool> narrow;
+    callback opened();
+    callback act(string);
+    callback show-logs();
+    property <bool> bad: service.state == ServiceState.failed || service.state == ServiceState.crashed;
+    property <bool> on: service.state != ServiceState.stopped && service.state != ServiceState.failed;
+    Item {
+        height: Theme.font-size * 3.6;
+        hint: service.name + ", " + Words.state(service.state);
+        active: root.open;
+        clicked => { root.opened(); }
+        HorizontalLayout {
+            padding-left: Theme.rtl ? 14px : 10px;
+            padding-right: Theme.rtl ? 10px : 14px;
+            spacing: 10px;
+            VerticalLayout {
+                layout-order: Theme.rtl ? 4 : 1;
+                alignment: center;
+                Rectangle {
+                    width: Theme.font-size * 0.7;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    border-width: root.on || root.bad ? 0px : 1.5px;
+                    border-color: Theme.dim;
+                    background: root.bad ? Theme.danger : root.on ? Theme.accent : transparent;
+                }
+            }
+            VerticalLayout {
+                layout-order: Theme.rtl ? 3 : 2;
+                horizontal-stretch: 1;
+                alignment: center;
+                Label { min-width: 0; text: service.name; font-weight: 600; }
+                if service.description != "": Label { min-width: 0; text: service.description; color: Theme.dim; font-size: Theme.small; }
+            }
+            if service.enabled && !root.narrow: Label { layout-order: Theme.rtl ? 2 : 3; text: @tr("At start"); color: Theme.dim; font-size: Theme.small; }
+            Label {
+                layout-order: Theme.rtl ? 1 : 4;
+                width: Theme.font-size * 8;
+                horizontal-alignment: Theme.end;
+                color: root.bad ? Theme.danger : root.on ? Theme.text : Theme.dim;
+                text: root.working ? @tr("Working…") : Words.state(service.state);
+            }
+        }
+    }
+    if root.open: VerticalLayout {
+        padding: 10px;
+        padding-top: 4px;
+        spacing: 10px;
+        if service.needed: Paragraph { text: @tr("The system needs this service, so it cannot be stopped here."); color: Theme.dim; font-size: Theme.small; }
+        HorizontalLayout {
+            alignment: Theme.row-start;
+            spacing: 8px;
+            Button {
+                layout-order: Theme.rtl ? 3 : 1;
+                primary: !root.on;
+                enabled: !root.busy && (!root.on || !service.needed);
+                text: root.on ? @tr("Stop") : @tr("Start");
+                clicked => { root.act(root.on ? "stop" : "start"); }
+            }
+            Button { layout-order: 2; enabled: !root.busy && root.on && !service.needed; icon: Icons.restart; text: @tr("Restart"); clicked => { root.act("restart"); } }
+            Button { layout-order: Theme.rtl ? 1 : 3; flat: true; icon: Icons.text; text: @tr("Messages"); clicked => { root.show-logs(); } }
+        }
+        HorizontalLayout {
+            alignment: Theme.row-start;
+            spacing: 10px;
+            VerticalLayout {
+                layout-order: Theme.rtl ? 2 : 1;
+                alignment: center;
+                Switch {
+                    hint: @tr("Start together with the computer");
+                    checked: service.enabled;
+                    enabled: !root.busy && (!service.enabled || !service.needed);
+                    toggled(on) => { root.act(on ? "enable" : "disable"); }
+                }
+            }
+            Label { layout-order: Theme.rtl ? 1 : 2; text: @tr("Start together with the computer"); }
+        }
+        Separator { }
+    }
+}
+
+export component ServicesWindow inherits Window {
+    in property <[ServiceRow]> rows;
+    in-out property <string> open-name;
+    in-out property <bool> only-running;
+    // The one that is being changed.
+    in property <string> working;
+    in property <ServiceNote> note;
+    in property <string> detail;
+    // Asks before something stops that others need.
+    in property <string> question-name;
+    in property <string> question-action;
+    in property <string> question-others;
+    in property <bool> question-network;
+    in-out property <bool> menu-bar <=> menus.shown;
+    callback menu-bar-switched <=> menus.switched;
+    callback search(string);
+    callback show-running(bool);
+    callback act(string, string);
+    callback answered(bool);
+    callback show-logs(string);
+    callback refresh();
+    callback close-note();
+    callback quit();
+
+    public function set-search(text: string) { field.text = text; root.search(text); }
+
+    title: @tr("Services");
+    background: Theme.background;
+    default-font-size: Theme.font-size;
+    preferred-width: 640px;
+    preferred-height: 560px;
+    min-width: 340px;
+    min-height: 260px;
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (root.question-name != "") { return reject; }
+            if (menus.handle(event)) { return accept; }
+            if (event.text == Key.F5) { root.refresh(); return accept; }
+            if (event.modifiers.control && event.text == "f") { field.focus(); return accept; }
+            reject
+        }
+        init => { field.focus(); }
+        VerticalLayout {
+            // Not asking the window for its size, which `narrow` depends on.
+            x: 0px;
+            width: root.width;
+            height: root.height;
+            menus := MenuBar {
+                closed => { field.focus(); }
+                menus: [
+                    { title: @tr("Service"), entries: [
+                        { id: "start", text: @tr("Start"), off: root.open-name == "" || root.working != "" },
+                        { id: "stop", text: @tr("Stop"), off: root.open-name == "" || root.working != "" },
+                        { id: "restart", text: @tr("Restart"), off: root.open-name == "" || root.working != "" },
+                        { id: "messages", text: @tr("Messages"), off: root.open-name == "", line: true },
+                        { id: "quit", text: @tr("Close"), note: "Alt+F4", line: true },
+                    ] },
+                    { title: @tr("View"), checks: true, entries: [
+                        { id: "running", text: @tr("Only running ones"), checked: root.only-running },
+                        { id: "refresh", text: @tr("Refresh"), note: "F5" },
+                        { id: "menu-bar", text: @tr("Menu bar"), note: menus.toggle-keys, checked: true, line: true },
+                    ] },
+                ];
+                chosen(id) => {
+                    if (id == "messages") { root.show-logs(root.open-name); }
+                    else if (id == "quit") { root.quit(); }
+                    else if (id == "running") { root.show-running(!root.only-running); }
+                    else if (id == "refresh") { root.refresh(); }
+                    else if (id == "menu-bar") { menus.switch(); }
+                    else { root.act(root.open-name, id); }
+                }
+            }
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                Button { layout-order: Theme.rtl ? 3 : 1; flat: root.only-running; checked: !root.only-running; text: @tr("All"); clicked => { root.show-running(false); } }
+                Button { layout-order: 2; flat: !root.only-running; checked: root.only-running; text: @tr("Running"); clicked => { root.show-running(true); } }
+                field := TextField {
+                    layout-order: Theme.rtl ? 1 : 3;
+                    horizontal-stretch: 1;
+                    placeholder: @tr("Search");
+                    edited(text) => { root.search(text); }
+                }
+            }
+            Separator { }
+            if root.note != ServiceNote.none: Notice {
+                strong: true;
+                closable: true;
+                text: root.note == ServiceNote.cancelled ? @tr("Nothing was changed, because the password was not given.")
+                    : root.note == ServiceNote.needed ? @tr("The system needs this service, so it cannot be stopped here.")
+                    : root.note == ServiceNote.known-password ? @tr("First change the password in Settings, Remote login: everybody knows the one of the live system.")
+                    : root.note == ServiceNote.gone ? @tr("There is no such service any more.")
+                    : @tr("That did not work: {}", root.detail);
+                closed => { root.close-note(); }
+            }
+            // Few rows must not leave their room to the bar above.
+            Rectangle {
+                vertical-stretch: 1;
+                Scroller {
+                    y: 0px;
+                    VerticalLayout {
+                        padding: 5px;
+                        for service in root.rows: Entry {
+                            service: service;
+                            open: root.open-name == service.name;
+                            busy: root.working != "";
+                            working: root.working == service.name;
+                            narrow: root.width < Theme.font-size * 36;
+                            opened => { root.open-name = root.open-name == service.name ? "" : service.name; }
+                            act(action) => { root.act(service.name, action); }
+                            show-logs => { root.show-logs(service.name); }
+                        }
+                        if root.rows.length == 0: Label { height: Theme.font-size * 6; horizontal-alignment: center; color: Theme.dim; text: @tr("Nothing found"); }
+                    }
+                }
+            }
+        }
+        if root.question-name != "": Modal {
+            title: root.question-action == "restart" ? @tr("Restart “{}”?", root.question-name) : @tr("Stop “{}”?", root.question-name);
+            dismissed => { root.answered(false); }
+            if root.question-network: Paragraph { text: @tr("This computer may lose its connection to the network."); }
+            if root.question-others != "": Paragraph { text: @tr("This also stops: {}", root.question-others); }
+            HorizontalLayout {
+                alignment: Theme.row-end;
+                spacing: 8px;
+                Button { layout-order: Theme.rtl ? 2 : 1; text: @tr("Cancel"); clicked => { root.answered(false); } }
+                yes := Button { layout-order: Theme.rtl ? 1 : 2; primary: true; text: root.question-action == "restart" ? @tr("Restart") : @tr("Stop"); clicked => { root.answered(true); } }
+            }
+            init => { yes.focus(); }
+        }
+    }
+}

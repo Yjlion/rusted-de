@@ -1,10 +1,11 @@
 // Everything the pages show and change. The program fills it in; pages call
 // `save` after changing a value that belongs to the configuration file.
 
-export enum Page { appearance, panel, language, keyboard, display, sound, network, time, power, programs, users, about }
+export enum Page { appearance, panel, language, keyboard, display, sound, network, remote, time, power, programs, users, about }
 // From `users-exists` on: why `rde-users` did not do something.
 export enum Task { idle, busy, done, refused, failed, users-exists, users-unknown, users-last-admin, users-yourself, users-logged-in, users-home, users-bad-password }
 export enum Wifi { looking, ready, no-device, not-running, not-allowed }
+export enum Remote { off, on, not-installed }
 export enum Failed { none, passphrase, other }
 export enum FileKind { web, mail, text, images, audio, video, documents, folders }
 
@@ -103,6 +104,21 @@ export global Model {
     callback connect(int, string);
     callback disconnect();
     callback forget(int);
+
+    // Logging in from other computers
+    in property <Remote> remote;
+    // One entry: a new list puts back a switch that could not be moved.
+    in property <[bool]> remote-switch;
+    // First a password is needed that not everybody knows.
+    in property <bool> remote-password;
+    // What to type on the other computer.
+    in property <[string]> remote-commands;
+    in property <string> remote-fingerprint;
+    // The program that installs packages is there.
+    in property <bool> can-install;
+    callback set-remote(bool);
+    callback set-remote-password(string);
+    callback install-remote();
 
     // Date and time
     in property <string> now;

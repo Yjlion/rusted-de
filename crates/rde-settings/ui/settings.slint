@@ -1,7 +1,7 @@
 import { Theme, Icons, Icon, Label, Paragraph, Button, TextField, Dropdown, Switch, Slider, Item, MenuRow, Scroller, Modal, Separator } from "@rde/widgets.slint";
-import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person } from "model.slint";
+import { Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote } from "model.slint";
 import { Group, Line, SwitchLine, SliderLine, Fact, Swatches, ColorDialog, PageFrame } from "parts.slint";
-export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person }
+export { Theme, Model, Page, Task, Wifi, Failed, FileKind, Pinned, Layout, Output, Network, Wire, Handler, Person, Remote }
 
 // Which colour the dialog is about; it covers the whole window.
 global ColorChoice {
@@ -464,6 +464,62 @@ component AboutPage inherits PageFrame {
     }
 }
 
+component RemotePage inherits PageFrame {
+    title: @tr("Remote login");
+    property <bool> busy: Model.task == Task.busy;
+    property <string> secret;
+    property <string> repeated;
+    Paragraph {
+        color: Theme.dim;
+        text: @tr("With SSH you can use this computer from another one: with a terminal there, or to copy files. Whoever logs in needs the name and the password of a user of this computer.");
+    }
+    if Model.remote == Remote.not-installed: Group {
+        Line {
+            text: @tr("The SSH server is not installed.");
+            note: Model.can-install ? "" : @tr("It is in the package “{}”.", "openssh");
+            if Model.can-install: Button { icon: Icons.download; text: @tr("Install"); enabled: !root.busy; clicked => { Model.install-remote(); } }
+        }
+    }
+    if Model.remote != Remote.not-installed: Group {
+        for on in Model.remote-switch: SwitchLine {
+            text: @tr("Allow logging in from other computers");
+            note: @tr("Also after a restart. The administrator account “root” is never allowed.");
+            checked: on;
+            toggled(new) => { Model.set-remote(new); }
+        }
+    }
+    if Model.remote-password: Group {
+        title: @tr("First choose a password");
+        Line { note: @tr("Everybody knows the password of the live system: it is “{}”.", "live"); }
+        Line {
+            text: @tr("New password");
+            note: root.repeated != "" && root.secret != root.repeated ? @tr("The two passwords are different.") : "";
+            VerticalLayout {
+                spacing: 6px;
+                TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("New password"); text <=> root.secret; }
+                TextField { width: Theme.font-size * 14; password: true; placeholder: @tr("Once more"); text <=> root.repeated; }
+            }
+        }
+        Line {
+            Button {
+                primary: true;
+                text: @tr("Apply and allow");
+                enabled: !root.busy && root.secret != "" && root.secret == root.repeated && root.secret != "live";
+                clicked => { Model.set-remote-password(root.secret); root.secret = ""; root.repeated = ""; }
+            }
+        }
+    }
+    if Model.remote == Remote.on: Group {
+        title: @tr("On the other computer");
+        for command in Model.remote-commands: Line {
+            text: @tr("Type this in a terminal");
+            TextField { width: Theme.font-size * 16; force-ltr: true; text: command; }
+        }
+        if Model.remote-commands.length == 0: Line { text: @tr("This computer is not connected to a network."); }
+        if Model.remote-fingerprint != "": Line { note: @tr("At the first time it shows this fingerprint: {}", Model.remote-fingerprint); }
+    }
+}
+
 component Side inherits MenuRow {
     in property <Page> page;
     in property <string> label;
@@ -508,6 +564,7 @@ export component SettingsWindow inherits Window {
             Side { page: Page.display; icon: Icons.display; label: @tr("Display"); wide: root.wide; }
             Side { page: Page.sound; icon: Icons.volume; label: @tr("Sound"); wide: root.wide; }
             Side { page: Page.network; icon: Icons.wifi; label: @tr("Network"); wide: root.wide; }
+            Side { page: Page.remote; icon: Icons.link; label: @tr("Remote login"); wide: root.wide; }
             Side { page: Page.time; icon: Icons.clock; label: @tr("Date and time"); wide: root.wide; }
             Side { page: Page.power; icon: Icons.power; label: @tr("Power"); wide: root.wide; }
             Side { page: Page.programs; icon: Icons.star; label: @tr("Default programs"); wide: root.wide; }
@@ -526,6 +583,7 @@ export component SettingsWindow inherits Window {
         if root.page == Page.display: DisplayPage { y: 0px; }
         if root.page == Page.sound: SoundPage { y: 0px; }
         if root.page == Page.network: NetworkPage { y: 0px; }
+        if root.page == Page.remote: RemotePage { y: 0px; }
         if root.page == Page.time: TimePage { y: 0px; }
         if root.page == Page.power: PowerPage { y: 0px; }
         if root.page == Page.programs: ProgramsPage { y: 0px; }

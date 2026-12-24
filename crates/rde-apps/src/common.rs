@@ -1,14 +1,16 @@
 //! What every program here does the same way.
 
 use rde_common::config::{self, Config};
-use rustix::fs::{FlockOperation, flock};
+use rustix::fs::{FlockOperation, flock, inotify};
 use rustix::process::{Pid, Signal, kill_process};
 use slint::platform::WindowEvent;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, Write};
+use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Arc;
 
 pub fn strings<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> ModelRc<SharedString> {
     model(items.into_iter().map(|s| SharedString::from(s.as_ref())))
@@ -24,6 +26,38 @@ pub fn on_settings(changed: fn(Config)) {
     config::watch(dir, "config.toml", move || {
         let _ = slint::invoke_from_event_loop(move || changed(Config::load()));
     });
+}
+
+/// Tells about changes in folders, from a sleeping thread.
+pub struct Watcher(Arc<OwnedFd>);
+
+impl Watcher {
+    pub fn new(changed: impl Fn() + Send + 'static) -> io::Result<Self> {
+        let fd = Arc::new(inotify::init(inotify::CreateFlags::CLOEXEC)?);
+        let own = fd.clone();
+        std::thread::Builder::new().stack_size(64 * 1024).spawn(move || {
+            let mut buffer = [std::mem::MaybeUninit::uninit(); 4096];
+            let mut reader = inotify::Reader::new(&*own, &mut buffer);
+            while reader.next().is_ok() {
+                if reader.is_buffer_empty() {
+                    // Collects bursts, such as a program that writes line after line.
+                    std::thread::sleep(std::time::Duration::from_millis(300));
+                    changed();
+                }
+            }
+        })?;
+        Ok(Self(fd))
+    }
+
+    /// Folders that cannot be watched are left out.
+    pub fn add(&self, folder: &Path) {
+        let flags = inotify::WatchFlags::MODIFY
+            | inotify::WatchFlags::CREATE
+            | inotify::WatchFlags::DELETE
+            | inotify::WatchFlags::MOVED_TO
+            | inotify::WatchFlags::ONLYDIR;
+        let _ = inotify::add_watch(&*self.0, folder, flags);
+    }
 }
 
 /// Keeps a change that the person made in the program itself.

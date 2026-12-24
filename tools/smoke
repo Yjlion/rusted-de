@@ -5,9 +5,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 programs=${*:-"rde-files rde-terminal rde-settings rde-panel rde-greeter rde-calculator rde-characters
-	rde-editor rde-keyboard rde-screenshot rde-software rde-viewer rde-lock"}
+	rde-editor rde-keyboard rde-logs rde-magnifier rde-screenshot rde-services rde-software rde-viewer rde-lock"}
 debug=target/musl/${RDE_PROFILE:-debug}
-for name in calculator characters editor keyboard screenshot software viewer; do
+for name in calculator characters editor keyboard logs magnifier screenshot services software viewer; do
 	ln -sf rde-apps "$debug/rde-$name"
 done
 rm -rf out/smoke

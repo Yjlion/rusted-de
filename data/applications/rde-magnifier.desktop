@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Magnifier
+Name[es]=Lupa
+Name[fr]=Loupe
+Name[de]=Lupe
+Name[pt_BR]=Lupa
+Name[ru]=Экранная лупа
+Name[zh_CN]=放大镜
+Name[ja]=拡大鏡
+Name[he]=זכוכית מגדלת
+Name[yi]=פֿאַרגרעסער־גלאָז
+Comment=Enlarge a part of the screen
+Comment[es]=Ampliar una parte de la pantalla
+Comment[fr]=Agrandir une partie de l’écran
+Comment[de]=Einen Teil des Bildschirms vergrößern
+Comment[pt_BR]=Ampliar uma parte da tela
+Comment[ru]=Увеличение части экрана
+Comment[zh_CN]=放大屏幕的一部分
+Comment[ja]=画面の一部を拡大
+Comment[he]=הגדלת חלק מהמסך
+Comment[yi]=פֿאַרגרעסערן אַ טייל פֿונעם עקראַן
+Exec=rde-magnifier
+Icon=rde-magnifier
+Categories=Utility;Accessibility;
+StartupNotify=false

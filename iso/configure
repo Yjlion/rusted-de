@@ -31,6 +31,8 @@ printf '\n[initial_session]\ncommand = "rde-session"\nuser = "live"\n' \
 # Nobody who tries this system knows a password, so the screen does not ask for it.
 mkdir -p "$rootfs/etc/rusted-de"
 printf '[power]\nlock = false\n' >"$rootfs/etc/rusted-de/config.toml"
+# As long as the password is this one, rde-rc allows no logins from other computers.
+sed -n 's/^live:\([^:]*\):.*/\1/p' "$rootfs/etc/shadow" >"$rootfs/etc/rusted-de/known-password"
 
 # iwd gives Wi-Fi its addresses, dhcpcd everything else.
 mkdir -p "$rootfs/etc/iwd"
